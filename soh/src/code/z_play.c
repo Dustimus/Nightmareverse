@@ -353,6 +353,7 @@ u8 CheckBridgeRewardCount() {
 }
 
 void NvScript_RoomInit(PlayState* play);
+void NvMmLayer_SceneStart(PlayState* play);
 
 void Play_Init(GameState* thisx) {
     PlayState* play = (PlayState*)thisx;
@@ -475,6 +476,7 @@ void Play_Init(GameState* thisx) {
         gSaveContext.sceneLayer = (Flags_GetEventChkInf(EVENTCHKINF_USED_FOREST_TEMPLE_BLUE_WARP)) ? 3 : 2;
     }
 
+    NvMmLayer_SceneStart(play); // Nightmareverse: MM's scene layers, the one asked for (z_nv_mm_layer.c)
     Play_SpawnScene(play,
                     gEntranceTable[((void)0, gSaveContext.entranceIndex) + ((void)0, gSaveContext.sceneLayer)].scene,
                     gEntranceTable[((void)0, gSaveContext.sceneLayer) + ((void)0, gSaveContext.entranceIndex)].spawn);

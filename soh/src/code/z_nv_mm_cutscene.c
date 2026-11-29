@@ -204,8 +204,13 @@ void NvMmCutscene_Load(PlayState* play) {
     sScriptData = NULL;
     if ((play->loadedScene != NULL) && ((file = play->loadedScene->sceneFile.fileName) != NULL) &&
         ((len = strlen(file)) > 6)) {
-        snprintf(path, sizeof(path), "scenes/shared/%s/%s_csscripts", file, file);
-        data = (const u8*)ResourceGetDataByName(path);
+        s32 NvMmLayer_ResolvePath(char* out, size_t size, const char* prefix, const char* suffix,
+                                  const char* marker);
+        char prefix[200];
+
+        snprintf(prefix, sizeof(prefix), "scenes/shared/%s/%s", file, file);
+        NvMmLayer_ResolvePath(path, sizeof(path), prefix, "csscripts", "spawns"); // (MM's scene layer's, if any)
+        data = ResourceMgr_FileExists(path) ? (const u8*)ResourceGetDataByName(path) : NULL;
     }
     if ((data != NULL) && (memcmp(data, "MCSC", 4) == 0)) {
         memcpy(&sScriptCount, data + 4, 4);

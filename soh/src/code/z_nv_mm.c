@@ -123,6 +123,10 @@ void NvMm_Update(PlayState* play) {
         void NvMmCsMgr_Update(PlayState * play);
         NvMmCsMgr_Update(play); // (MM's actor cutscenes and their cameras: z_nv_mm_csmgr.c)
     }
+    {
+        void NvMmLayer_Update(PlayState * play);
+        NvMmLayer_Update(play); // (MM's scene layers: the tower opening at midnight, z_nv_mm_layer.c)
+    }
     NvMm_SaveTest(play);
 }
 

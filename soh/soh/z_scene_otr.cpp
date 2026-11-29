@@ -468,6 +468,8 @@ s32 OTRScene_ExecuteCommands(PlayState* play, SOH::Scene* scene) {
     return 0;
 }
 
+extern "C" void NvMmLayer_RoomLoaded(PlayState* play);
+
 extern "C" s32 OTRfunc_800973FC(PlayState* play, RoomContext* roomCtx) {
     if (roomCtx->status == 1) {
         // if (!osRecvMesg(&roomCtx->loadQueue, NULL, OS_MESG_NOBLOCK)) {
@@ -477,6 +479,7 @@ extern "C" s32 OTRfunc_800973FC(PlayState* play, RoomContext* roomCtx) {
             gSegments[3] = VIRTUAL_TO_PHYSICAL(roomCtx->unk_34);
 
             OTRScene_ExecuteCommands(play, (SOH::Scene*)roomCtx->roomToLoad);
+            NvMmLayer_RoomLoaded(play); // Nightmareverse: an MM scene layer's actors (z_nv_mm_layer.c)
 
             Player_SetBootData(play, GET_PLAYER(play));
             Actor_SpawnTransitionActors(play, &play->actorCtx);

@@ -329,11 +329,11 @@ def matanim_blob_at(sdata, p):
 CSIDS = {}  # room: each actor entry's MM csId (0x7F none)
 
 
-def csmgr_blob(sdata):
+def csmgr_blob(sdata, hdr=0):
     """MM's actor cutscenes (scene command 0x1B) and their cameras (0x02), as "MCSM": the cutscene
     count and entries (MM's ActorCutscene, 16 bytes, little-endian), the camera count and entries
     (setting, Vec3s count, first Vec3s), then the Vec3s data (z_nv_mm_csmgr.c)."""
-    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, 0)}
+    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, hdr)}
     if (0x1B not in cmds) and (0x02 not in cmds):
         return None
     n, w = cmds.get(0x1B, (0, 0))
@@ -411,10 +411,10 @@ def _cs_script(sdata, q):
     return bytes(out)
 
 
-def scripts_blob(sdata):
+def scripts_blob(sdata, hdr=0):
     """MM's cutscene scripts (scene command 0x17) as "MCSC": the count, per script its offset and
     length in the data, nextEntrance (s16), spawn and spawnFlags (u8); then the scripts."""
-    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, 0)}
+    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, hdr)}
     if 0x17 not in cmds:
         return None
     n, w = cmds[0x17]
@@ -427,6 +427,73 @@ def scripts_blob(sdata):
         while len(data) % 4:
             data += b"\0"
     return b"MCSC" + struct.pack("<i", n) + b"".join(heads) + data
+
+
+def alt_headers(data, seg):
+    """A scene's or room's alternate headers (command 0x18): [offset or None (the same as the main
+    one)] for layers 1, 2, ... (MM's gSaveContext.sceneLayer)."""
+    cmds = {cmd: w1 for cmd, _a1, w1 in commands(data, 0)}
+    if 0x18 not in cmds:
+        return []
+    out, p = [], cmds[0x18] & 0xFFFFFF
+    while p + 4 <= len(data):
+        ptr = struct.unpack_from(">I", data, p)[0]
+        if ptr != 0 and (ptr >> 24 != seg or (ptr & 0xFFFFFF) >= len(data)):
+            break
+        out.append((ptr & 0xFFFFFF) if ptr else None)
+        p += 4
+    return out
+
+
+def _blob_file(path, blob):
+    open(path, "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(blob)) + blob)
+
+
+def write_layers(d, scene, sdata, rooms, load):
+    """MM's alternate scene layers (z_nv_mm_layer.c): per layer the scene's cutscenes, scripts and
+    spawns ("<scene>_scene_layerN_csmgr" / "_csscripts" / "_spawns"), and per room that has its own
+    header its actors and objects ("<room>_layerN_actors", "MLYR": objects (u16), then OoT ActorEntry
+    records), with their half-days and csIds beside them as the main header's."""
+    base = soh_name(scene) + "_scene"
+    for L, hdr in enumerate(alt_headers(sdata, 2), 1):
+        if hdr is None:
+            continue
+        pre = os.path.join(d, f"{base}_layer{L}")
+        cs = csmgr_blob(sdata, hdr)
+        if cs:
+            _blob_file(pre + "_csmgr", cs)
+        scr = scripts_blob(sdata, hdr)
+        if scr:
+            _blob_file(pre + "_csscripts", scr)
+        cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, hdr)}
+        ns, ws = cmds.get(0x00, (0, 0))  # (written even with none: the layer's marker)
+        if True:
+            sp = [struct.unpack_from(">8h", sdata, (ws & 0xFFFFFF) + 16 * i) for i in range(ns)]
+            _blob_file(pre + "_spawns", b"MSPN" + struct.pack("<i", ns) + b"".join(
+                struct.pack("<3hH", e[1], e[2], e[3], mm_rot(e[5]) & 0xFFFF) for e in sp))
+    for r in range(rooms):
+        rdata = load(f"{scene}_room_{r:02d}")
+        room = f"{soh_name(scene)}_room_{r:02d}"
+        for L, hdr in enumerate(alt_headers(rdata, 3), 1):
+            if hdr is None:
+                continue
+            rc = {cmd: (a1, w1) for cmd, a1, w1 in commands(rdata, hdr)}
+            acts, objs = [], []
+            ids = []
+            if 0x01 in rc:
+                n, w1 = rc[0x01]
+                acts, objs, skipped = mm_actors.actors(rdata, w1 & 0xFFFFFF, n)
+                ids = list(mm_actors.LAST_CSIDS)
+            blob = b"MLYR" + struct.pack("<i", len(objs)) + struct.pack(f"<{len(objs)}H", *objs)
+            blob += struct.pack("<i", len(acts)) + b"".join(
+                struct.pack("<H3h3HH", aid & 0xFFFF, x, y, z, rx & 0xFFFF, ry & 0xFFFF, rz & 0xFFFF, p & 0xFFFF) for aid, p, x, y, z, rx, ry, rz, _hd in acts)
+            _blob_file(os.path.join(d, f"{room}_layer{L}_actors"), blob)
+            masks = [hd for *_x, hd in acts]
+            if any(m not in (0, mm_actors.HALFDAYBIT_ALL) for m in masks):
+                _blob_file(os.path.join(d, f"{room}_layer{L}_halfdays"),
+                           b"MHDY" + struct.pack("<i", len(masks)) + struct.pack(f"<{len(masks)}H", *masks))
+            if any(c != 0x7F for c in ids):
+                _blob_file(os.path.join(d, f"{room}_layer{L}_csids"), b"MCSI" + struct.pack("<i", len(ids)) + bytes(ids))
 
 
 def write_scene(rom, scene, rooms, out):
@@ -453,6 +520,7 @@ def write_scene(rom, scene, rooms, out):
     scr = scripts_blob(sdata)
     if scr:
         open(os.path.join(d, base + "_csscripts"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(scr)) + scr)
+    write_layers(d, scene, sdata, rooms, load)
     mat = matanim_blob(sdata)
     if mat:
         open(os.path.join(d, base + "_matanim"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(mat)) + mat)

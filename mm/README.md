@@ -881,6 +881,33 @@ normal camera after.
   Clock Town's script 0: the sisters on cues 550/551, standing, kneeling, applauding, dancing), the
   heart piece once it ends (once), then the second (script 1, "Master! You're so cool!"), then they
   dance on. Only one sister starts it (in MM Link's talk is taken by one). Tested headless.
+
+### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
+
+An MM scene can have alternate headers (command 0x18): MM loads layer N (`gSaveContext.sceneLayer`)
+when Link arrives with cutscene index 0xFFF0 + N - 1. A layer has its own actors, objects, actor
+cutscenes, scripts and spawns; a room without a header of its own for it keeps its main one.
+- **Not OoT's alternate headers**: SoH's XML reader for them never fills its list (it loops over a
+  count still 0), and they're shared with OoT's scenes. Our own instead.
+- **Data** (`tools/mm_scene.py`, `write_layers`): per layer the scene's "_scene_layerN_csmgr",
+  "_csscripts" and "_spawns" (always written: the layer's marker), and per room with its own header
+  "_room_NN_layerN_actors" ("MLYR": its objects, then OoT ActorEntry records), with "_halfdays" and
+  "_csids" beside it.
+- **Runtime**: `NvMmLayer_SetNext(n)` before a transition (MM's nextCutsceneIndex); taken up as the
+  scene starts (`z_play.c`, one hook, before `Play_SpawnScene`); each room's actor list swapped for
+  the layer's as it loads (`z_scene_otr.cpp`, one hook after the room's commands); the loaders
+  (half-days, csIds, cutscenes, scripts) ask `NvMmLayer_ResolvePath`, which picks the layer's file
+  only where that scene or room has the layer; Link placed at the layer's spawn. Dev:
+  `NV_MM_LAYER=2` boots into that layer.
+- **The tower opening**: MM's En_Test4 at midnight on the final night (day 3 from 18:00 to past 0:00)
+  in South Clock Town: Link's place kept (`RESPAWN_MODE_RETURN`), South Clock Town's spawn 0 in
+  layer 2. Its script (an entrance cutscene there) plays; the clock tower (`z_nv_mm_tokeidai.c`, MM's
+  `ObjTokeidai_TowerOpening_*`) rises on cue 132 (4), settles, the counterweight drops down the front
+  bouncing three times, the clock face sinks in; the steps (`z_nv_mm_ctower.c`) drop on their cue
+  134; on cue 5 the clock tower opened (week event 8_40) and Link back where he was, the tower
+  standing open. MM also opens it from anywhere on the first cycle (no Ocarina): not here, Link's
+  Ocarina being OoT's. Not yet: the fireworks (En_Hanabi), the moon's crash (layer 3's).
+  Tested headless: 23:58 on day 3 in South Clock Town, through the opening, back in town after.
 - Ported actors using them so far: the Mayor's meeting, the Treasure Chest Shop, the Swordsman's
   course, the Lottery Shop's booth, the hideout guard, the Bombers' game (balloon, Jim, the four),
   Sakon's snatch, the inn's desk talks (Anju with Granny, the Goron, the Postman), the owl statues

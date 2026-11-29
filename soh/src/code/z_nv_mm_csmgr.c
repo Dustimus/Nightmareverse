@@ -156,10 +156,17 @@ static s32 NvMmCs_ScenePath(PlayState* play, char* out, size_t size, const char*
     if ((len <= 6) || (strcmp(file + len - 6, "_scene") != 0)) {
         return false;
     }
-    if (room >= 0) {
-        snprintf(out, size, "scenes/shared/%s/%.*s_room_%02d_%s", file, (int)(len - 6), file, (int)room, suffix);
-    } else {
-        snprintf(out, size, "scenes/shared/%s/%s_%s", file, file, suffix);
+    {
+        s32 NvMmLayer_ResolvePath(char* out, size_t size, const char* prefix, const char* suffix,
+                                  const char* marker);
+        char prefix[200];
+
+        if (room >= 0) {
+            snprintf(prefix, sizeof(prefix), "scenes/shared/%s/%.*s_room_%02d", file, (int)(len - 6), file, (int)room);
+        } else {
+            snprintf(prefix, sizeof(prefix), "scenes/shared/%s/%s", file, file);
+        }
+        NvMmLayer_ResolvePath(out, size, prefix, suffix, (room >= 0) ? "actors" : "spawns"); // (MM's layer's)
     }
     return ResourceMgr_FileExists(out);
 }
@@ -317,6 +324,11 @@ static void NvMmCsMgr_Init(PlayState* play) {
     if (getenv("NV_LOG") != NULL) {
         printf("NVMM cutscenes: %d in the scene, %d cameras\n", (int)sSceneCutsceneCount, (int)sCsCamCount);
         fflush(stdout);
+    }
+    {
+        void NvMmLayer_PlacePlayer(PlayState* play);
+
+        NvMmLayer_PlacePlayer(play); // (a scene layer's own spawns: z_nv_mm_layer.c)
     }
     NvMmCs_EntranceView(play);
     NvMmCs_HandleEntranceTriggers(play);

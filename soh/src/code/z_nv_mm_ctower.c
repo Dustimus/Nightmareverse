@@ -8,13 +8,15 @@
  *                             and the two stone doors behind it (they slide shut once he's through).
  *   Obj_Tokei_Tobira (0x1A2)  the tower's swinging double doors, pushed open as he walks into them.
  *   Obj_Tokei_Step (0x1B8)    the tower's front wall in South Clock Town: on the last night (day 3 from
- *                             midnight) the steps to the top. MM drops them in a cutscene at midnight;
- *                             here they drop the same way, bouncing, when the clock passes midnight
- *                             while he's there, and are down when he arrives after.
+ *                             midnight) the steps to the top. MM drops them in the tower opening's
+ *                             script (South Clock Town's layer 2, z_nv_mm_layer.c) on their cue 134,
+ *                             bouncing; down when he arrives after.
  * The stone doors closing behind Link are their actor cutscene (z_nv_mm_csmgr.c). Adapted: MM's scripted
  * cutscene the first time through the tower doors is left out; the sounds OoT lacks (MM's water wheel, wood gate, tower stairs) are OoT's nearest.
  */
 #include "global.h"
+#include "z_nv_mm_cutscene.h"
+s32 NvMmLayer_Get(void);
 #include "z_nv_mm_csmgr.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -416,7 +418,10 @@ void NvMmStep_Init(Actor* thisx, PlayState* play) {
     thisx->uncullZoneDownward = 300.0f;
     Actor_SetScale(thisx, 0.1f);
     NvMmCt_Mesh(play, &this->dyna, 0, STEP("gClocktowerPanelCol"));
-    if (NvMmStep_LastNight()) { // (arriving after midnight: the steps are down)
+    if (NvMmLayer_Get() == 2) { // (the tower opening: they wait for their cue, MM's ObjTokeiStep_BeginOpen)
+        NvMmStep_Panels(this, false);
+        this->state = 3;
+    } else if (NvMmStep_LastNight()) { // (arriving after midnight: the steps are down)
         NvMmStep_Panels(this, true);
         func_8003EBF8(play, &play->colCtx.dyna, this->dyna.bgId);
         this->state = 2;
@@ -502,12 +507,16 @@ static s32 NvMmStep_Drop(NvMmStep* this, PlayState* play) {
 void NvMmStep_Update(Actor* thisx, PlayState* play) {
     NvMmStep* this = (NvMmStep*)thisx;
 
-    if ((this->state == 0) && NvMmStep_LastNight()) { // (midnight while he's here: MM's cutscene's drop)
-        NvMmStep_Panels(this, false);
-        this->state = 1;
-        if (getenv("NV_LOG") != NULL) {
-            printf("NVMM the clock tower's steps come down\n");
-            fflush(stdout);
+    if ((this->state == 3) && NvMmCutscene_IsCueInChannel(play, 134)) { // MM's ObjTokeiStep_BeginOpen
+        const NvMmCsActorCue* cue = NvMmCutscene_Ctx()->actorCues[NvMmCutscene_GetCueChannel(play, 134)];
+
+        if ((cue->startFrame == NvMmCutscene_Ctx()->curFrame) && (cue->id != 0)) {
+            NvMmStep_Panels(this, false);
+            this->state = 1;
+            if (getenv("NV_LOG") != NULL) {
+                printf("NVMM the clock tower's steps come down\n");
+                fflush(stdout);
+            }
         }
     } else if ((this->state == 1) && NvMmStep_Drop(this, play)) {
         func_8003EBF8(play, &play->colCtx.dyna, this->dyna.bgId);
@@ -519,7 +528,7 @@ void NvMmStep_Draw(Actor* thisx, PlayState* play) {
     NvMmStep* this = (NvMmStep*)thisx;
     s32 i;
 
-    if (this->state == 0) {
+    if ((this->state == 0) || (this->state == 3)) {
         NvMmCt_Dl(play, STEP("gClocktowerPanelDL"), false);
         return;
     }

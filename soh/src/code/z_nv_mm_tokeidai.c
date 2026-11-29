@@ -22,11 +22,21 @@
  * already past that (the gear and counterweight moved, the clock face pushed in and tilted up,
  * the staircase there).
  *
- * Not yet: the tower opening itself (its cutscene, the fireworks), the moon's fall, and the
- * minute ring's tick (MM's own sound, not in OoT's sound banks).
+ * The tower opening (MM's ObjTokeidai_TowerOpening_*): South Clock Town's layer 2 (z_nv_mm_layer.c, at
+ * midnight on the final night) plays MM's script; on its cue 132 (4) the tower rises, settles, the
+ * counterweight drops down the front bouncing three times, the clock face sinks in, and on cue 5
+ * Link goes back where he was (MM's RESPAWN_MODE_RETURN), the tower open from then on.
+ * Not yet: the fireworks (MM's En_Hanabi), the moon's crash (cues 1-3), and MM's sounds (OoT's
+ * nearest: its elevator for the rise, its stone landing for the bounces; the minute ring's tick none).
  */
 #include "global.h"
+#include "z_nv_mm_cutscene.h"
 #include <math.h>
+
+#define WE_CLOCK_TOWER_OPENED ((8 << 8) | 0x40) // MM's WEEKEVENTREG_CLOCK_TOWER_OPENED
+s32 NvMm_CheckWeekEvent(s32 flag);
+void NvMm_SetWeekEvent(s32 flag);
+s32 NvMmLayer_Get(void);
 
 #define OBJ_TOKEIDAI_TYPE(thisx) (((thisx)->params & 0xF000) >> 12)
 
@@ -79,6 +89,15 @@ typedef struct NvMmTokeidai {
     s32 spotlight; // 0-100
     u16 clockTime;
     NvMmTokeidaiFunc func;
+    // the tower opening (MM's)
+    f32 yTranslation;
+    s16 xRotation;
+    s16 cwVel;    // MM's counterweightAngularVelocity
+    s16 cwAccel;  // MM's counterweightRotationalAcceleration
+    s16 boundCount;
+    s16 waitTimer;
+    s16 settleTimer;
+    s16 settleAmount;
 } NvMmTokeidai;
 
 const size_t gNvMmTokeidaiSize = sizeof(NvMmTokeidai);
@@ -226,6 +245,136 @@ static void NvMmTokeidai_CounterweightIdle(NvMmTokeidai* this, PlayState* play) 
     }
 }
 
+/* ---- the tower opening (MM's ObjTokeidai_TowerOpening_*) ---- */
+
+static s32 NvMmTokeidai_IsClock(NvMmTokeidai* this) {
+    s32 type = OBJ_TOKEIDAI_TYPE(&this->actor);
+
+    return (type == TOKEIDAI_TOWER_CLOCK_CLOCK_TOWN) || (type == TOKEIDAI_TOWER_CLOCK_TERMINA_FIELD);
+}
+
+/** MM's cue 132 (the tower's channel in the opening script), its id, or 0. */
+static u16 NvMmTokeidai_Cue(PlayState* play) {
+    if (NvMmCutscene_IsCueInChannel(play, 132)) {
+        return NvMmCutscene_Ctx()->actorCues[NvMmCutscene_GetCueChannel(play, 132)]->id;
+    }
+    return 0;
+}
+
+static void NvMmTokeidai_EndCutscene(NvMmTokeidai* this, PlayState* play) { // MM's TowerOpening_EndCutscene
+    if (NvMmTokeidai_Cue(play) == 5) {
+        NvMm_SetWeekEvent(WE_CLOCK_TOWER_OPENED);
+        if (NvMmLayer_Get() == 2) { // back where Link was (MM's RESPAWN_MODE_RETURN)
+            gSaveContext.respawnFlag = 2;
+            play->nextEntranceIndex = gSaveContext.respawn[RESPAWN_MODE_RETURN].entranceIndex;
+            play->transitionTrigger = TRANS_TRIGGER_START;
+            play->transitionType = TRANS_TYPE_FADE_BLACK;
+            gSaveContext.nextTransitionType = TRANS_TYPE_FADE_BLACK;
+        }
+        this->func = NvMmTokeidai_DoNothing;
+    }
+}
+
+static void NvMmTokeidai_FinishOpening(NvMmTokeidai* this, PlayState* play) {
+    if (this->faceZ > -320) { // (the clock face sinks in)
+        this->faceZ -= 10;
+    } else if (NvMmTokeidai_IsClock(this)) {
+        NvMmTokeidai_EndCutscene(this, play);
+    } else {
+        this->func = NvMmTokeidai_DoNothing;
+    }
+}
+
+static void NvMmTokeidai_Wait(NvMmTokeidai* this, PlayState* play) {
+    if (this->waitTimer > 0) {
+        this->waitTimer--;
+    } else {
+        this->func = NvMmTokeidai_FinishOpening;
+    }
+}
+
+static void NvMmTokeidai_DropCounterweight(NvMmTokeidai* this, PlayState* play) {
+    this->xRotation += this->cwVel;
+    if (this->xRotation < 0x4000) {
+        this->cwVel += this->cwAccel;
+        return;
+    }
+    this->cwAccel = 0x14;
+    this->xRotation = 0x4000;
+    if (this->boundCount < 3) { // (MM's three bound sounds)
+        Audio_PlayActorSound2(&this->actor, NA_SE_EV_STONE_BOUND);
+    }
+    this->boundCount++;
+    if (this->cwVel > 0x190) { // the first: back up fast
+        this->cwVel = -0xC8;
+    } else if (this->cwVel > 0x32) { // the second: back up slowly
+        this->cwVel = -(this->cwVel >> 1);
+    } else { // the third: still
+        this->func = NvMmTokeidai_Wait;
+        this->waitTimer = 10;
+    }
+}
+
+static void NvMmTokeidai_FinishRaise(NvMmTokeidai* this, PlayState* play) {
+    if (this->settleTimer > 0) { // settling, up and down
+        if (this->settleTimer & 1) {
+            this->yTranslation = this->settleAmount + 3400;
+        } else {
+            this->yTranslation = 3400 - this->settleAmount;
+            if (this->settleAmount > 0) {
+                this->settleAmount -= 4;
+            }
+        }
+        this->settleTimer--;
+    } else {
+        if (NvMmTokeidai_IsClock(this)) {
+            Audio_PlayActorSound2(&this->actor, NA_SE_EV_BLOCK_BOUND);
+        }
+        this->yTranslation = 3400;
+        this->func = NvMmTokeidai_DropCounterweight;
+        this->cwVel = 0;
+        this->cwAccel = 0xA;
+        this->boundCount = 0;
+    }
+}
+
+static void NvMmTokeidai_RaiseTower(NvMmTokeidai* this, PlayState* play) {
+    if (this->yTranslation < 3400) {
+        this->yTranslation += 25;
+        if (NvMmTokeidai_IsClock(this)) {
+            Actor_PlaySfx_Flagged(&this->actor, NA_SE_EV_ELEVATOR_MOVE - SFX_FLAG);
+        }
+    } else {
+        if (NvMmTokeidai_IsClock(this)) {
+            Audio_PlayActorSound2(&this->actor, NA_SE_EV_ELEVATOR_STOP);
+        }
+        this->yTranslation = 3400;
+        this->func = NvMmTokeidai_FinishRaise;
+        this->settleTimer = 10;
+        this->settleAmount = 20;
+    }
+}
+
+static void NvMmTokeidai_OpeningStart(NvMmTokeidai* this, PlayState* play) {
+    if ((NvMmTokeidai_Cue(play) == 4) || NvMm_CheckWeekEvent(WE_CLOCK_TOWER_OPENED)) {
+        this->func = NvMmTokeidai_RaiseTower;
+    }
+}
+
+/** MM's ObjTokeidai_SetupTowerOpening: in South Clock Town's layer 2 (the opening's script). */
+static s32 NvMmTokeidai_SetupTowerOpening(NvMmTokeidai* this) {
+    if (NvMmLayer_Get() != 2) {
+        return false;
+    }
+    this->func = NvMmTokeidai_OpeningStart;
+    this->faceVel = 0;
+    this->faceTimer = 0;
+    this->yTranslation = 0;
+    this->xRotation = 0;
+    this->faceZ = 0;
+    return true;
+}
+
 static void NvMmTokeidai_Draw(Actor* thisx, PlayState* play);
 static void NvMmTokeidai_ClockDraw(Actor* thisx, PlayState* play);
 static void NvMmTokeidai_CounterweightDraw(Actor* thisx, PlayState* play);
@@ -235,7 +384,8 @@ static void NvMmTokeidai_GearInit(NvMmTokeidai* this) {
     this->actor.draw = NvMmTokeidai_GearDraw;
     this->opaDList = DL_EXTERIOR_GEAR;
     NvMmTokeidai_SetupRing(this);
-    if (NvMmTokeidai_Open()) { // moved up out of the way, as MM places it when already open
+    if (NvMmTokeidai_SetupTowerOpening(this)) {
+    } else if (NvMmTokeidai_Open()) { // moved up out of the way, as MM places it when already open
         this->actor.world.pos.y += this->actor.scale.y * 1900.0f;
         this->actor.shape.yOffset = 1500.0f;
         this->func = NvMmTokeidai_DoNothing;
@@ -247,7 +397,8 @@ static void NvMmTokeidai_GearInit(NvMmTokeidai* this) {
 static void NvMmTokeidai_TowerClockInit(NvMmTokeidai* this) {
     this->actor.draw = NvMmTokeidai_ClockDraw;
     NvMmTokeidai_SetupClock(this);
-    if (NvMmTokeidai_Open()) { // pushed in and tilted up
+    if (NvMmTokeidai_SetupTowerOpening(this)) {
+    } else if (NvMmTokeidai_Open()) { // pushed in and tilted up
         this->actor.world.pos.y += (this->actor.scale.y * 5191.0f) - 50.0f;
         this->actor.world.pos.x += Math_SinS(this->actor.world.rot.y) * this->actor.scale.z * 1791.0f;
         this->actor.world.pos.z += -Math_CosS(this->actor.world.rot.y) * this->actor.scale.z * 1791.0f;
@@ -264,7 +415,9 @@ static void NvMmTokeidai_CounterweightInit(NvMmTokeidai* this) {
     this->opaDList = DL_COUNTERWEIGHT;
     this->xluDList = DL_SPOTLIGHT;
     this->spotlight = NvMmTokeidai_Night() ? 100 : 0;
-    if (NvMmTokeidai_Open()) { // dropped down the front, lying flat
+    if (NvMmTokeidai_SetupTowerOpening(this)) {
+        this->spotlight = 0;
+    } else if (NvMmTokeidai_Open()) { // dropped down the front, lying flat
         this->spotlight = 0;
         this->actor.world.pos.y += this->actor.scale.y * -2160.0f;
         this->actor.world.pos.x += Math_SinS(this->actor.world.rot.y) * this->actor.scale.z * 5400.0f;
@@ -352,7 +505,8 @@ static void NvMmTokeidai_LoadMtx(GraphicsContext* gfxCtx, Gfx** disp) {
 static void NvMmTokeidai_Draw(Actor* thisx, PlayState* play) {
     NvMmTokeidai* this = (NvMmTokeidai*)thisx;
 
-    if ((OBJ_TOKEIDAI_TYPE(&this->actor) == TOKEIDAI_STAIRCASE_TO_ROOFTOP) && !NvMmTokeidai_Open()) {
+    if ((OBJ_TOKEIDAI_TYPE(&this->actor) == TOKEIDAI_STAIRCASE_TO_ROOFTOP) && !NvMmTokeidai_Open() &&
+        !NvMm_CheckWeekEvent(WE_CLOCK_TOWER_OPENED)) {
         return;
     }
     OPEN_DISPS(play->state.gfxCtx);
@@ -376,6 +530,10 @@ static void NvMmTokeidai_ClockDraw(Actor* thisx, PlayState* play) {
 
     OPEN_DISPS(play->state.gfxCtx);
     Gfx_SetupDL_25Opa(play->state.gfxCtx);
+    Matrix_Translate(0.0f, this->yTranslation, 0.0f, MTXMODE_APPLY); // (the opening: raised, tilted)
+    Matrix_Translate(0.0f, 0.0f, -1791.0f, MTXMODE_APPLY);
+    Matrix_RotateX(BINANG_TO_RAD(-this->xRotation), MTXMODE_APPLY);
+    Matrix_Translate(0.0f, 0.0f, 1791.0f, MTXMODE_APPLY);
     Matrix_Push();
     Matrix_RotateZ(BINANG_TO_RAD(-this->ringRot), MTXMODE_APPLY);
     NvMmTokeidai_LoadMtx(play->state.gfxCtx, &POLY_OPA_DISP);
@@ -401,6 +559,12 @@ static void NvMmTokeidai_CounterweightDraw(Actor* thisx, PlayState* play) {
     NvMmTokeidai* this = (NvMmTokeidai*)thisx;
     u32 frames = play->gameplayFrames;
 
+    Matrix_RotateY(BINANG_TO_RAD(-this->actor.shape.rot.y), MTXMODE_APPLY); // (the opening: raised, tipped over)
+    Matrix_Translate(0.0f, this->yTranslation, 0.0f, MTXMODE_APPLY);
+    Matrix_Translate(0.0f, -5480.0f, 80.0f, MTXMODE_APPLY);
+    Matrix_RotateX(BINANG_TO_RAD(-this->xRotation), MTXMODE_APPLY);
+    Matrix_Translate(0.0f, 5480.0f, -80.0f, MTXMODE_APPLY);
+    Matrix_RotateY(BINANG_TO_RAD(this->actor.shape.rot.y), MTXMODE_APPLY);
     OPEN_DISPS(play->state.gfxCtx);
     gSPSegment(POLY_XLU_DISP++, 0x08,
                Gfx_TwoTexScroll(play->state.gfxCtx, 0, 0, 0, 0x20, 0x40, 1, -frames, 0, 0x20, 0x20));
@@ -419,6 +583,12 @@ static void NvMmTokeidai_GearDraw(Actor* thisx, PlayState* play) {
     NvMmTokeidai* this = (NvMmTokeidai*)thisx;
 
     OPEN_DISPS(play->state.gfxCtx);
+    Matrix_Translate(0.0f, this->yTranslation, 0.0f, MTXMODE_APPLY); // (the opening: raised, tilted)
+    Matrix_Translate(0.0f, 0.0f, -1791.0f, MTXMODE_APPLY);
+    Matrix_RotateY(BINANG_TO_RAD(-this->actor.shape.rot.y), MTXMODE_APPLY);
+    Matrix_RotateX(BINANG_TO_RAD(-this->xRotation), MTXMODE_APPLY);
+    Matrix_RotateY(BINANG_TO_RAD(this->actor.shape.rot.y), MTXMODE_APPLY);
+    Matrix_Translate(0.0f, 0.0f, 1791.0f, MTXMODE_APPLY);
     Matrix_RotateZ(BINANG_TO_RAD(this->ringRot), MTXMODE_APPLY);
     Gfx_SetupDL_25Opa(play->state.gfxCtx);
     NvMmTokeidai_LoadMtx(play->state.gfxCtx, &POLY_OPA_DISP);

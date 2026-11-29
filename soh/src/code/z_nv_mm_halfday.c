@@ -88,7 +88,14 @@ static void NvMmHalfDay_Load(PlayState* play) {
     if ((len <= 6) || (strcmp(file + len - 6, "_scene") != 0)) {
         return;
     }
-    snprintf(path, sizeof(path), "scenes/shared/%s/%.*s_room_%02d_halfdays", file, (int)(len - 6), file, sRoom);
+    {
+        s32 NvMmLayer_ResolvePath(char* out, size_t size, const char* prefix, const char* suffix,
+                                  const char* marker);
+        char prefix[200];
+
+        snprintf(prefix, sizeof(prefix), "scenes/shared/%s/%.*s_room_%02d", file, (int)(len - 6), file, sRoom);
+        NvMmLayer_ResolvePath(path, sizeof(path), prefix, "halfdays", "actors"); // (MM's scene layer's, if any)
+    }
     if (!ResourceMgr_FileExists(path)) {
         return;
     }
