@@ -667,7 +667,10 @@ and the line-up's (2026-11-29): Jim's list is the sitting Bomber number 1's cuts
 turning onto whoever speaks or shows his number (MM's `Camera_SetTargetActor`, each frame). The
 earlier note here was wrong: MM does fill that list; ours came out empty because number 1 spawns Jim
 in its own Init, before its csId was recorded (now `NvMmCs_SpawningCsId`). Link is no longer turned
-to face them. Not yet: the run-off's. MM's Bombers' sounds aren't in OoT's banks; Deku Link hiding in a flower (which stops
+to face them. The run-off in East Clock Town: after his last line he salutes, then his own cutscene
+(14, a CIRCLE8 shot) follows him off along his path, as MM's `func_809C5738`; killed at once if his
+csId is 0, as MM. Tested headless: the camera starts and hands back (the shot itself fell between
+the screenshots). MM's Bombers' sounds aren't in OoT's banks; Deku Link hiding in a flower (which stops
 them running in MM) waits for that.
 Dev: `NV_MM_POP=300` pops the balloon after that many frames; `NV_MM_WE="85:02,75:40"` sets week
 events with a new game.

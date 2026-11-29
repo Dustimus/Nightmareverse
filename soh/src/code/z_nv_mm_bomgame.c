@@ -20,7 +20,8 @@
  *                           In East Clock Town (params >> 4 == 1): coming out of the hideout with the
  *                           code entered and no notebook, one runs up and gives it, then runs off.
  * MM's actor cutscenes (z_nv_mm_csmgr.c): the balloon popping, Jim's look, the four running in, the
- * line-up's (number 1's chain: two shots turning onto who speaks or shows). Not yet: the run-off's (East Clock Town). Adapted from MM: MM's Bombers' sounds aren't in
+ * line-up's (number 1's chain: two shots turning onto who speaks or shows), the run-off's (East Clock
+ * Town: a shot of him going). Adapted from MM: MM's Bombers' sounds aren't in
  * OoT's banks (OoT's stand in or none); Deku Link hiding in a flower (MM's PLAYER_STATE3_1000000,
  * which makes them stop running) waits for that; the cucco a Bomber rides is OoT's.
  */
@@ -1540,7 +1541,7 @@ void NvMmBomBowl_Init(Actor* thisx, PlayState* play) {
     this->b.number = 0;
     this->path = Path_GetByIndex(play, (thisx->params >> 8) & 0x3F, 0x3F);
     if ((gSaveContext.entranceIndex == ENTR_MM_Z2_TOWN_2) && NvMm_CheckWeekEvent(WE_ENTERED_BOMBERS_CODE) &&
-        !NvMmBomBowl_HasNotebook()) {
+        !NvMmBomBowl_HasNotebook() && (NvMmCs_SpawningCsId() != 0)) { // (MM: killed with csId 0)
         thisx->draw = NULL;
         thisx->flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
         thisx->world.pos.x = 1340.0f;
@@ -1783,8 +1784,9 @@ static void NvMmBomBowl_EastTalk(NvMmBomBowl* this, PlayState* play) {
         case 0x716:
             id = 0x735;
             break;
-        default: // 0x735: the code learnt; off he runs
-            NvMmBomber_Anim(&this->b, BA_RUN, 1.0f);
+        default: // 0x735: the code learnt; a salute, then (his cutscene) off he runs
+            NvMmBomber_Anim(&this->b, BA_SALUTE, 1.0f);
+            this->csState = 0;
             NvMm_NotebookEvent(NOTEBOOK_LEARNED_SECRET_CODE);
             NvMm_NotebookEvent(NOTEBOOK_RECEIVED_BOMBERS_NOTEBOOK);
             NvMm_NotebookEvent(NOTEBOOK_MET_BOMBERS);
@@ -1796,13 +1798,35 @@ static void NvMmBomBowl_EastTalk(NvMmBomBowl* this, PlayState* play) {
     Message_StartTextbox(play, this->b.actor.textId, &this->b.actor);
 }
 
+/** MM's func_809C5738: once the talk's done, his cutscene (a shot of him going), then off on his path. */
 static void NvMmBomBowl_RunOff(NvMmBomBowl* this, PlayState* play) {
+    s16 csId = NvMmCs_ActorCsId(&this->b.actor);
     Vec3s* p;
     Vec3f to;
 
+    if (this->csState != 2) {
+        GET_PLAYER(play)->actor.freezeTimer = 3; // (MM's PLAYER_CSACTION_WAIT)
+        if ((this->csState == 0) &&
+            !((play->msgCtx.msgMode == MSGMODE_NONE) || (Message_GetState(&play->msgCtx) == TEXT_STATE_DONE))) {
+            return;
+        }
+        this->csState = 1;
+        if (csId != NV_MM_CS_ID_NONE) {
+            if (!NvMmCsMgr_IsNext(csId)) {
+                NvMmCsMgr_Queue(csId);
+                return;
+            }
+            NvMmCsMgr_StartWithPlayerCs(csId, &this->b.actor);
+        }
+        this->csState = 2;
+        NvMmBomber_Anim(&this->b, BA_RUN, 1.0f);
+    }
     if ((this->path == NULL) || (this->pathPoint >= this->path->count)) {
         NvMm_SetWeekEvent(WE_84_80);
         NvMm_ClearWeekEvent(WE_83_04);
+        if (csId != NV_MM_CS_ID_NONE) {
+            NvMmCsMgr_Stop(csId);
+        }
         Actor_Kill(&this->b.actor);
         return;
     }
