@@ -37,13 +37,17 @@ static Actor* NvMmHalfDay_Spawn(PlayState* play, s32 i) {
         if (id < 0) {
             return NULL;
         }
+        s32 NvMmCs_RoomCsId(PlayState * play, s32 i);
+        void NvMmCs_SetActorCsId(Actor * actor, s32 csId);
+        void NvMmCs_SetSpawningCsId(s32 csId);
+        s32 csId = NvMmCs_RoomCsId(play, i);
+
+        NvMmCs_SetSpawningCsId(csId); // (for its Init: NvMmCs_SpawningCsId)
         a = Actor_Spawn(&play->actorCtx, play, id, e->pos.x, e->pos.y, e->pos.z, e->rot.x, e->rot.y, e->rot.z,
                         e->params);
-        if (a != NULL) { // its MM csId (z_nv_mm_csmgr.c); its Init has run, so the ports ask for it later
-            s32 NvMmCs_RoomCsId(PlayState * play, s32 i);
-            void NvMmCs_SetActorCsId(Actor * actor, s32 csId);
-
-            NvMmCs_SetActorCsId(a, NvMmCs_RoomCsId(play, i));
+        NvMmCs_SetSpawningCsId(-1);
+        if (a != NULL) { // its MM csId (z_nv_mm_csmgr.c), asked for after its Init
+            NvMmCs_SetActorCsId(a, csId);
         }
         if (getenv("NV_LOG") != NULL) { // (dev: what of MM's came)
             printf("NVMM spawn %03X params=%04X at %d,%d,%d: %s\n", e->id - NV_MM_ACTOR_MARKER, (u16)e->params,

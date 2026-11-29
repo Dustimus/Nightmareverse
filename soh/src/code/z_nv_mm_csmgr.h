@@ -23,6 +23,7 @@ s16 NvMmCsMgr_GetCutsceneCustomValue(s16 csId);
 s16 NvMmCsMgr_GetCurrentSubCamId(s16 csId);
 
 s32 NvMmCs_ActorCsId(Actor* actor);              // MM's actor->csId
+s32 NvMmCs_SpawningCsId(void);                    // (MM's actor->csId in a placed actor's own Init)
 void NvMmCs_SetActorCsId(Actor* actor, s32 csId); // (an actor spawned with one, MM's Actor_SpawnAsChildAndCutscene)
 void NvMmCs_SetTargetActor(Actor* actor);         // MM's Camera_SetTargetActor on the cutscene's camera
 void NvMmCs_MainCameraFromCutscene(PlayState* play, s16 csId, Actor* target);

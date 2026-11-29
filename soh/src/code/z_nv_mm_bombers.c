@@ -175,8 +175,13 @@ void NvMmBombers_Init(Actor* thisx, PlayState* play) {
             if (this->number == 0) {
                 s32 i;
 
-                Actor_Spawn(&play->actorCtx, play, NvMmActor_Id(0x11C), this->actor.world.pos.x,
-                            this->actor.world.pos.y, this->actor.world.pos.z, 0, this->actor.world.rot.y, 0, 0);
+                Actor* bowl = Actor_Spawn(&play->actorCtx, play, NvMmActor_Id(0x11C), this->actor.world.pos.x,
+                                          this->actor.world.pos.y, this->actor.world.pos.z, 0,
+                                          this->actor.world.rot.y, 0, 0);
+
+                if (bowl != NULL) { // (MM: its cutscene list, this one's chain; z_nv_mm_bomgame.c)
+                    NvMmCs_SetActorCsId(bowl, NvMmCs_SpawningCsId()); // (in this one's Init)
+                }
                 for (i = 0; i < 5; i++) {
                     NvMm_ClearWeekEvent(MM_WE(76, 1 << i));
                 }

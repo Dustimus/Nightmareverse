@@ -661,10 +661,13 @@ MM's hide-and-seek, four of MM's actors with the Bombers' model (`object_cs`):
   Jim says the code. Deku Link is told the code (73_20). Then North Clock Town afresh (84_80).
   In East Clock Town, coming out of the hideout with the code entered and no notebook, one runs up,
   gives it and runs off on his path, as MM.
-MM's actor cutscenes (2026-11-27): the balloon popping, Jim's look as he notices, the four running in.
-Not yet: the line-up's (MM's line-up Bomber never fills its cutscene list, so it plays the scene's
-cutscene 0, whose camera is one of MM's global ones, ITEM1: not driven here yet; Link is turned to
-face the line-up) and the run-off's. MM's Bombers' sounds aren't in OoT's banks; Deku Link hiding in a flower (which stops
+MM's actor cutscenes (2026-11-27): the balloon popping, Jim's look as he notices, the four running in,
+and the line-up's (2026-11-29): Jim's list is the sitting Bomber number 1's cutscene chain (15, 12, 16,
+17 in North Clock Town), so his lines play in cutscene 16 and the numbers in 17, both CIRCLE8 shots
+turning onto whoever speaks or shows his number (MM's `Camera_SetTargetActor`, each frame). The
+earlier note here was wrong: MM does fill that list; ours came out empty because number 1 spawns Jim
+in its own Init, before its csId was recorded (now `NvMmCs_SpawningCsId`). Link is no longer turned
+to face them. Not yet: the run-off's. MM's Bombers' sounds aren't in OoT's banks; Deku Link hiding in a flower (which stops
 them running in MM) waits for that.
 Dev: `NV_MM_POP=300` pops the balloon after that many frames; `NV_MM_WE="85:02,75:40"` sets week
 events with a new game.
@@ -836,9 +839,16 @@ manager makes a sub-camera for it and on the stop hands the view back.
   until Link moves 10 units or a button is pressed, then back to OoT's camera for the place. With
   MM's start modes Link walks in through the shot, as in MM. Other kinds of spawn camera (one in
   the grottos) are skipped. Tested: the Swordsman's School, the Mayor's residence, East Clock Town.
-- Not yet: MM's scripted cutscenes (their camera splines), MM's global
-  cameras (negative camera ids: ITEM0-3, CONNECT0, ...: left where they are), MM's camera collision
-  check, roll.
+- **MM's global cameras** (2026-11-29): a negative camera id names one of MM's own settings
+  (`sGlobalCamDataSettings`). Every Clock Town scene's first actor cutscenes use them: ITEM0-3
+  (-2..-5) are driven with MM's `Camera_KeepOn4` (MM's values per setting and Link's form, a shot of
+  Link turning in over 6 frames; `func_800CC260`'s search for a clear view kept). Tested with the
+  line-up's cutscene forced to 0 (ITEM1: Link from the front). The rest (song warp, death, mask
+  transformation, CONNECT0...) still leave the camera where it was.
+- A placed actor's csId during its own Init: `NvMmCs_SpawningCsId()` (`z_nv_mm_halfday.c` sets it
+  round the spawn), for actors that pass theirs on as they spawn others.
+- Not yet: MM's scripted cutscenes (their camera splines), the other global cameras, MM's camera
+  collision check, roll.
 - Ported actors using them so far: the Mayor's meeting, the Treasure Chest Shop, the Swordsman's
   course, the Lottery Shop's booth, the hideout guard, the Bombers' game (balloon, Jim, the four),
   Sakon's snatch, the inn's desk talks (Anju with Granny, the Goron, the Postman), the owl statues

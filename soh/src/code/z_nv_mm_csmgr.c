@@ -52,6 +52,17 @@
 #define MM_CAM_SET_START0 0x2C
 #define MM_CAM_SET_START2 0x2D
 
+#define MM_CAM_SET_ITEM0 0x42 // (MM's global cameras -2..-5: the actor cutscenes' "item" shots of Link)
+#define MM_CAM_SET_ITEM1 0x43
+#define MM_CAM_SET_ITEM2 0x44
+#define MM_CAM_SET_ITEM3 0x45
+
+#define KEEPON4_FLAG_1 (1 << 1)
+#define KEEPON4_FLAG_2 (1 << 2)
+#define KEEPON4_FLAG_3 (1 << 3)
+#define KEEPON4_FLAG_6 (1 << 6)
+#define CAM_DEG_TO_BINANG(deg) ((s16)((deg) * 182.04167f + .5f))
+
 #define UNIQUE0_FLAG_0 (1 << 0)
 #define UNIQUE0_FLAG_1 (1 << 1)
 #define UNIQUE0_FLAG_4 (1 << 4)
@@ -217,6 +228,17 @@ s32 NvMmCs_ActorCsId(Actor* actor) {
         }
     }
     return CS_ID_NONE;
+}
+
+static s32 sSpawningCsId = CS_ID_NONE;
+
+void NvMmCs_SetSpawningCsId(s32 csId) {
+    sSpawningCsId = csId;
+}
+
+/** During a placed actor's Init (before NvMmCs_ActorCsId knows it): its room entry's csId. */
+s32 NvMmCs_SpawningCsId(void) {
+    return sSpawningCsId;
 }
 
 /** An actor gone: its csId too (Actor_Delete's hook would be best; called from the ports' destroys). */
@@ -606,6 +628,14 @@ typedef struct NvMmCsDrv {
     f32 rate;      // MM's rwData->unk_18
     f32 atRate;    // MM's camera->xz/yOffsetUpdateRate
     s32 done;      // MM's rwData->unk_3E
+    // KeepOn4 (MM's ITEM0-3: no scene data, MM's own values for the setting and Link's form)
+    const s16* k4;  // yOffset, dist, pitch, yaw, forward, fov, flags, step, timer
+    f32 dist;       // MM's camera->dist
+    f32 fovRate;    // MM's camera->fovUpdateRate
+    f32 yawInc;     // MM's rwData->unk_00
+    f32 pitchInc;   // MM's rwData->unk_04
+    s16 curYaw;     // MM's rwData->unk_10
+    s16 curPitch;   // MM's rwData->unk_12
 } NvMmCsDrv;
 
 static NvMmCsDrv sCsDrv;   // the cutscene's sub-camera
@@ -653,13 +683,19 @@ static void NvMmCsDriver_Begin(PlayState* play, s16 subCamId, s16 csCamId, Actor
 
     drv = &sCsDrv;
     memset(drv, 0, sizeof(*drv));
-    if ((cam == NULL) || (csCamId < 0) || (sCsCams == NULL) || (csCamId >= sCsCamCount)) {
-        return; // (MM's FREE0, or a global camera: left where it is)
+    if ((cam != NULL) && (csCamId <= -2) && (csCamId >= -5)) { // MM's global ITEM0-3 (sGlobalCamDataSettings)
+        drv->active = true;
+        drv->camId = subCamId;
+        drv->setting = MM_CAM_SET_ITEM0 + (-2 - csCamId);
+        drv->data = NULL;
+    } else if ((cam == NULL) || (csCamId < 0) || (sCsCams == NULL) || (csCamId >= sCsCamCount)) {
+        return; // (MM's FREE0, or another global camera: left where it is)
+    } else {
+        drv->active = true;
+        drv->camId = subCamId;
+        drv->setting = sCsCams[csCamId].setting;
+        drv->data = &sCsCamData[sCsCams[csCamId].first];
     }
-    drv->active = true;
-    drv->camId = subCamId;
-    drv->setting = sCsCams[csCamId].setting;
-    drv->data = &sCsCamData[sCsCams[csCamId].first];
     drv->target = target;
     drv->eye = cam->eye;
     drv->at = cam->at;
@@ -668,9 +704,15 @@ static void NvMmCsDriver_Begin(PlayState* play, s16 subCamId, s16 csCamId, Actor
     drv->atOffset.x = cam->at.x - GET_PLAYER(play)->actor.world.pos.x;
     drv->atOffset.y = cam->at.y - GET_PLAYER(play)->actor.world.pos.y;
     drv->atOffset.z = cam->at.z - GET_PLAYER(play)->actor.world.pos.z;
+    drv->dist = Math_Vec3f_DistXYZ(&cam->at, &cam->eye);
+    drv->fovRate = cam->fovUpdateRate;
     if (getenv("NV_LOG") != NULL) {
-        printf("NVMM cutscene camera %d: setting %02X eye %d,%d,%d\n", (int)csCamId, (int)drv->setting,
-               drv->data[0].x, drv->data[0].y, drv->data[0].z);
+        if (drv->data != NULL) {
+            printf("NVMM cutscene camera %d: setting %02X eye %d,%d,%d\n", (int)csCamId, (int)drv->setting,
+                   drv->data[0].x, drv->data[0].y, drv->data[0].z);
+        } else {
+            printf("NVMM cutscene camera %d: global setting %02X\n", (int)csCamId, (int)drv->setting);
+        }
         fflush(stdout);
     }
 }
@@ -720,6 +762,7 @@ void NvMmCs_MainCameraFromCutscene(PlayState* play, s16 csId, Actor* target) {
 
 static void NvMmCsDriver_UpdateOne(PlayState* play);
 static void NvMmCsDriver_Unique0(PlayState* play);
+static void NvMmCsDriver_KeepOn4(PlayState* play);
 
 /** MM's Camera_Fixed1: a fixed shot (eye, direction, fov from the data; RFIXED1's eye turns with its actor). */
 static void NvMmCsDriver_Fixed1(PlayState* play) {
@@ -851,6 +894,157 @@ static void NvMmCsDriver_Fixed2(PlayState* play) {
     drv->eye = drv->eyeNext;
     drv->fov = Cam_StepF(drv->fov2 * 0.01f, drv->fov, drv->atStep, 0.1f);
     drv->animState = 1;
+}
+
+/*
+ * MM's ITEM0-3 values (z_camera_data.inc.c, CAM_FUNCDATA_KEEP4) by Link's form's mode (NORMAL for a
+ * human, JUMP for the Fierce Deity, GORONDASH, DEKUSHOOT, DEKUFLY for Zora): y offset, distance (both
+ * x0.01 of his height, scaled), pitch, yaw (degrees), forward offset, fov, flags, step (x0.01), time.
+ */
+static const s16 sKeepOn4Data[4][5][9] = {
+    { // ITEM0
+      { 5, 70, 25, 0, 0, 45, KEEPON4_FLAG_1, 25, 6 },
+      { -30, 35, 40, 0, 6, 80, KEEPON4_FLAG_1, 25, 6 },
+      { 20, 45, 55, 0, 12, 55, KEEPON4_FLAG_1, 25, 6 },
+      { -15, 90, -8, 0, 0, 60, KEEPON4_FLAG_1, 25, 6 },
+      { 10, 70, 30, 0, 4, 42, KEEPON4_FLAG_1, 25, 6 } },
+    { // ITEM1
+      { -45, 75, -12, 165, 5, 70, KEEPON4_FLAG_1, 25, 6 },
+      { -40, 70, 20, 140, 5, 70, KEEPON4_FLAG_1, 25, 6 },
+      { -50, 95, -15, 160, 6, 70, KEEPON4_FLAG_1, 25, 6 },
+      { -20, 85, -5, 140, 15, 70, KEEPON4_FLAG_1, 25, 6 },
+      { -60, 70, -15, -140, 30, 70, KEEPON4_FLAG_3 | KEEPON4_FLAG_2, 25, 6 } },
+    { // ITEM2
+      { -40, 110, 5, 150, 5, 65, KEEPON4_FLAG_1, 25, 6 },
+      { -60, 130, -10, 170, 5, 65, KEEPON4_FLAG_1, 25, 6 },
+      { -50, 140, -10, 160, 5, 70, KEEPON4_FLAG_1, 25, 6 },
+      { -40, 110, 0, 140, 5, 65, KEEPON4_FLAG_1, 25, 6 },
+      { -60, 120, -8, 150, 5, 70, KEEPON4_FLAG_1, 25, 6 } },
+    { // ITEM3
+      { -15, 65, 50, -155, 5, 75, KEEPON4_FLAG_3 | KEEPON4_FLAG_2, 25, 6 },
+      { -20, 60, 50, -155, 5, 75, KEEPON4_FLAG_3 | KEEPON4_FLAG_2, 25, 6 },
+      { -25, 95, 50, -155, 5, 75, KEEPON4_FLAG_3 | KEEPON4_FLAG_2, 25, 6 },
+      { -15, 60, 40, 170, 5, 75, KEEPON4_FLAG_1, 25, 6 },
+      { -20, 75, 45, -150, -5, 75, KEEPON4_FLAG_3 | KEEPON4_FLAG_2, 25, 6 } },
+};
+
+// MM's D_801B9E18 / D_801B9E34: the other directions func_800CC260 tries
+static const s16 sClearYaws[] = { 0x0AAA, 0xF556, 0x1555, 0xEAAB, 0x2AAA, 0xD556, 0x3FFF,
+                                  0xC001, 0x5555, 0xAAAB, 0x6AAA, 0x9556, 0x7FFF, 0x0000 };
+static const s16 sClearPitches[] = { 0x0000, 0x02C6, 0x058C, 0x0000, 0x0000, 0xFD3A, 0x0000,
+                                     0x0852, 0x0000, 0x0000, 0x0B18, 0x02C6, 0xFA74, 0x0000 };
+
+/** MM's func_800CC260: the eye at `geo` from `at`, turned until nothing's in the way (not the excluded). */
+static void Cam_FindClearView(PlayState* play, Vec3f* at, VecSph* geo, Actor** excl, s32 numExcl) {
+    VecSph g = *geo;
+    s32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sClearYaws); i++) {
+        Vec3f eye = Cam_AddGeo(at, &g);
+        Vec3f hit;
+        CollisionPoly* poly = NULL;
+        s32 bgId;
+        s32 oob = BgCheck_CameraLineTest1(&play->colCtx, &eye, at, &hit, &poly, true, true, true, 0, &bgId) &&
+                  (CollisionPoly_GetPointDistanceFromPlane(poly, &eye) < 0.0f); // (MM's Camera_CheckOOB)
+
+        if (!oob && !CollisionCheck_LineOCCheck(play, &play->colChkCtx, at, &eye, excl, numExcl)) {
+            break;
+        }
+        g.yaw = sClearYaws[i] + geo->yaw;
+        g.pitch = sClearPitches[i] + (s16)(geo->pitch * Rand_ZeroOne());
+        if (g.pitch > 0x36B0) {
+            g.pitch -= 0x3E80;
+        }
+        if (g.pitch < -0x36B0) {
+            g.pitch += 0x3A98;
+        }
+        g.r *= 0.9f;
+    }
+    *geo = g;
+}
+
+/**
+ * MM's Camera_KeepOn4 (ITEM0-3, the global cameras MM's scenes give their first actor cutscenes):
+ * a shot of Link turning in over a few frames to a set angle from his facing (or, ITEM3, from the
+ * camera's target), distance and height by his form.
+ */
+static void NvMmCsDriver_KeepOn4(PlayState* play) {
+    s32 NvMmForm_Get(void);
+    Player* player = GET_PLAYER(play);
+    Vec3f* pos = &player->actor.world.pos;
+    s16 shapeYaw = player->actor.shape.rot.y;
+    f32 height = Player_GetHeight(player);
+    s32 form = NvMmForm_Get(); // 0 FD, 1 Goron, 2 Zora, 3 Deku, 4 human
+    static const u8 sModeOfForm[] = { 1, 2, 4, 3, 0 };
+    const s16* k = sKeepOn4Data[drv->setting - MM_CAM_SET_ITEM0][sModeOfForm[(form >= 0 && form <= 4) ? form : 4]];
+    f32 scale = 0.5f + (34.0f / height); // MM's (1 + -0.5) - (68 / height) * -0.5
+    f32 yOff = k[0] * 0.01f * height * scale;
+    f32 dist = k[1] * 0.01f * height * scale;
+    s32 flags = k[6];
+    f32 step = k[7] * 0.01f;
+    Vec3f focus;
+    VecSph eyeNextAt = Cam_Geo(&drv->at, &drv->eyeNext);
+    VecSph g;
+    CollisionPoly* poly;
+    s32 bgId;
+    f32 floorY;
+
+    focus = *pos;
+    focus.y += height;
+    floorY = BgCheck_CameraRaycastFloor2(&play->colCtx, &poly, &bgId, &focus);
+    focus.y = ((yOff + focus.y) < floorY) ? (floorY + 10.0f) : (yOff + focus.y); // (his head, plus the offset)
+    if (k[4] != 0) {
+        g.r = k[4];
+        g.pitch = 0;
+        g.yaw = shapeYaw;
+        focus = Cam_AddGeo(&focus, &g);
+    }
+    if ((drv->animState == 0) || (drv->animState == 20)) {
+        Actor* excl[2] = { &player->actor, NULL };
+        s32 numExcl = 1;
+        s16 pitch;
+        s16 yaw;
+        s16 back = shapeYaw + 0x8000;
+
+        drv->k4 = k;
+        drv->timer = k[8];
+        switch (flags & (KEEPON4_FLAG_3 | KEEPON4_FLAG_2 | KEEPON4_FLAG_1)) {
+            case KEEPON4_FLAG_1:
+                pitch = CAM_DEG_TO_BINANG(k[2]);
+                yaw = ((s16)(back - eyeNextAt.yaw) < 0) ? back + CAM_DEG_TO_BINANG(k[3]) : back - CAM_DEG_TO_BINANG(k[3]);
+                break;
+            case KEEPON4_FLAG_3 | KEEPON4_FLAG_2:
+                pitch = CAM_DEG_TO_BINANG(k[2]);
+                yaw = back + CAM_DEG_TO_BINANG(k[3]);
+                break;
+            default:
+                pitch = eyeNextAt.pitch;
+                yaw = eyeNextAt.yaw;
+                break;
+        }
+        g.pitch = pitch;
+        g.yaw = yaw;
+        g.r = dist;
+        Cam_FindClearView(play, &focus, &g, excl, numExcl);
+        drv->pitchInc = (f32)(s16)(g.pitch - eyeNextAt.pitch) / drv->timer;
+        drv->yawInc = (f32)(s16)(g.yaw - eyeNextAt.yaw) / drv->timer;
+        drv->curYaw = eyeNextAt.yaw;
+        drv->curPitch = eyeNextAt.pitch;
+        drv->animState = 1;
+    }
+    Cam_StepVec3f(&focus, &drv->at, 0.2f, 0.2f, 0.2f);
+    drv->dist = Cam_StepF(dist, drv->dist, 0.25f, 1.0f);
+    if (drv->timer != 0) {
+        drv->curYaw += (s16)drv->yawInc;
+        drv->curPitch += (s16)drv->pitchInc;
+        drv->timer--;
+    }
+    g.r = drv->dist;
+    g.yaw = Cam_StepS(drv->curYaw, eyeNextAt.yaw, step, 5);
+    g.pitch = Cam_StepS(drv->curPitch, eyeNextAt.pitch, step, 5);
+    drv->eyeNext = Cam_AddGeo(&drv->at, &g);
+    drv->eye = drv->eyeNext;
+    drv->fov = Cam_StepF(k[5], drv->fov, drv->fovRate, 0.1f);
 }
 
 /**
@@ -993,6 +1187,12 @@ static void NvMmCsDriver_UpdateOne(PlayState* play) {
         case MM_CAM_SET_START0:
         case MM_CAM_SET_START2:
             NvMmCsDriver_Unique0(play);
+            break;
+        case MM_CAM_SET_ITEM0:
+        case MM_CAM_SET_ITEM1:
+        case MM_CAM_SET_ITEM2:
+        case MM_CAM_SET_ITEM3:
+            NvMmCsDriver_KeepOn4(play);
             break;
         default:
             return; // (left for the actor to place)

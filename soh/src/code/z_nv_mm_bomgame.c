@@ -19,8 +19,8 @@
  *                           (73_20). Spawned by the sitting Bomber number 1 (z_nv_mm_bombers.c, 75_40).
  *                           In East Clock Town (params >> 4 == 1): coming out of the hideout with the
  *                           code entered and no notebook, one runs up and gives it, then runs off.
- * MM's actor cutscenes (z_nv_mm_csmgr.c): the balloon popping, Jim's look, the four running in. Not
- * yet: the line-up's and the run-off's (the Bomber at the hideout). Adapted from MM: MM's Bombers' sounds aren't in
+ * MM's actor cutscenes (z_nv_mm_csmgr.c): the balloon popping, Jim's look, the four running in, the
+ * line-up's (number 1's chain: two shots turning onto who speaks or shows). Not yet: the run-off's (East Clock Town). Adapted from MM: MM's Bombers' sounds aren't in
  * OoT's banks (OoT's stand in or none); Deku Link hiding in a flower (MM's PLAYER_STATE3_1000000,
  * which makes them stop running) waits for that; the cucco a Bomber rides is OoT's.
  */
@@ -1434,7 +1434,32 @@ typedef struct NvMmBomBowl {
     s16 pathPoint;
     Path* path;
     Vec3f target;
+    s16 csState;          // MM's unk_2B8: 0 not started, 1 running, 2 stopped for the notebook
+    Actor* mid;           // MM's unk_2D8: the one in the middle of the line
+    Actor* byNumber[5];   // MM's unk_2DC: each by the number he shows (Jim's not kept, as MM)
+    s16 csIdList[4];      // MM's: the sitting Bomber number 1's cutscene and those chained after it
+    s16 csListMade;
 } NvMmBomBowl;
+
+/** MM's csIdList, as En_Bombers fills it as it spawns him (here: once his csId is set, after Init). */
+static s16 NvMmBomBowl_Cs(NvMmBomBowl* this, s32 i) {
+    if (!this->csListMade) {
+        s16 csId = NvMmCs_ActorCsId(&this->b.actor);
+        s32 n = 0;
+
+        this->csListMade = true;
+        while ((csId != NV_MM_CS_ID_NONE) && (n < ARRAY_COUNT(this->csIdList))) {
+            this->csIdList[n++] = csId;
+            csId = NvMmCsMgr_GetAdditionalCsId(csId);
+        }
+        if (getenv("NV_LOG") != NULL) {
+            printf("NVMM line-up cutscenes %d %d %d %d\n", this->csIdList[0], this->csIdList[1], this->csIdList[2],
+                   this->csIdList[3]);
+            fflush(stdout);
+        }
+    }
+    return this->csIdList[i];
+}
 
 const size_t gNvMmBomBowlSize = sizeof(NvMmBomBowl);
 
@@ -1447,6 +1472,7 @@ static void NvMmBomBowl_Waiting(NvMmBomBowl* this, PlayState* play);
 static void NvMmBomBowl_RunUp(NvMmBomBowl* this, PlayState* play);
 static void NvMmBomBowl_EastTalk(NvMmBomBowl* this, PlayState* play);
 static void NvMmBomBowl_RunOff(NvMmBomBowl* this, PlayState* play);
+static void NvMmBomBowl_WaitShowCs(NvMmBomBowl* this, PlayState* play);
 
 static s32 NvMmBomBowl_HasNotebook(void) {
     return NvMmItem_Has(MM_ITEM_BOMBERS_NOTEBOOK) || NvMm_CheckWeekEvent(WE_84_80);
@@ -1467,25 +1493,25 @@ static void NvMmBomBowl_SetupLineUp(NvMmBomBowl* this, PlayState* play) {
         if (code[i] == 1) {
             this->b.actor.world.pos = sLineUpPos[i];
         } else {
-            Actor_SpawnAsChild(&play->actorCtx, &this->b.actor, play, NvMmActor_Id(0x11C), sLineUpPos[i].x,
-                               sLineUpPos[i].y, sLineUpPos[i].z, 0, this->b.actor.world.rot.y, 0, code[i]);
+            Actor* other = Actor_SpawnAsChild(&play->actorCtx, &this->b.actor, play, NvMmActor_Id(0x11C),
+                                              sLineUpPos[i].x, sLineUpPos[i].y, sLineUpPos[i].z, 0,
+                                              this->b.actor.world.rot.y, 0, code[i]);
+
+            if (other != NULL) {
+                if (i == 2) {
+                    this->mid = other;
+                }
+                this->byNumber[code[i] - 1] = other;
+            }
         }
     }
     NvMm_ClearWeekEvent(WE_73_10);
     NvMm_ClearWeekEvent(WE_85_02);
-    { // (MM's cutscene camera shows them: here Link turned to face them)
-        Player* player = GET_PLAYER(play);
-
-        player->actor.shape.rot.y = player->actor.world.rot.y =
-            Math_Vec3f_Yaw(&player->actor.world.pos, &sLineUpPos[2]);
-        player->yaw = player->actor.shape.rot.y;
-        player->actor.freezeTimer = 3;
-    }
     NvMmBomber_Anim(&this->b, BA_TALK_HANDS_ON_HIPS, 1.0f);
     this->b.headRotTargetX = 0;
     this->step = 0;
+    this->csState = 0;
     this->b.actor.textId = NV_MM_TEXT((form == FORM_HUMAN) ? sLineUpHuman[0] : sLineUpDeku[0]);
-    Message_StartTextbox(play, this->b.actor.textId, &this->b.actor);
     NvMm_NotebookEvent(NOTEBOOK_MET_BOMBERS);
     this->func = NvMmBomBowl_LineUpTalk;
 }
@@ -1535,6 +1561,15 @@ static void NvMmBomBowl_LineUpTalk(NvMmBomBowl* this, PlayState* play) {
     s32 human = NvMmForm_Get() == FORM_HUMAN;
 
     player->actor.freezeTimer = 3;
+    if (this->csState == 0) { // MM: its cutscene first, then Jim's first line
+        if (!NvMmCsMgr_IsNext(NvMmBomBowl_Cs(this, 2))) {
+            NvMmCsMgr_Queue(NvMmBomBowl_Cs(this, 2));
+            return;
+        }
+        NvMmCsMgr_StartWithPlayerCs(NvMmBomBowl_Cs(this, 2), &this->b.actor);
+        this->csState = 1;
+        Message_StartTextbox(play, this->b.actor.textId, &this->b.actor);
+    }
     if ((this->timer != 0) || !NvMmBomber_TextEvent(play)) {
         return;
     }
@@ -1542,6 +1577,7 @@ static void NvMmBomBowl_LineUpTalk(NvMmBomBowl* this, PlayState* play) {
     switch (this->step) {
         case 0: // they salute
             this->step = 1;
+            NvMmCs_SetTargetActor((this->mid != NULL) ? this->mid : &this->b.actor);
             sSaluting = 1;
             this->timer = 10;
             NvMmBomber_Anim(&this->b, BA_SALUTE, 1.0f);
@@ -1553,15 +1589,21 @@ static void NvMmBomBowl_LineUpTalk(NvMmBomBowl* this, PlayState* play) {
             break;
         case 2:
             if (human) { // the notebook
+                this->csState = 2;
+                NvMmCsMgr_Stop(NvMmBomBowl_Cs(this, 2));
                 this->func = NvMmBomBowl_GiveNotebook;
                 return;
             }
             this->step = 3;
             // fallthrough: (Deku Link) the numbers shown
         case 4:
+            if (this->csState != 2) {
+                NvMmCsMgr_Stop(NvMmBomBowl_Cs(this, 2));
+            }
             NvMmBomber_Anim(&this->b, BA_HANDS_ON_HIPS, 1.0f);
             sShowing = 1;
-            this->func = NvMmBomBowl_Showing;
+            NvMmCsMgr_Queue(NvMmBomBowl_Cs(this, 3));
+            this->func = NvMmBomBowl_WaitShowCs;
             return;
         case 3:
             if (!human) {
@@ -1578,6 +1620,18 @@ static void NvMmBomBowl_LineUpTalk(NvMmBomBowl* this, PlayState* play) {
     }
     this->b.actor.textId = NV_MM_TEXT(human ? sLineUpHuman[this->step] : sLineUpDeku[this->step]);
     Message_StartTextbox(play, this->b.actor.textId, &this->b.actor);
+}
+
+/** MM's func_809C5B1C: the numbers' cutscene. */
+static void NvMmBomBowl_WaitShowCs(NvMmBomBowl* this, PlayState* play) {
+    GET_PLAYER(play)->actor.freezeTimer = 3;
+    if (!NvMmCsMgr_IsNext(NvMmBomBowl_Cs(this, 3))) {
+        NvMmCsMgr_Queue(NvMmBomBowl_Cs(this, 3));
+        return;
+    }
+    NvMmCsMgr_StartWithPlayerCs(NvMmBomBowl_Cs(this, 3), &this->b.actor);
+    this->csState = 1;
+    this->func = NvMmBomBowl_Showing;
 }
 
 /** MM's func_809C5BF4: in turn each turns round and shows his number; then Jim speaks the code. */
@@ -1601,9 +1655,15 @@ static void NvMmBomBowl_Showing(NvMmBomBowl* this, PlayState* play) {
         NvMmBomber_Anim(&this->b, BA_SHOW_NUMBER, 1.0f);
         sShowing++;
     }
+    if ((this->place == 0) && (sShowing >= 1) && (sShowing <= 5)) { // (MM: each frame, on whoever's showing)
+        Actor* who = this->byNumber[sShowing - 1];
+
+        NvMmCs_SetTargetActor((who != NULL) ? who : &this->b.actor);
+    }
     if ((this->place == 0) && (sShowing > 5)) { // (Jim) all shown: the code
         s32 human = NvMmForm_Get() == FORM_HUMAN;
 
+        NvMmCs_SetTargetActor((this->mid != NULL) ? this->mid : &this->b.actor);
         NvMmBomber_Anim(&this->b, BA_TALK_SHOWING_NUMBER, 1.0f);
         sShowing = 0;
         this->step = human ? 5 : 3;
