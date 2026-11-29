@@ -850,8 +850,33 @@ manager makes a sub-camera for it and on the stop hands the view back.
   transformation, CONNECT0...) still leave the camera where it was.
 - A placed actor's csId during its own Init: `NvMmCs_SpawningCsId()` (`z_nv_mm_halfday.c` sets it
   round the spawn), for actors that pass theirs on as they spawn others.
-- Not yet: MM's scripted cutscenes (their camera splines), the other global cameras, MM's camera
-  collision check, roll.
+- Not yet: the other global cameras, MM's camera collision check.
+
+### MM's scripted cutscenes (2026-11-29, `soh/src/code/z_nv_mm_cutscene.c`)
+
+MM's z_demo.c and cutscene_camera.c. An actor cutscene can name a script from the scene's list
+(command 0x17): MM's cutscene data, command lists run frame by frame.
+- **Data** (`tools/mm_scene.py`, "<scene>_scene_csscripts", "MCSC"): each script walked command by
+  command and every field turned little-endian, so the C reads MM's own structs. The spline
+  command's end marker is 4 bytes (the next command's type follows at once).
+- **Running**: `NvMmCsMgr_Start` starts the script as MM's `CutsceneManager_Start` does (FREE0
+  sub-camera, `Cutscene_StartScripted`); each frame (`NvMmCsMgr_Update`) MM's
+  `Cutscene_UpdateScripted` runs it: start (letterbox, HUD off), run, stop (then
+  `CutsceneManager_Stop(CS_ID_GLOBAL_END)` hands the camera back).
+- **Camera**: MM's spline camera line for line (set, linear, scale, geo, quadratic and cubic
+  multi-point; points relative to Link or the target), applied to OoT's sub-camera each frame.
+- **Commands kept**: actor cues (channels by cue type; `NvMmCutscene_IsCueInChannel`,
+  `_GetCueChannel`, `_ActorTranslate*` for the ported actors), text (with the textbox holding the
+  cutscene, choices to the alt lines), misc (stop, earthquakes, finale), screen fills.
+  Not here: sequences and ambience, light settings, rumble, motion blur, destinations and the time
+  command (logged with `NV_LOG`), the ocarina staff.
+- **Link**: OoT's Player doesn't know MM's player cues; he's held and put where each cue says
+  (moved from its start to its end), without MM's animations.
+- **Entrance cutscenes**: MM's `Cutscene_HandleEntranceTriggers`: a script for the spawn Link came in
+  by plays at the scene's start (always, or once: its week event), or an actor cutscene by its
+  custom value.
+Tested headless: East Clock Town's entrance script (spawn 1): MM's spline shots, letterboxed, the
+normal camera after.
 - Ported actors using them so far: the Mayor's meeting, the Treasure Chest Shop, the Swordsman's
   course, the Lottery Shop's booth, the hideout guard, the Bombers' game (balloon, Jim, the four),
   Sakon's snatch, the inn's desk talks (Anju with Granny, the Goron, the Postman), the owl statues

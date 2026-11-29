@@ -19,10 +19,11 @@
  * where it was for the actor to place (Play_CameraSetAtEye), as MM's Camera_Unique6 does.
  * The entrance views too: a spawn's camera (START0/START2) given to the main camera as the scene
  * starts, with MM's Camera_Unique0.
- * Not yet: MM's scripted cutscenes (scriptIndex: MM's cutscene camera splines), spawns on other
+ * MM's scripted cutscenes: z_nv_mm_cutscene.c. Not yet: spawns on other
  * kinds of camera, MM's own camera collision check (Camera_BgCheck), the camera roll.
  */
 #include "global.h"
+#include "z_nv_mm_cutscene.h"
 #include "soh/ObjectExtension/ActorListIndex.h"
 #include "soh/ResourceManagerHelpers.h"
 #include <libultraship/bridge/resourcebridge.h>
@@ -267,6 +268,7 @@ static void NvMmCsDriver_End(void);
 
 /** MM's CutsceneManager_Init, as a scene loads. */
 static void NvMmCs_EntranceView(PlayState* play);
+static void NvMmCs_HandleEntranceTriggers(PlayState* play);
 
 static void NvMmCsMgr_Init(PlayState* play) {
     char path[256];
@@ -311,11 +313,13 @@ static void NvMmCsMgr_Init(PlayState* play) {
     sCsMgr.csId = CS_ID_NONE;
     sCsMgr.startMethod = CS_START_0;
     NvMmCsDriver_End();
+    NvMmCutscene_Load(play); // (its scripts: z_nv_mm_cutscene.c)
     if (getenv("NV_LOG") != NULL) {
         printf("NVMM cutscenes: %d in the scene, %d cameras\n", (int)sSceneCutsceneCount, (int)sCsCamCount);
         fflush(stdout);
     }
     NvMmCs_EntranceView(play);
+    NvMmCs_HandleEntranceTriggers(play);
 }
 
 static s16 NvMmCsMgr_MarkNextCutscenes(void) {
@@ -424,6 +428,7 @@ void NvMmCsMgr_Update(PlayState* play) {
         NvMmCsMgr_Init(play);
     }
     sLastFrames = play->gameplayFrames;
+    NvMmCutscene_Update(play); // (MM's Cutscene_UpdateScripted)
     if (NvMmCsMgr_IsNext(CS_ID_GLOBAL_RETURN_TO_CAM)) {
         NvMmCsMgr_StartWithPlayerCs(CS_ID_GLOBAL_RETURN_TO_CAM, &GET_PLAYER(play)->actor);
     }
@@ -456,6 +461,72 @@ void NvMmCsMgr_Queue(s16 csId) {
     }
 }
 
+s16 NvMmCsMgr_Start(s16 csId, Actor* actor);
+s16 NvMmCsMgr_StartWithPlayerCs(s16 csId, Actor* actor);
+
+/** MM's CutsceneManager_FindEntranceCsId: the scene's cutscene for the spawn Link came in by. */
+static s16 NvMmCsMgr_FindEntranceCsId(PlayState* play) {
+    s32 csId;
+
+    for (csId = 0; csId < sSceneCutsceneCount; csId++) {
+        if (sSceneCutsceneList[csId].scriptIndex != CS_SCRIPT_ID_NONE) {
+            u8 flags;
+
+            if ((sSceneCutsceneList[csId].scriptIndex < NvMmCutscene_ScriptCount()) &&
+                (play->curSpawn == NvMmCutscene_ScriptSpawn(sSceneCutsceneList[csId].scriptIndex, &flags))) {
+                return csId;
+            }
+        }
+    }
+    for (csId = 0; csId < sSceneCutsceneCount; csId++) {
+        if ((sSceneCutsceneList[csId].customValue >= 100) &&
+            (sSceneCutsceneList[csId].customValue == (play->curSpawn + 100))) {
+            return csId;
+        }
+    }
+    return CS_ID_NONE;
+}
+
+/**
+ * MM's Cutscene_HandleEntranceTriggers (at the scene's start): a scripted cutscene for this spawn
+ * (always, or once: its spawn flag a week event), or an actor cutscene by its custom value.
+ */
+static void NvMmCs_HandleEntranceTriggers(PlayState* play) {
+    s32 NvMm_CheckWeekEvent(s32 flag);
+    void NvMm_SetWeekEvent(s32 flag);
+    s16 csId;
+    s32 scriptIndex;
+    u8 flags;
+
+    if (gSaveContext.respawnFlag > 0) {
+        return;
+    }
+    csId = NvMmCsMgr_FindEntranceCsId(play);
+    if (csId == CS_ID_NONE) {
+        return;
+    }
+    scriptIndex = sSceneCutsceneList[csId].scriptIndex;
+    if (scriptIndex != CS_SCRIPT_ID_NONE) {
+        NvMmCutscene_ScriptSpawn(scriptIndex, &flags);
+        if ((flags != 0xFF) && (gSaveContext.respawnFlag == 0)) {
+            s32 we = ((flags / 8) << 8) | (1 << (flags % 8)); // (MM_WE: the week event byte and bit)
+
+            if (flags == 0xFE) {
+                NvMmCsMgr_Start(csId, NULL);
+            } else if (!NvMm_CheckWeekEvent(we)) {
+                NvMm_SetWeekEvent(we);
+                NvMmCsMgr_Start(csId, NULL);
+            }
+        }
+    } else {
+        NvMmCsMgr_StartWithPlayerCs(csId, NULL);
+    }
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM entrance cutscene %d (script %d)\n", (int)csId, (int)scriptIndex);
+        fflush(stdout);
+    }
+}
+
 s16 NvMmCsMgr_IsNext(s16 csId) {
     if (csId == CS_ID_GLOBAL_END) {
         return (sCsMgr.csId == CS_ID_NONE) ? 0x7F : 0;
@@ -484,7 +555,7 @@ s16 NvMmCsMgr_Start(s16 csId, Actor* actor) {
         Interface_ChangeHudVisibilityMode(HUD_VISIBILITY_NOTHING);
     }
     if ((csId == CS_ID_GLOBAL_END) || (csEntry->scriptIndex != CS_SCRIPT_ID_NONE)) {
-        csType = 1; // (MM's scripted cutscenes: not yet; its camera stays put)
+        csType = 1; // MM's scripted cutscenes (z_nv_mm_cutscene.c)
     } else if ((csId != CS_ID_GLOBAL_DOOR) && (csId != CS_ID_GLOBAL_TALK)) {
         csType = 2;
     }
@@ -504,6 +575,9 @@ s16 NvMmCsMgr_Start(s16 csId, Actor* actor) {
         sCsMgr.targetActor = actor;
         sCsMgr.length = csEntry->length;
         NvMmCsDriver_Begin(play, sCsMgr.subCamId, (csType == 2) ? csEntry->csCamId : CS_CAM_ID_NONE, actor);
+        if ((csType == 1) && (csEntry->scriptIndex != CS_SCRIPT_ID_NONE)) {
+            NvMmCutscene_StartScripted(play, csEntry->scriptIndex);
+        }
     }
     sCsMgr.csId = csId;
     if (getenv("NV_LOG") != NULL) {

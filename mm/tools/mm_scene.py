@@ -362,6 +362,73 @@ def csmgr_blob(sdata):
     return out
 
 
+def _cs_script(sdata, q):
+    """One MM cutscene script (z_demo.c's Cutscene_ProcessScript layout) at q, every field turned
+    little-endian so z_nv_mm_cutscene.c reads MM's own command structs."""
+    out = bytearray()
+
+    def take(fmt):
+        nonlocal q
+        vals = struct.unpack_from(">" + fmt, sdata, q)
+        q += struct.calcsize(">" + fmt)
+        out.extend(struct.pack("<" + fmt, *vals))
+        return vals
+
+    total, _frames = take("ii")
+    for _ in range(total):
+        (cmd,) = take("I")
+        if cmd == 0xFFFFFFFF:  # CS_CAM_STOP
+            break
+        if cmd == 90:  # CS_CMD_CAMERA_SPLINE: its size in bytes, then splines until numEntries -1
+            (size,) = take("i")
+            end = q + size
+            while q < end:
+                n, _u2 = take("2h")
+                if n == -1:  # (the end: just these 4 bytes)
+                    break
+                take("2h")
+                for _k in range(2 * n):
+                    take("BBh3hh")  # CsCmdCamPoint: at points, then eye points
+                for _k in range(n):
+                    take("4h")  # CsCmdCamMisc
+            if q < end:  # (anything left in the command's bytes: kept as it is)
+                out.extend(sdata[q:end])
+                q = end
+            continue
+        (count,) = take("i")
+        for _k in range(count):
+            if (100 <= cmd <= 149) or cmd in (200, 201) or (450 <= cmd <= 599):
+                take("6H6i3f")  # CsCmdActorCue
+            elif cmd == 10:
+                take("6H")  # CsCmdText
+            elif cmd in (0x9B, 0x9C, 0x9D, 400):  # 12-byte commands: three u16, then bytes
+                take("3H6s")
+            else:
+                take("3H2s")  # the 8-byte ones
+    end_marker = struct.unpack_from(">I", sdata, q)[0]
+    if end_marker == 0xFFFFFFFF:  # CS_END
+        take("II")
+    return bytes(out)
+
+
+def scripts_blob(sdata):
+    """MM's cutscene scripts (scene command 0x17) as "MCSC": the count, per script its offset and
+    length in the data, nextEntrance (s16), spawn and spawnFlags (u8); then the scripts."""
+    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, 0)}
+    if 0x17 not in cmds:
+        return None
+    n, w = cmds[0x17]
+    heads, data = [], b""
+    for i in range(n):
+        ptr, nextEnt, spawn, flags = struct.unpack_from(">IhBB", sdata, (w & 0xFFFFFF) + 8 * i)
+        body = _cs_script(sdata, ptr & 0xFFFFFF)
+        heads.append(struct.pack("<iihBB", len(data), len(body), nextEnt, spawn, flags))
+        data += body
+        while len(data) % 4:
+            data += b"\0"
+    return b"MCSC" + struct.pack("<i", n) + b"".join(heads) + data
+
+
 def write_scene(rom, scene, rooms, out):
     """The scene's XML headers into <out>/scenes/shared/..."""
     def load(name):
@@ -383,6 +450,9 @@ def write_scene(rom, scene, rooms, out):
     cs = csmgr_blob(sdata)
     if cs:
         open(os.path.join(d, base + "_csmgr"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(cs)) + cs)
+    scr = scripts_blob(sdata)
+    if scr:
+        open(os.path.join(d, base + "_csscripts"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(scr)) + scr)
     mat = matanim_blob(sdata)
     if mat:
         open(os.path.join(d, base + "_matanim"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(mat)) + mat)
