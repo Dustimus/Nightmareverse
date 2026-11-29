@@ -877,6 +877,10 @@ MM's z_demo.c and cutscene_camera.c. An actor cutscene can name a script from th
   custom value.
 Tested headless: East Clock Town's entrance script (spawn 1): MM's spline shots, letterboxed, the
 normal camera after.
+- **The Rosa sisters** (`z_nv_mm_rz.c`): Kamaro's dance shown them starts MM's dance cutscene (West
+  Clock Town's script 0: the sisters on cues 550/551, standing, kneeling, applauding, dancing), the
+  heart piece once it ends (once), then the second (script 1, "Master! You're so cool!"), then they
+  dance on. Only one sister starts it (in MM Link's talk is taken by one). Tested headless.
 - Ported actors using them so far: the Mayor's meeting, the Treasure Chest Shop, the Swordsman's
   course, the Lottery Shop's booth, the hideout guard, the Bombers' game (balloon, Jim, the four),
   Sakon's snatch, the inn's desk talks (Anju with Granny, the Goron, the Postman), the owl statues

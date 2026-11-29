@@ -8,12 +8,14 @@
  *   type 1  after Link's shown them the dance (77_04): sitting, their thanks.
  * The heart piece: MM gives it when Link dances Kamaro's dance in front of them (Kamaro's Mask's dance,
  * MM's PLAYER_STATE2_2000000: NvMmMask_Dancing); then they ask him to show them, applaud, and dance his
- * dance ever after (the dance: z_nv_mm_march.c). MM's cutscene (their
- * camera, kneeling and applauding on cue) is played as plain talk; their music (MM's sub-BGM) waits for
+ * dance ever after (the dance: z_nv_mm_march.c). MM's cutscenes (z_nv_mm_cutscene.c: their scripts, the
+ * sisters kneeling and applauding on their cues 550/551, MM's camera); their music (MM's sub-BGM) waits for
  * MM's audio; once they've learnt Link's dance MM draws them with Link's own dance animation, kept
  * as their own dance here.
  */
 #include "global.h"
+#include "z_nv_mm_csmgr.h"
+#include "z_nv_mm_cutscene.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -80,6 +82,11 @@ typedef struct NvMmRz {
     s16 animIndex;
     s16 timer;
     NvMmRzFunc actionFunc;
+    s16 csId;         // MM's actor.csId: the one it starts next
+    s16 csIdList[2];  // MM's: its cutscene and the one chained after it
+    s16 csListMade;
+    u16 cueType;      // MM's: 550 Judo, 551 Marilla (their cues in the dance cutscene's script)
+    u16 cueId;
 } NvMmRz;
 
 const size_t gNvMmRzSize = sizeof(NvMmRz);
@@ -106,6 +113,56 @@ static void NvMmRz_ChangeAnim(NvMmRz* this, s16 i, u8 mode, f32 morph) {
     Animation_Change(&this->skelAnime, a, 1.0f, 0.0f, Animation_GetLastFrame(a), mode, morph);
     this->animIndex = i;
 }
+
+/** MM's EnRz_Init: its csId list (here once its csId is known, after Init). */
+static void NvMmRz_CsList(NvMmRz* this) {
+    if (!this->csListMade) {
+        s16 csId = NvMmCs_ActorCsId(&this->actor);
+        s32 i;
+
+        this->csListMade = true;
+        this->csId = csId;
+        for (i = 0; i < ARRAY_COUNT(this->csIdList); i++) {
+            this->csIdList[i] = csId;
+            if (csId != NV_MM_CS_ID_NONE) {
+                this->csId = csId;
+                csId = NvMmCsMgr_GetAdditionalCsId(this->csId);
+            }
+        }
+    }
+}
+
+/** MM's func_80BFBE70: the sisters following their cues in the dance cutscene. */
+static s32 NvMmRz_FollowCue(NvMmRz* this, PlayState* play) {
+    if (NvMmCutscene_IsCueInChannel(play, this->cueType)) {
+        s32 channel = NvMmCutscene_GetCueChannel(play, this->cueType);
+        u16 cueId = NvMmCutscene_Ctx()->actorCues[channel]->id;
+
+        NvMmCutscene_ActorTranslateAndYaw(&this->actor, play, channel);
+        if (this->cueId != cueId) {
+            this->cueId = cueId;
+            switch (cueId) {
+                case 1:
+                    NvMmRz_ChangeAnim(this, RZ_ANIM_STANDING, ANIMMODE_LOOP, 0.0f);
+                    break;
+                case 2:
+                    NvMmRz_ChangeAnim(this, RZ_ANIM_ON_KNEES, ANIMMODE_LOOP, 0.0f);
+                    break;
+                case 3:
+                    NvMmRz_ChangeAnim(this, RZ_ANIM_APPLAUDING, ANIMMODE_LOOP, 0.0f);
+                    break;
+                case 4: // (MM: Link's dance; here their own)
+                    NvMmRz_ChangeAnim(this, RZ_ANIM_DANCE, ANIMMODE_LOOP, 0.0f);
+                    break;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+/** MM's func_80BFBFAC: its cutscene started (or, with none, straight to their line). */
+static s32 NvMmRz_StartCs(NvMmRz* this, PlayState* play);
 
 static void NvMmRz_Notebook(void) { // MM's func_80BFBDFC
     if (NvMm_CheckWeekEvent(WE_RECEIVED_ROSA_SISTERS_HP)) {
@@ -186,6 +243,8 @@ void NvMmRz_Init(Actor* thisx, PlayState* play) {
     thisx->colChkInfo.mass = MASS_IMMOVABLE;
     NvMmRz_SetupPath(this, play);
     this->animIndex = RZ_ANIM_MAX;
+    this->cueType = (RZ_SISTER(thisx) == RZ_JUDO) ? 550 : 551;
+    this->csId = NV_MM_CS_ID_NONE;
     thisx->targetMode = 0;
     thisx->minVelocityY = -9.0f;
     thisx->gravity = -1.0f;
@@ -312,22 +371,79 @@ static void NvMmRz_DanceTalk(NvMmRz* this, PlayState* play) { // MM's func_80BFC
     }
 }
 
-static void NvMmRz_GiveHeartPiece(NvMmRz* this, PlayState* play) { // MM's func_80BFC270
+static s32 NvMmRz_StartCs(NvMmRz* this, PlayState* play) {
+    if (this->csId == NV_MM_CS_ID_NONE) {
+        Message_StartTextbox(play, NV_MM_TEXT(0x2925), &this->actor);
+        this->actionFunc = NvMmRz_DanceTalk;
+    } else if (NvMmCsMgr_IsNext(this->csId)) {
+        NvMmCsMgr_Start(this->csId, &this->actor);
+        return true;
+    } else {
+        NvMmCsMgr_Queue(this->csId);
+    }
+    return false;
+}
+
+static void NvMmRz_AfterCs(NvMmRz* this, PlayState* play) { // MM's func_80BFC19C: then his dance, ever after
+    SkelAnime_Update(&this->skelAnime);
+    if (!NvMmRz_FollowCue(this, play)) {
+        this->actionFunc = NvMmRz_Dance;
+        NvMmRz_ChangeAnim(this, RZ_ANIM_DANCE, ANIMMODE_LOOP, 0.0f);
+        if (this->sister != NULL) {
+            NvMmRz_ChangeAnim(this->sister, RZ_ANIM_DANCE, ANIMMODE_LOOP, 0.0f);
+        }
+    }
+}
+
+static void NvMmRz_SecondCs(NvMmRz* this, PlayState* play) { // MM's func_80BFC214: the second cutscene
+    SkelAnime_Update(&this->skelAnime);
+    if (!NvMmRz_FollowCue(this, play) && NvMmRz_StartCs(this, play)) {
+        this->actionFunc = NvMmRz_AfterCs;
+    }
+}
+
+static void NvMmRz_HeartPieceGiven(NvMmRz* this, PlayState* play) { // MM's func_80BFC270
     SkelAnime_Update(&this->skelAnime);
     if (Actor_HasParent(&this->actor, play)) {
         this->actor.parent = NULL;
+        this->actionFunc = NvMmRz_SecondCs;
         NvMmRz_Notebook();
-        Message_StartTextbox(play, NV_MM_TEXT(0x2925), &this->actor);
-        this->actionFunc = NvMmRz_DanceTalk;
     } else {
         GiveItemEntryFromActor(&this->actor, play, NvMmGetItem_Entry(MM_GI_HEART_PIECE), 2000.0f, 1000.0f);
     }
 }
 
+static void NvMmRz_WaitCsThenHeartPiece(NvMmRz* this, PlayState* play) { // MM's func_80BFC2F4
+    SkelAnime_Update(&this->skelAnime);
+    if (!NvMmRz_FollowCue(this, play)) {
+        Message_CloseTextbox(play);
+        GiveItemEntryFromActor(&this->actor, play, NvMmGetItem_Entry(MM_GI_HEART_PIECE), 2000.0f, 1000.0f);
+        this->actionFunc = NvMmRz_HeartPieceGiven;
+    }
+}
+
+static void NvMmRz_FirstCs(NvMmRz* this, PlayState* play) { // MM's func_80BFC36C: the dance cutscene
+    SkelAnime_Update(&this->skelAnime);
+    if (NvMmRz_StartCs(this, play)) {
+        NvMm_SetWeekEvent(WE_77_04);
+        if (NvMm_CheckWeekEvent(WE_RECEIVED_ROSA_SISTERS_HP)) {
+            this->actionFunc = NvMmRz_SecondCs;
+        } else {
+            this->actionFunc = NvMmRz_WaitCsThenHeartPiece;
+            NvMm_SetWeekEvent(WE_RECEIVED_ROSA_SISTERS_HP);
+        }
+        this->csId = this->csIdList[1];
+    }
+}
+
 static void NvMmRz_Dance(NvMmRz* this, PlayState* play) { // MM's func_80BFC3F8
     SkelAnime_Update(&this->skelAnime);
+    NvMmRz_CsList(this);
     if (this->sister == NULL) {
         this->sister = NvMmRz_FindSister(this, play);
+    }
+    if (NvMmRz_FollowCue(this, play)) {
+        return;
     }
     if (Actor_ProcessTalkRequest(&this->actor, play)) {
         this->actionFunc = NvMmRz_DanceTalk;
@@ -338,14 +454,12 @@ static void NvMmRz_Dance(NvMmRz* this, PlayState* play) { // MM's func_80BFC3F8
                              &this->actor);
         NvMmRz_Notebook();
     } else if (NvMmRz_CanTalk(this, play) || ((this->actor.xzDistToPlayer < 100.0f) && NvMmMask_Dancing(play))) {
-        if (NvMmMask_Dancing(play) && !NvMm_CheckWeekEvent(WE_77_04) && (this->sister != NULL)) {
-            // Kamaro's dance shown them: they kneel, ask him, and the heart piece (once)
-            NvMm_SetWeekEvent(WE_77_04);
-            NvMmRz_ChangeAnim(this, RZ_ANIM_APPLAUDING, ANIMMODE_LOOP, -5.0f);
-            if (!NvMm_CheckWeekEvent(WE_RECEIVED_ROSA_SISTERS_HP)) {
-                NvMm_SetWeekEvent(WE_RECEIVED_ROSA_SISTERS_HP);
-                this->actionFunc = NvMmRz_GiveHeartPiece;
-            }
+        if (NvMmMask_Dancing(play) && !NvMm_CheckWeekEvent(WE_77_04) && (this->sister != NULL) &&
+            (this->sister->actionFunc != NvMmRz_FirstCs)) { // (MM: Link's talk taken by one of them)
+            // Kamaro's dance shown them (MM: their talk taken at once): MM's dance cutscene, then the
+            // heart piece (once), then the second cutscene
+            this->csId = this->csIdList[0];
+            this->actionFunc = NvMmRz_FirstCs;
         } else {
             Actor_OfferTalk(&this->actor, play, 120.0f);
         }
