@@ -906,7 +906,9 @@ cutscenes, scripts and spawns; a room without a header of its own for it keeps i
   bouncing three times, the clock face sinks in; the steps (`z_nv_mm_ctower.c`) drop on their cue
   134; on cue 5 the clock tower opened (week event 8_40) and Link back where he was, the tower
   standing open. MM also opens it from anywhere on the first cycle (no Ocarina): not here, Link's
-  Ocarina being OoT's. Not yet: the fireworks (En_Hanabi), the moon's crash (layer 3's).
+  Ocarina being OoT's. The fireworks: MM's En_Hanabi (`z_nv_mm_hanabi.c`, 2026-11-30), spawned by
+  the counterweight as MM does, bursting round the tower (MM's directions, colours and lights, its
+  gameplay_keep sun sparkle) until the counterweight has settled. Not yet: the moon's crash (layer 3's).
   Tested headless: 23:58 on day 3 in South Clock Town, through the opening, back in town after.
 - Ported actors using them so far: the Mayor's meeting, the Treasure Chest Shop, the Swordsman's
   course, the Lottery Shop's booth, the hideout guard, the Bombers' game (balloon, Jim, the four),

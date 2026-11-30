@@ -26,7 +26,7 @@
  * midnight on the final night) plays MM's script; on its cue 132 (4) the tower rises, settles, the
  * counterweight drops down the front bouncing three times, the clock face sinks in, and on cue 5
  * Link goes back where he was (MM's RESPAWN_MODE_RETURN), the tower open from then on.
- * Not yet: the fireworks (MM's En_Hanabi), the moon's crash (cues 1-3), and MM's sounds (OoT's
+ * The fireworks: MM's En_Hanabi (z_nv_mm_hanabi.c), from the counterweight. Not yet: the moon's crash (cues 1-3), and MM's sounds (OoT's
  * nearest: its elevator for the rise, its stone landing for the bounces; the minute ring's tick none).
  */
 #include "global.h"
@@ -282,6 +282,9 @@ static void NvMmTokeidai_FinishOpening(NvMmTokeidai* this, PlayState* play) {
         NvMmTokeidai_EndCutscene(this, play);
     } else {
         this->func = NvMmTokeidai_DoNothing;
+        if (this->actor.child != NULL) { // (the fireworks stop launching, the last burn out)
+            this->actor.child->home.rot.x = 0;
+        }
     }
 }
 
@@ -410,13 +413,23 @@ static void NvMmTokeidai_TowerClockInit(NvMmTokeidai* this) {
     }
 }
 
-static void NvMmTokeidai_CounterweightInit(NvMmTokeidai* this) {
+static void NvMmTokeidai_CounterweightInit(NvMmTokeidai* this, PlayState* play) {
     this->actor.draw = NvMmTokeidai_CounterweightDraw;
     this->opaDList = DL_COUNTERWEIGHT;
     this->xluDList = DL_SPOTLIGHT;
     this->spotlight = NvMmTokeidai_Night() ? 100 : 0;
     if (NvMmTokeidai_SetupTowerOpening(this)) {
+        s32 NvMmActor_Id(s32 mmId);
+        s32 type = OBJ_TOKEIDAI_TYPE(&this->actor);
+
         this->spotlight = 0;
+        if (this->actor.child == NULL) { // MM: the fireworks, from the counterweight (MM's En_Hanabi)
+            Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, NvMmActor_Id(0x1EB), this->actor.world.pos.x,
+                               this->actor.world.pos.y, this->actor.world.pos.z, 0, 0, 0, 0);
+        }
+        if (this->actor.child != NULL) { // how far out they burst
+            this->actor.child->home.rot.x = (type == TOKEIDAI_COUNTERWEIGHT_TERMINA_FIELD) ? 0x384 : 0x12C;
+        }
     } else if (NvMmTokeidai_Open()) { // dropped down the front, lying flat
         this->spotlight = 0;
         this->actor.world.pos.y += this->actor.scale.y * -2160.0f;
@@ -477,7 +490,7 @@ void NvMmTokeidai_Init(Actor* thisx, PlayState* play) {
             Actor_SetScale(&this->actor, 0.15f);
             // fallthrough
         case TOKEIDAI_COUNTERWEIGHT_CLOCK_TOWN:
-            NvMmTokeidai_CounterweightInit(this);
+            NvMmTokeidai_CounterweightInit(this, play);
             break;
         case TOKEIDAI_STAIRCASE_TO_ROOFTOP:
             this->opaDList = DL_STAIRCASE_TO_ROOFTOP;

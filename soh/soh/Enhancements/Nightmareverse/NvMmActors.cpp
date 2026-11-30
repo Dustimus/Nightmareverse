@@ -13,6 +13,10 @@ void NvMmTokeidai_Init(Actor* thisx, PlayState* play);
 void NvMmTokeidai_Destroy(Actor* thisx, PlayState* play);
 void NvMmTokeidai_Update(Actor* thisx, PlayState* play);
 extern const size_t gNvMmTokeidaiSize;
+void NvMmHanabi_Init(Actor* thisx, PlayState* play);
+void NvMmHanabi_Destroy(Actor* thisx, PlayState* play);
+void NvMmHanabi_Update(Actor* thisx, PlayState* play);
+extern const size_t gNvMmHanabiSize;
 void NvMmFall_Init(Actor* thisx, PlayState* play);
 void NvMmFall_Destroy(Actor* thisx, PlayState* play);
 void NvMmFall_Update(Actor* thisx, PlayState* play);
@@ -180,6 +184,10 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x19C,
       { "Mm_Obj_Tokeidai", "MM: the clock tower and wall clocks", ACTORCAT_BG, 0, &gNvMmTokeidaiSize,
         NvMmTokeidai_Init, NvMmTokeidai_Destroy, NvMmTokeidai_Update } },
+    { 0x1EB,
+      { "Mm_En_Hanabi", "MM: fireworks", ACTORCAT_ITEMACTION,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmHanabiSize, NvMmHanabi_Init,
+        NvMmHanabi_Destroy, NvMmHanabi_Update } },
     { 0x17C,
       { "Mm_En_Fall", "MM: the moon", ACTORCAT_ITEMACTION,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmFallSize, NvMmFall_Init,

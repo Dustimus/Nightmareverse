@@ -227,7 +227,9 @@ OBJECTS = {
         "gameplay_keep_DL_01ACF0": 0x1ACF0,  # a small flame: candles, lamps (En_Light)
         "gDoorLeftDL": 0x20BB8,  # the plain wooden door (En_Door)
         "gDoorRightDL": 0x20D00,
+        "gSunSparkleMaterialDL": 0x7AB10, "gSunSparkleModelDL": 0x7AB58,  # a firework spark (En_Hanabi)
     }, "skel_normal": {"gDoorSkel": 0x22B28, "gPinkDekuFlowerSkel": 0x11518},
+        "tex": {"gSun1Tex": (0x79B10, "I4", 64, 31)},  # (its texture, set on segment 8)
         "skel": {"gGoldDekuFlowerSkel": 0x127E8},  # (the Deku flowers, animated: Obj_Etcetera)
         "anim": {"gDoorHumanOpenLeftAnim": 0x204B4, "gDoorHumanOpenRightAnim": 0x205A0,
                  "gDekuFlowerBounceAnim": 0xEB7C, "gDekuFlowerRustleAnim": 0x117A8},
