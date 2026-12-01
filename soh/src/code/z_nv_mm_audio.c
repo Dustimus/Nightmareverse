@@ -191,31 +191,153 @@ u16 NvMmAudio_ResolveSeq(u8 playerIdx, u8 seqId, u16 resolvedSeqId) {
     return resolvedSeqId;
 }
 
-/** Plays MM's sequence `mmSeqId` on a player (fade-in in frames), with port 4 set as MM sets it. */
-void NvMmAudio_PlaySeq(u8 playerIdx, s32 mmSeqId, u16 fadeIn, s32 port4) {
+/**
+ * Plays MM's sequence `mmSeqId` on a player (fade-in in frames), its ports 0 and 4 set first when
+ * given (>= 0), as MM's Audio_PlaySequenceWithSeqPlayerIO sets them before the start.
+ */
+static void NvMmAudio_PlaySeqIO(u8 playerIdx, s32 mmSeqId, u16 fadeIn, s32 port0, s32 port4) {
     s32 seq = NvMmAudio_Seq(mmSeqId);
 
     if ((seq < 0) || (playerIdx >= 4)) {
         return;
     }
-    sSlotSeq[playerIdx] = seq;
-    Audio_StartSequence(playerIdx, NV_MM_SEQ_SLOT, 0, fadeIn);
-    if (port4 >= 0) { // (seqcmd 7: a player's io port)
+    if (port0 >= 0) { // (seqcmd 7: a player's io port)
+        Audio_QueueSeqCmd(0x70000000 | ((u8)playerIdx << 24) | (0 << 16) | (u8)port0);
+    }
+    if (port4 >= 0) {
         Audio_QueueSeqCmd(0x70000000 | ((u8)playerIdx << 24) | (4 << 16) | (u8)port4);
     }
+    sSlotSeq[playerIdx] = seq;
+    Audio_StartSequence(playerIdx, NV_MM_SEQ_SLOT, 0, fadeIn);
+}
+
+void NvMmAudio_PlaySeq(u8 playerIdx, s32 mmSeqId, u16 fadeIn, s32 port4) {
+    NvMmAudio_PlaySeqIO(playerIdx, mmSeqId, fadeIn, 0, port4); // (port 0 cleared: not the morning's)
+}
+
+// MM's sSeqFlags, by MM's sequence id (zeldaret/mm, code_8019AF00.c)
+#define MM_SEQ_FLAG_FANFARE (1 << 1)
+#define MM_SEQ_FLAG_FANFARE_KAMARO (1 << 2)
+#define MM_SEQ_FLAG_NO_AMBIENCE (1 << 7)
+static const u8 sMmSeqFlags[MM_SEQS] = {
+    0x03, 0x01, 0x01, 0x08, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x01, 0x01, 0x00,
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x40, 0x10, 0x00, 0x08, 0x01, 0x00, 0x00, 0x20, 0x02, 0x00, 0x02, 0x02, 0x02, 0x08,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x02, 0x02, 0x02, 0x02, 0x10, 0x02, 0x08,
+    0x02, 0x00, 0x01, 0x11, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x02, 0x20, 0x02, 0x02, 0x02, 0x02, 0x02,
+    0x02, 0x02, 0x02, 0x02, 0x00, 0x02, 0x02, 0x02, 0x02, 0x08, 0x00, 0x00, 0x02, 0x02, 0x00, 0x02, 0x02, 0x02, 0x02,
+    0x02, 0x00, 0x02, 0x02, 0x02, 0x02, 0x01, 0x01, 0x02, 0x02, 0x00, 0x00, 0x00, 0x02, 0x02, 0x02, 0x01, 0x00, 0x04,
+    0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x02, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+#define MM_SEQ_FINAL_HOURS_ID 0x57
+static s32 sPlaying = -1; // the MM sequence on the main player (-1 none; -2 to start anew; -3 a script's)
+
+/** MM's sequence player for an MM sequence (MM's Audio_PlaySequenceInCutscene): fanfare, sub or main. */
+static u8 NvMmAudio_PlayerFor(s32 mmSeqId) {
+    u8 f = ((mmSeqId >= 0) && (mmSeqId < MM_SEQS)) ? sMmSeqFlags[mmSeqId] : 0;
+
+    if (f & (MM_SEQ_FLAG_FANFARE | MM_SEQ_FLAG_FANFARE_KAMARO)) {
+        return SEQ_PLAYER_FANFARE;
+    }
+    return (f & MM_SEQ_FLAG_NO_AMBIENCE) ? SEQ_PLAYER_BGM_SUB : SEQ_PLAYER_BGM_MAIN;
+}
+
+/** A script's music (z_nv_mm_cutscene.c): MM's Audio_PlaySequenceInCutscene. */
+void NvMmAudio_CsStartSeq(s32 mmSeqId) {
+    u8 player = NvMmAudio_PlayerFor(mmSeqId);
+
+    NvMmAudio_PlaySeq(player, mmSeqId, 0, -1);
+    if (player == SEQ_PLAYER_BGM_MAIN) {
+        sPlaying = -3; // (the scene's music to start again after)
+    }
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM script music: %02X on player %d\n", (int)mmSeqId, player);
+        fflush(stdout);
+    }
+}
+
+/** MM's Audio_StopSequenceInCutscene. */
+void NvMmAudio_CsStopSeq(s32 mmSeqId) {
+    Audio_QueueSeqCmd(0x100000FF | ((u8)NvMmAudio_PlayerFor(mmSeqId) << 24));
+}
+
+/** MM's CutsceneCmd_FadeOutSequence: the fanfare player or the main one. */
+void NvMmAudio_CsFadeOutSeq(s32 fanfare, u8 frames) {
+    Audio_QueueSeqCmd(0x100000FF | ((u8)(fanfare ? SEQ_PLAYER_FANFARE : SEQ_PLAYER_BGM_MAIN) << 24) | (frames << 16));
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* MM's music at a place (MM's Audio_PlaySequenceAtPos, Audio_UpdateSequenceAtPos, StartSubBgmAtPos) */
+
+static Vec3f sAtPosPos;
+static f32 sAtPosMaxDist;
+static s32 sAtPosSeq = -1;   // the MM sequence asked for (-1 none)
+static s32 sAtPosTimer;      // frames it's still wanted (the actor asks each frame)
+static s32 sAtPosPlaying = -1;
+
+/**
+ * An actor's music where it is (each frame it's wanted; `projectedPos` its projectedPos): on the sub
+ * player, louder the nearer (out to `maxDist`), the main music ducking under it; stopped once it's
+ * no longer asked for. Not over Final Hours (MM).
+ */
+void NvMmAudio_PlaySeqAtPos(u8 playerIdx, Vec3f* projectedPos, s32 mmSeqId, f32 maxDist) {
+    if ((projectedPos == NULL) || (sPlaying == MM_SEQ_FINAL_HOURS_ID)) {
+        return;
+    }
+    sAtPosPos = *projectedPos;
+    sAtPosMaxDist = maxDist;
+    sAtPosSeq = mmSeqId;
+    sAtPosTimer = 2;
+}
+
+static void NvMmAudio_StopAtPos(void) {
+    Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_SUB << 24) | (20 << 16));
+    Audio_SetVolScale(SEQ_PLAYER_BGM_MAIN, 3, 0x7F, 10);
+    sAtPosPlaying = -1;
+}
+
+static void NvMmAudio_UpdateAtPos(void) {
+    f32 dist;
+    f32 minDist = 200.0f;
+    f32 rel;
+
+    if (sAtPosTimer > 0) {
+        sAtPosTimer--;
+    }
+    if ((sAtPosTimer == 0) || (sAtPosSeq < 0)) {
+        if (sAtPosPlaying >= 0) {
+            NvMmAudio_StopAtPos();
+        }
+        return;
+    }
+    // MM's SEQ_SCREEN_WEIGHTED_DIST
+    dist = sqrtf(SQ(sAtPosPos.z) + (SQ(sAtPosPos.x) / 4.0f) + (SQ(sAtPosPos.y) / 6.0f));
+    if (dist > sAtPosMaxDist) {
+        if (sAtPosPlaying >= 0) {
+            NvMmAudio_StopAtPos();
+        }
+        return;
+    }
+    if (sAtPosPlaying != sAtPosSeq) {
+        NvMmAudio_PlaySeq(SEQ_PLAYER_BGM_SUB, sAtPosSeq, 1, -1);
+        sAtPosPlaying = sAtPosSeq;
+    }
+    rel = (dist < minDist) ? 0.0f : ((dist - minDist) / (sAtPosMaxDist - minDist)); // 0 near, 1 at the edge
+    Audio_SetVolScale(SEQ_PLAYER_BGM_SUB, 0, (u8)((1.0f - rel) * 127.0f), 10);
+    Audio_SetVolScale(SEQ_PLAYER_BGM_MAIN, 3, (u8)(rel * 127.0f), 10); // (the main music under it)
 }
 
 /* ---------------------------------------------------------------------------------------------- */
 /* MM's music in Termina (MM's Environment_PlaySceneSequence, Environment_UpdateTimeBasedSequence)  */
 
 #define MM_SEQ_CLOCK_TOWN_MAIN 0x1D
-#define MM_SEQ_FINAL_HOURS 0x57
+#define MM_SEQ_FINAL_HOURS 0x57 // (MM_SEQ_FINAL_HOURS_ID, above)
 #define MM_SEQ_NO_MUSIC 0x7F
 #define MM_AMBIENCE_ALWAYS_MUSIC 0x13
 
 static s32 sSceneSeq = -1;  // the scene's MM sequence (-1 none)
 static s32 sSceneAmb;       // its ambience id (0x13: its music at all hours)
-static s32 sPlaying = -1;   // the MM sequence we have on the main player (-1 none)
+// sPlaying: the MM sequence we have on the main player (-1 none; -2 to start anew; -3 a script's)
 static s32 sPlayingDay;
 static PlayState* sMusicPlay;
 static s16 sMusicScene = -1;
@@ -261,7 +383,10 @@ void NvMmMusic_Update(PlayState* play) {
     if (!sRegistered || (getenv("NV_MM_NOMUSIC") != NULL)) {
         return;
     }
+    NvMmAudio_UpdateAtPos();
     if ((sMusicPlay != play) || (sMusicScene != play->sceneNum)) {
+        sAtPosSeq = -1;
+        sAtPosPlaying = -1;
         sMusicPlay = play;
         sMusicScene = play->sceneNum;
         NvMmMusic_Load(play);
@@ -283,7 +408,11 @@ void NvMmMusic_Update(PlayState* play) {
     if ((want == sPlaying) && ((want < 0) || (dayMinusOne == sPlayingDay))) {
         return;
     }
-    if (want < 0) {
+    if ((want >= 0) && (want == sSceneSeq) && (t >= 0x4000) && (t < 0x4038) && (sPlaying != want)) {
+        // the day just begun (6:00-6:05): MM's Audio_PlayMorningSceneSequence, port 0 = 1 (Clock Town's
+        // sequence opens with the morning theme)
+        NvMmAudio_PlaySeqIO(SEQ_PLAYER_BGM_MAIN, want, 0, 1, dayMinusOne);
+    } else if (want < 0) {
         if (sPlaying >= 0) {
             Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_MAIN << 24) | (240 << 16)); // (fade out, as MM at 17:10)
         }
@@ -291,7 +420,8 @@ void NvMmMusic_Update(PlayState* play) {
         NvMmAudio_PlaySeq(SEQ_PLAYER_BGM_MAIN, want, 0, dayMinusOne);
     }
     if (getenv("NV_LOG") != NULL) {
-        printf("NVMM music: %02X (day %d)\n", (want >= 0) ? want : 0xFF, (int)dayMinusOne + 1);
+        printf("NVMM music: %02X (day %d, audio frame %u)\n", (want >= 0) ? want : 0xFF, (int)dayMinusOne + 1,
+               (unsigned)gAudioContext.totalTaskCnt);
         fflush(stdout);
     }
     sPlaying = want;
@@ -480,7 +610,8 @@ s32 NvMmAudio_SeqCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd) {
             player = seqPlayer->playerIdx;
         }
         if (getenv("NV_LOG") != NULL) {
-            printf("NVMM sequence %d starts MM's %02X (%d) on player %d\n", seqPlayer->seqId, mm, (int)seq, player);
+            printf("NVMM sequence %d starts MM's %02X (%d) on player %d (audio frame %u)\n", seqPlayer->seqId, mm,
+                   (int)seq, player, (unsigned)gAudioContext.totalTaskCnt);
             fflush(stdout);
         }
         if (seq >= 0) {

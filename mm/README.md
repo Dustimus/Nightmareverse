@@ -923,9 +923,17 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
   MM's samples marked "cartridge" (medium 2) are set to memory (0), as OoT's are: the engine
   would have fetched them from a ROM address. Tested headless (recorded): day 1 and day 3 themes,
   Final Hours at 1:00, nothing at 21:00 (Clock Town, the inn). `NV_MM_NOMUSIC=1`: none.
-Not yet: MM's ambience, the morning theme at 6:00, the event and actor music (the Rosa sisters,
-Kamaro, the shops' keepers), the scripts' own music commands, the other ported actors' stand-in
-sounds.
+- **The morning theme**: the scene's music started in the day's first minutes (6:00-6:05) with port 0
+  set to 1 first (MM's Audio_PlayMorningSceneSequence; ports set before the start, as MM's
+  Audio_PlaySequenceWithSeqPlayerIO): Clock Town's sequence plays its morning theme, then the day's.
+- **Scripts' music**: MM's start, stop and fade-out sequence commands, to the player MM's flags give
+  (fanfare, sub or main: MM's sSeqFlags), the scene's music after.
+- **Music at a place** (MM's Audio_PlaySequenceAtPos): an actor asks each frame; on the sub player,
+  louder the nearer (from 200 out to its distance), the main music ducking under it, stopped once no
+  longer asked for; not over Final Hours. The Rosa sisters' practice tune (0x2A, 900) where they
+  dance. Tested headless: their tune at 20:00 in West Clock Town (recorded, against a run without).
+Not yet: MM's ambience (a fifth sequence player), Kamaro's and the shops' music (their actors aren't
+ported), the other ported actors' stand-in sounds.
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 

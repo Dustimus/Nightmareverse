@@ -12,7 +12,7 @@
  *
  * Adapted: OoT's Player doesn't know MM's player cues (MM's sPlayerCueToCsActionMap): here Link is held
  * and put where each cue says (placed at its start, moved along to its end), without MM's animations.
- * Not here: MM's sequences and ambience (not in OoT's banks), light settings, rumble, motion blur, the
+ * Music: MM's own (z_nv_mm_audio.c). Not here: MM's ambience, light settings, rumble, motion blur, the
  * destinations (scene changes; logged), the ocarina staff, the time command (logged).
  */
 #include "global.h"
@@ -37,6 +37,9 @@
 #define CS_CMD_PLAYER_CUE 200
 #define CS_CMD_ACTOR_CUE_201 201
 #define CS_CMD_DESTINATION 350
+#define CS_CMD_START_SEQ 300
+#define CS_CMD_STOP_SEQ 301
+#define CS_CMD_FADE_OUT_SEQ 0x9C
 #define CS_CAM_STOP 0xFFFFFFFF
 
 // MM's CS_MISC_*
@@ -1114,6 +1117,33 @@ static void Cutscene_ProcessScript(PlayState* play, NvMmCutsceneContext* csCtx, 
                                 CutsceneCmd_Text(play, csCtx, (const CsCmdText*)script);
                             }
                             break;
+                        case CS_CMD_START_SEQ: { // MM's CutsceneCmd_StartSequence
+                            void NvMmAudio_CsStartSeq(s32 mmSeqId);
+                            const CsCmdGeneric* c = (const CsCmdGeneric*)script;
+
+                            if (csCtx->curFrame == c->startFrame) {
+                                NvMmAudio_CsStartSeq(c->type - 1);
+                            }
+                            break;
+                        }
+                        case CS_CMD_STOP_SEQ: {
+                            void NvMmAudio_CsStopSeq(s32 mmSeqId);
+                            const CsCmdGeneric* c = (const CsCmdGeneric*)script;
+
+                            if ((csCtx->curFrame >= c->startFrame) && (csCtx->curFrame <= c->endFrame)) {
+                                NvMmAudio_CsStopSeq(c->type - 1);
+                            }
+                            break;
+                        }
+                        case CS_CMD_FADE_OUT_SEQ: {
+                            void NvMmAudio_CsFadeOutSeq(s32 fanfare, u8 frames);
+                            const CsCmdGeneric* c = (const CsCmdGeneric*)script;
+
+                            if ((csCtx->curFrame == c->startFrame) && (csCtx->curFrame < c->endFrame)) {
+                                NvMmAudio_CsFadeOutSeq(c->type == 2, c->endFrame - c->startFrame); // (MM: 2 the fanfare)
+                            }
+                            break;
+                        }
                         case CS_CMD_DESTINATION:
                         case CS_CMD_TIME: {
                             const CsCmdGeneric* c = (const CsCmdGeneric*)script;

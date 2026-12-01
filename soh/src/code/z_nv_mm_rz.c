@@ -9,8 +9,8 @@
  * The heart piece: MM gives it when Link dances Kamaro's dance in front of them (Kamaro's Mask's dance,
  * MM's PLAYER_STATE2_2000000: NvMmMask_Dancing); then they ask him to show them, applaud, and dance his
  * dance ever after (the dance: z_nv_mm_march.c). MM's cutscenes (z_nv_mm_cutscene.c: their scripts, the
- * sisters kneeling and applauding on their cues 550/551, MM's camera); their music (MM's sub-BGM) waits for
- * MM's audio; once they've learnt Link's dance MM draws them with Link's own dance animation, kept
+ * sisters kneeling and applauding on their cues 550/551, MM's camera); their music where they dance
+ * (MM's, z_nv_mm_audio.c); once they've learnt Link's dance MM draws them with Link's own dance animation, kept
  * as their own dance here.
  */
 #include "global.h"
@@ -352,8 +352,18 @@ static void NvMmRz_Walk(NvMmRz* this, PlayState* play) {
 
 /* ---- type 2: dancing at night ---- */
 
+/** MM: Judo plays their music where they dance (the sub player, out to 900). */
+static void NvMmRz_Music(NvMmRz* this) {
+    void NvMmAudio_PlaySeqAtPos(u8 playerIdx, Vec3f* projectedPos, s32 mmSeqId, f32 maxDist);
+
+    if (RZ_SISTER(&this->actor) == RZ_JUDO) {
+        NvMmAudio_PlaySeqAtPos(SEQ_PLAYER_BGM_SUB, &this->actor.projectedPos, 0x2A, 900.0f); // NA_BGM_ROSA_SISTERS
+    }
+}
+
 static void NvMmRz_DanceTalk(NvMmRz* this, PlayState* play) { // MM's func_80BFC078
     SkelAnime_Update(&this->skelAnime);
+    NvMmRz_Music(this);
     if ((Message_GetState(&play->msgCtx) == TEXT_STATE_EVENT) && Message_ShouldAdvance(play)) {
         u16 cur = play->msgCtx.textId - NV_MM_TEXT(0);
 
@@ -445,6 +455,7 @@ static void NvMmRz_Dance(NvMmRz* this, PlayState* play) { // MM's func_80BFC3F8
     if (NvMmRz_FollowCue(this, play)) {
         return;
     }
+    NvMmRz_Music(this);
     if (Actor_ProcessTalkRequest(&this->actor, play)) {
         this->actionFunc = NvMmRz_DanceTalk;
         Message_StartTextbox(play,
