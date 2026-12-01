@@ -229,6 +229,104 @@ static const u8 sMmSeqFlags[MM_SEQS] = {
     0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x02, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
+// MM's sAmbienceData (zeldaret/mm, code_8019AF00.c): per ambience id, the channels started, those
+// started muted, and (channel, port, value) triples ending 0xFF
+typedef struct {
+    u16 initChannelMask;
+    u16 initMuteChannelMask;
+    u8 channelProperties[3 * 33 + 1];
+} NvMmAmbienceData;
+static const NvMmAmbienceData sMmAmbienceData[20] = {
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 10, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 3, 4, 3, 127, 4, 4, 0, 4, 5, 16, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 16, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 12, 3, 3, 112, 3, 4, 0, 3, 5, 48, 4, 2, 15, 4, 3, 127, 4, 4, 1, 4, 5, 16, 5, 2, 6, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 48, 2, 2, 10, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 4, 3, 3, 48, 3, 4, 1, 3, 5, 32, 4, 2, 3, 4, 3, 127, 4, 4, 0, 4, 5, 16, 5, 2, 1, 5, 3, 64, 5, 4, 1, 5, 5, 0, 6, 2, 4, 6, 3, 127, 6, 4, 0, 6, 5, 63, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 64, 2, 4, 0, 2, 5, 48, 3, 2, 10, 3, 3, 32, 3, 4, 1, 3, 5, 32, 4, 2, 14, 4, 3, 64, 4, 4, 1, 4, 5, 16, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 2, 2, 3, 64, 2, 4, 1, 2, 5, 16, 3, 2, 12, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 13, 4, 3, 64, 4, 4, 1, 4, 5, 16, 5, 2, 1, 5, 3, 64, 5, 4, 1, 5, 5, 16, 6, 2, 2, 6, 3, 112, 6, 4, 0, 6, 5, 48, 14, 4, 63, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 10, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 13, 4, 3, 127, 4, 4, 0, 4, 5, 63, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 11, 1, 3, 112, 1, 4, 0, 1, 5, 48, 2, 2, 15, 2, 3, 112, 2, 4, 0, 2, 5, 63, 3, 2, 11, 3, 3, 48, 3, 4, 1, 3, 5, 16, 4, 2, 14, 4, 3, 48, 4, 4, 1, 4, 5, 16, 5, 2, 11, 5, 3, 127, 5, 4, 0, 5, 5, 32, 6, 2, 2, 6, 3, 127, 6, 4, 0, 6, 5, 48, 255 } },
+    { 0xC001, 0xC000, { 0, 2, 0, 0, 3, 0, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 1, 1, 3, 127, 1, 4, 3, 1, 5, 16, 255 } },
+    { 0xC00F, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 16, 1, 3, 0, 1, 4, 2, 1, 5, 16, 2, 2, 12, 2, 3, 112, 2, 4, 0, 2, 5, 48, 3, 2, 15, 3, 3, 127, 3, 4, 1, 3, 5, 16, 255 } },
+    { 0xC081, 0xC000, { 0, 2, 1, 0, 3, 8, 7, 2, 11, 7, 3, 112, 7, 4, 2, 7, 5, 32, 255 } },
+    { 0xC00F, 0xC000, { 0, 2, 3, 0, 3, 8, 1, 2, 1, 1, 3, 127, 1, 4, 3, 1, 5, 16, 2, 2, 0, 2, 3, 127, 2, 4, 2, 2, 5, 16, 3, 2, 6, 3, 3, 127, 3, 4, 1, 3, 5, 16, 255 } },
+    { 0xC007, 0xC000, { 0, 2, 0, 1, 2, 0, 1, 3, 127, 1, 4, 1, 1, 5, 16, 2, 2, 1, 2, 3, 127, 2, 4, 3, 2, 5, 16, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+    { 0xC000, 0xC000, { 0, 2, 0, 255 } },
+    { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
+};
+
+#define MM_SEQ_AMBIENCE 0x01
+#define MM_AMB_CH_CRITTER_0 1
+
+static void NvMmAudio_SetChannelIO(u8 playerIdx, u8 channel, u8 port, u8 value) { // (seqcmd 8)
+    Audio_QueueSeqCmd(0x80000000 | ((u32)playerIdx << 24) | ((u32)port << 16) | ((u32)channel << 8) | value);
+}
+
+/** MM's Audio_SetAmbienceChannelIO: channels (first << 4 | last), a port, a value. */
+static void NvMmAudio_SetAmbienceChannelIO(u8 range, u8 port, u8 value) {
+    u8 first = (range >> 4) ? (range >> 4) : (range & 0xF);
+    u8 i;
+
+    for (i = first; i <= (range & 0xF); i++) {
+        NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, i, port, value);
+    }
+}
+
+/**
+ * MM's Audio_PlayAmbience: MM's ambience sequence with the scene's ambience set up. MM has it on a
+ * player of its own (its fifth); it plays only while the scene's music doesn't, so here it's on the
+ * main player, as OoT's nature ambience.
+ */
+static void NvMmAudio_PlayAmbience(u8 ambienceId) {
+    const NvMmAmbienceData* d = &sMmAmbienceData[ambienceId];
+    s32 i;
+
+    // MM's Audio_StartAmbience: ports 0 (1) and 4/5 (the channels), the sequence, the channels on
+    NvMmAudio_PlaySeqIO(SEQ_PLAYER_BGM_MAIN, MM_SEQ_AMBIENCE, 0, 1, d->initChannelMask >> 8);
+    Audio_QueueSeqCmd(0x70000000 | (SEQ_PLAYER_BGM_MAIN << 24) | (5 << 16) | (u8)(d->initChannelMask & 0xFF));
+    for (i = 0; i < 16; i++) {
+        if (!(d->initMuteChannelMask & (1 << i)) && (d->initChannelMask & (1 << i))) {
+            NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, i, 1, 1);
+        }
+    }
+    for (i = 0; (i < (s32)sizeof(d->channelProperties) - 2) && (d->channelProperties[i] != 0xFF); i += 3) {
+        NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, d->channelProperties[i], d->channelProperties[i + 1],
+                               d->channelProperties[i + 2]);
+    }
+    NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, 13, 7, 0); // (the sound mode: stereo)
+}
+
+/**
+ * MM's critters by the hour (z_kankyo.c's TIMESEQ_*_CRITTERS): from 17:10 the evening's (critter 0),
+ * from 19:00 the night's (1-3), from 5:00 the morning's (4, 5).
+ */
+static s32 NvMmAudio_CritterPhase(u16 t) {
+    if ((t > 0xB72D) && (t < 0xCAAB)) { // 17:10-19:00
+        return 0;
+    }
+    return ((t >= 0xCAAB) || (t < 0x3555)) ? 1 : 2; // (19:00 = 0xCAAB, 5:00 = 0x3555)
+}
+
+static void NvMmAudio_SetCritters(s32 phase) {
+    switch (phase) {
+        case 0:
+            NvMmAudio_SetAmbienceChannelIO(MM_AMB_CH_CRITTER_0, 1, 1);
+            break;
+        case 1:
+            NvMmAudio_SetAmbienceChannelIO(MM_AMB_CH_CRITTER_0, 1, 0);
+            NvMmAudio_SetAmbienceChannelIO((2 << 4) | 4, 1, 1);
+            break;
+        default:
+            NvMmAudio_SetAmbienceChannelIO((2 << 4) | 4, 1, 0);
+            NvMmAudio_SetAmbienceChannelIO((5 << 4) | 6, 1, 1);
+            break;
+    }
+}
+
 #define MM_SEQ_FINAL_HOURS_ID 0x57
 static s32 sPlaying = -1; // the MM sequence on the main player (-1 none; -2 to start anew; -3 a script's)
 
@@ -342,8 +440,11 @@ static void NvMmAudio_UpdateAtPos(void) {
 
 static s32 sSceneSeq = -1;  // the scene's MM sequence (-1 none)
 static s32 sSceneAmb;       // its ambience id (0x13: its music at all hours)
-// sPlaying: the MM sequence we have on the main player (-1 none; -2 to start anew; -3 a script's)
+// sPlaying: the MM sequence we have on the main player (-1 none; -2 to start anew; -3 a script's;
+// 0x100 | id the ambience)
 static s32 sPlayingDay;
+static s32 sCritterPhase = -1; // the critters set (NvMmAudio_CritterPhase; -1 to set)
+static s32 sEveningQuiet;      // the day's music has faded for the evening: the ambience from 18:00
 static PlayState* sMusicPlay;
 static s16 sMusicScene = -1;
 
@@ -373,7 +474,9 @@ static void NvMmMusic_Load(PlayState* play) {
  * Each frame in Termina (z_nv_mm.c): MM's music for the place and the hour. The final hours (the
  * third day from midnight) Final Hours; else the scene's sequence by day (6:00 to 17:10), or at all
  * hours for scenes whose ambience is 0x13 (indoors), its port 4 the day (Clock Town's sequence
- * plays that day's theme); at night none (MM's ambience: not yet). Left alone while a script runs.
+ * plays that day's theme); otherwise the scene's ambience (MM's Environment_PlaySceneSequence and
+ * Environment_UpdateTimeBasedSequence): after the day's music fades at 17:10, from 18:00, its critters
+ * by the hour. Ambience 0x13 none. Left alone while a script runs.
  */
 void NvMmMusic_Update(PlayState* play) {
     s32 NvMmClock_Day(void);
@@ -396,6 +499,31 @@ void NvMmMusic_Update(PlayState* play) {
         sMusicScene = play->sceneNum;
         NvMmMusic_Load(play);
         sPlaying = -2; // (to start anew: the scene change stopped the main player)
+        sEveningQuiet = false;
+    }
+    if ((getenv("NV_LOG_AMB") != NULL) && ((play->gameplayFrames % 60) == 0)) { // dev: the main player's state
+        SequencePlayer* sp = &gAudioContext.seqPlayers[SEQ_PLAYER_BGM_MAIN];
+        s32 i;
+        s32 on = 0;
+
+        for (i = 0; i < 16; i++) {
+            on |= (sp->channels[i]->enabled ? 1 : 0) << i;
+        }
+        {
+            s32 notes = 0;
+
+            for (i = 0; i < gAudioContext.numNotes; i++) {
+                SequenceLayer* l = gAudioContext.notes[i].playbackState.parentLayer;
+
+                if ((l != NULL) && (l != NO_LAYER) && (l->channel != NULL) && (l->channel->seqPlayer == sp) &&
+                    l->enabled) {
+                    notes++;
+                }
+            }
+            printf("NVMM main player: seq %d enabled %d channels %04X notes %d io %d %d %d\n", sp->seqId, sp->enabled,
+                   on, notes, sp->soundScriptIO[0], sp->soundScriptIO[4], sp->soundScriptIO[5]);
+        }
+        fflush(stdout);
     }
     if (NvMmCutscene_IsPlaying(play) || (play->transitionTrigger != TRANS_TRIGGER_OFF) ||
         (play->transitionMode != TRANS_MODE_OFF)) {
@@ -408,7 +536,29 @@ void NvMmMusic_Update(PlayState* play) {
         // MM's day window: 6:00 (0x4000) to 17:10 (CLOCK_TIME(17, 10) = 0xB72D)
         if ((sSceneAmb == MM_AMBIENCE_ALWAYS_MUSIC) || ((t >= 0x4000) && (t <= 0xB72D))) {
             want = sSceneSeq;
+        } else if ((sPlaying >= 0) && (sPlaying < 0x100) && (t < 0xC000)) {
+            want = -1; // (the day's music fading: the night's ambience from 18:00, MM's TIMESEQ_NIGHT_BEGIN_SFX)
+            sEveningQuiet = true;
+        } else if (!sEveningQuiet || (t >= 0xC000) || (t < 0x4000)) {
+            want = 0x100 | sSceneAmb;
         }
+    } else {
+        want = 0x100 | sSceneAmb; // (no music: the ambience at all hours)
+    }
+    if ((want >= 0x100) && ((want & 0xFF) >= ARRAY_COUNT(sMmAmbienceData))) {
+        want = -1; // (0x13 or none: quiet)
+    }
+    if ((want >= 0) && (want != sPlaying)) {
+        sEveningQuiet = false;
+    }
+    if ((want >= 0x100) && (want == sPlaying)) {
+        s32 phase = NvMmAudio_CritterPhase(t);
+
+        if (phase != sCritterPhase) {
+            NvMmAudio_SetCritters(phase);
+            sCritterPhase = phase;
+        }
+        return;
     }
     if ((want == sPlaying) && ((want < 0) || (dayMinusOne == sPlayingDay))) {
         return;
@@ -417,6 +567,9 @@ void NvMmMusic_Update(PlayState* play) {
         // the day just begun (6:00-6:05): MM's Audio_PlayMorningSceneSequence, port 0 = 1 (Clock Town's
         // sequence opens with the morning theme)
         NvMmAudio_PlaySeqIO(SEQ_PLAYER_BGM_MAIN, want, 0, 1, dayMinusOne);
+    } else if (want >= 0x100) {
+        NvMmAudio_PlayAmbience(want & 0xFF);
+        sCritterPhase = -1; // (set next frame, as MM's state machine)
     } else if (want < 0) {
         if (sPlaying >= 0) {
             Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_MAIN << 24) | (240 << 16)); // (fade out, as MM at 17:10)
@@ -425,7 +578,8 @@ void NvMmMusic_Update(PlayState* play) {
         NvMmAudio_PlaySeq(SEQ_PLAYER_BGM_MAIN, want, 0, dayMinusOne);
     }
     if (getenv("NV_LOG") != NULL) {
-        printf("NVMM music: %02X (day %d, audio frame %u)\n", (want >= 0) ? want : 0xFF, (int)dayMinusOne + 1,
+        printf("NVMM music: %s%02X (day %d, audio frame %u)\n", (want >= 0x100) ? "ambience " : "",
+               (want >= 0) ? (want & 0xFF) : 0xFF, (int)dayMinusOne + 1,
                (unsigned)gAudioContext.totalTaskCnt);
         fflush(stdout);
     }

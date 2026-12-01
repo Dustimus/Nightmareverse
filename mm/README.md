@@ -937,8 +937,15 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
   and the fifth catch's fanfare, Anju's, the Goron's and the Postman's footsteps, the Goron's snores,
   Anju's broom, the dogs' walk (MM's MONKEY_WALK), the Deku hops (DEKUNUTS_JUMP..5) and bud, the
   Goron ball jump, the doorbell, the big bell, the owl statue. Others already map from OoT's by name.
-Not yet: MM's ambience (a fifth sequence player), Kamaro's and the shops' music (their actors aren't
-ported).
+- **Ambience** (MM's Audio_PlayAmbience, sAmbienceData's 20 sets): MM's ambience sequence (0x01) with
+  the scene's set's channels and ports, where the scene has no music (nights; scenes without music at
+  all hours; 0x13 none). MM gives it a fifth sequence player, but it only plays while the scene's
+  music doesn't, so here it's on the main player, as OoT's nature ambience: no change to the engine's
+  four players. After the day's music fades at 17:10, from 18:00 (MM's TIMESEQ states); the critters
+  by the hour (evening from 17:10, night from 19:00, morning from 5:00). Rain and lightning channels
+  not driven. `NV_LOG_AMB=1`: the main player's sequence, channels and notes each second. Tested
+  headless: South Clock Town at 21:00 plays it (sequence 126, 2-4 notes).
+Not yet: Kamaro's and the shops' music (their actors aren't ported).
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 
