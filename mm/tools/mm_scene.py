@@ -93,7 +93,8 @@ def scene_xml(scene, sdata, rooms, lay):
     cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, 0)}
     S = ['<Room Version="0">']
 
-    S.append("    " + _el("SetSoundSettings", Reverb=0, NatureAmbienceId=0x13, SeqId=0x7F))  # music: later
+    # no OoT music or ambience: MM's own (z_nv_mm_audio.c, from "_sound")
+    S.append("    " + _el("SetSoundSettings", Reverb=0, NatureAmbienceId=0x13, SeqId=0x7F))
     S.append("    <SetRoomList>")
     for r in range(rooms):
         S.append("        " + _el("RoomEntry", Path=f"scenes/shared/{base}/{soh_name(scene)}_room_{r:02d}",
@@ -445,6 +446,15 @@ def alt_headers(data, seg):
     return out
 
 
+def sound_blob(sdata, hdr=0):
+    """MM's sound settings (command 0x15): "MSND", spec, ambience (0x13: the music at all hours),
+    MM's sequence (z_nv_mm_audio.c's music)."""
+    for cmd, a1, w1 in commands(sdata, hdr):
+        if cmd == 0x15:
+            return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, 0])
+    return None
+
+
 def _blob_file(path, blob):
     open(path, "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(blob)) + blob)
 
@@ -462,6 +472,9 @@ def write_layers(d, scene, sdata, rooms, load):
         cs = csmgr_blob(sdata, hdr)
         if cs:
             _blob_file(pre + "_csmgr", cs)
+        snd = sound_blob(sdata, hdr)
+        if snd:
+            _blob_file(pre + "_sound", snd)
         scr = scripts_blob(sdata, hdr)
         if scr:
             _blob_file(pre + "_csscripts", scr)
@@ -520,6 +533,9 @@ def write_scene(rom, scene, rooms, out):
     scr = scripts_blob(sdata)
     if scr:
         open(os.path.join(d, base + "_csscripts"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(scr)) + scr)
+    snd = sound_blob(sdata)
+    if snd:
+        _blob_file(os.path.join(d, base + "_sound"), snd)
     write_layers(d, scene, sdata, rooms, load)
     mat = matanim_blob(sdata)
     if mat:

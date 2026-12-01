@@ -136,6 +136,9 @@ def postprocess(res, rom=None):
                 data = _repoint(data)
             elif kind == "samples":
                 data = _restore_sample(data, f, rom)
+                # (medium: SoH keeps every sample in memory, as OoT's are all marked; MM marks some
+                # "cartridge" (2), which the engine would fetch from a ROM address)
+                data = data[:0x41] + b"\x00" + data[0x42:]
             open(os.path.join(dst, kind, f), "wb").write(data)
             count += 1
     shutil.rmtree(os.path.join(res, "audio"))

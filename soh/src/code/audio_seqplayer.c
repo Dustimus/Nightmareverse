@@ -1551,6 +1551,8 @@ void AudioSeq_SequencePlayerProcessSequence(SequencePlayer* seqPlayer) {
         seqPlayer->recalculateVolume = true;
 
         while (true) {
+            s32 mmSeqCmd; // Nightmareverse
+
             command = AudioSeq_ScriptReadU8(seqScript);
 
             // 0xF2 and above are "flow control" commands, including termination.
@@ -1567,8 +1569,10 @@ void AudioSeq_SequencePlayerProcessSequence(SequencePlayer* seqPlayer) {
                     }
                     break;
                 }
-            } else if (((command == 0xC2) || (command == 0xC3)) && NvMmAudio_SeqCmd(seqPlayer, seqScript, command)) {
-                // Nightmareverse: MM's, for MM's sequences (z_nv_mm_audio.c)
+            } else if (((command >= 0xC2) && (command <= 0xC4)) && (mmSeqCmd = NvMmAudio_SeqCmd(seqPlayer, seqScript, command))) {
+                if (mmSeqCmd == 2) { // Nightmareverse: MM's, for MM's sequences (z_nv_mm_audio.c)
+                    return;
+                }
             } else if (command >= 0xC0) {
                 switch (command) {
                     case 0xF1:

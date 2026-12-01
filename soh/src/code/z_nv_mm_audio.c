@@ -25,6 +25,7 @@
  */
 #include "global.h"
 #include "soh/ResourceManagerHelpers.h"
+#include <libultraship/bridge/resourcebridge.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -173,12 +174,128 @@ s32 NvMmAudio_Active(void) {
     return sActive;
 }
 
-/** Audio_StartSequence (one hook): in Termina, the effects player's sequence 0 is MM's. */
-u16 NvMmAudio_ResolveSeq(u8 playerIdx, u16 seqId) {
-    if (sActive && (playerIdx == SEQ_PLAYER_SFX) && (seqId == 0)) {
+#define NV_MM_SEQ_SLOT 0xEE // the id OoT's code sees for an MM sequence (Audio_StartSequence's ids are u8)
+static s32 sSlotSeq[4] = { -1, -1, -1, -1 }; // the MM sequence (ours) each player's slot stands for
+
+/**
+ * Audio_StartSequence (one hook): in Termina, the effects player's sequence 0 is MM's, and the slot
+ * id (NV_MM_SEQ_SLOT) the MM sequence asked for on that player.
+ */
+u16 NvMmAudio_ResolveSeq(u8 playerIdx, u8 seqId, u16 resolvedSeqId) {
+    if (sActive && (playerIdx == SEQ_PLAYER_SFX) && (resolvedSeqId == 0)) {
         return sMmSeq[0];
     }
-    return seqId;
+    if ((seqId == NV_MM_SEQ_SLOT) && (playerIdx < 4) && (sSlotSeq[playerIdx] >= 0)) {
+        return sSlotSeq[playerIdx];
+    }
+    return resolvedSeqId;
+}
+
+/** Plays MM's sequence `mmSeqId` on a player (fade-in in frames), with port 4 set as MM sets it. */
+void NvMmAudio_PlaySeq(u8 playerIdx, s32 mmSeqId, u16 fadeIn, s32 port4) {
+    s32 seq = NvMmAudio_Seq(mmSeqId);
+
+    if ((seq < 0) || (playerIdx >= 4)) {
+        return;
+    }
+    sSlotSeq[playerIdx] = seq;
+    Audio_StartSequence(playerIdx, NV_MM_SEQ_SLOT, 0, fadeIn);
+    if (port4 >= 0) { // (seqcmd 7: a player's io port)
+        Audio_QueueSeqCmd(0x70000000 | ((u8)playerIdx << 24) | (4 << 16) | (u8)port4);
+    }
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* MM's music in Termina (MM's Environment_PlaySceneSequence, Environment_UpdateTimeBasedSequence)  */
+
+#define MM_SEQ_CLOCK_TOWN_MAIN 0x1D
+#define MM_SEQ_FINAL_HOURS 0x57
+#define MM_SEQ_NO_MUSIC 0x7F
+#define MM_AMBIENCE_ALWAYS_MUSIC 0x13
+
+static s32 sSceneSeq = -1;  // the scene's MM sequence (-1 none)
+static s32 sSceneAmb;       // its ambience id (0x13: its music at all hours)
+static s32 sPlaying = -1;   // the MM sequence we have on the main player (-1 none)
+static s32 sPlayingDay;
+static PlayState* sMusicPlay;
+static s16 sMusicScene = -1;
+
+static void NvMmMusic_Load(PlayState* play) {
+    s32 NvMmLayer_ResolvePath(char* out, size_t size, const char* prefix, const char* suffix, const char* marker);
+    const char* file;
+    char prefix[200];
+    char path[256];
+    const u8* data;
+
+    sSceneSeq = -1;
+    sSceneAmb = 0;
+    if ((play->loadedScene == NULL) || ((file = play->loadedScene->sceneFile.fileName) == NULL)) {
+        return;
+    }
+    snprintf(prefix, sizeof(prefix), "scenes/shared/%s/%s", file, file);
+    NvMmLayer_ResolvePath(path, sizeof(path), prefix, "sound", "spawns");
+    if (!ResourceMgr_FileExists(path) || ((data = (const u8*)ResourceGetDataByName(path)) == NULL) ||
+        (memcmp(data, "MSND", 4) != 0)) {
+        return;
+    }
+    sSceneAmb = data[5];
+    sSceneSeq = ((data[6] == 0) || (data[6] == MM_SEQ_NO_MUSIC)) ? -1 : data[6]; // (0: a shop's, its keeper's)
+}
+
+/**
+ * Each frame in Termina (z_nv_mm.c): MM's music for the place and the hour. The final hours (the
+ * third day from midnight) Final Hours; else the scene's sequence by day (6:00 to 17:10), or at all
+ * hours for scenes whose ambience is 0x13 (indoors), its port 4 the day (Clock Town's sequence
+ * plays that day's theme); at night none (MM's ambience: not yet). Left alone while a script runs.
+ */
+void NvMmMusic_Update(PlayState* play) {
+    s32 NvMmClock_Day(void);
+    u16 NvMmClock_Time(void);
+    u8 NvMmCutscene_IsPlaying(PlayState* play);
+    s32 NvMmLayer_Get(void);
+    s32 day = NvMmClock_Day();
+    u16 t = NvMmClock_Time();
+    s32 want = -1;
+    s32 dayMinusOne = ((day - 1) >= 0 && (day - 1) < 3) ? (day - 1) : 0;
+
+    if (!sRegistered || (getenv("NV_MM_NOMUSIC") != NULL)) {
+        return;
+    }
+    if ((sMusicPlay != play) || (sMusicScene != play->sceneNum)) {
+        sMusicPlay = play;
+        sMusicScene = play->sceneNum;
+        NvMmMusic_Load(play);
+        sPlaying = -2; // (to start anew: the scene change stopped the main player)
+    }
+    if (NvMmCutscene_IsPlaying(play) || (play->transitionTrigger != TRANS_TRIGGER_OFF) ||
+        (play->transitionMode != TRANS_MODE_OFF)) {
+        return;
+    }
+    if ((day == 3) && (t < 0x4000) && (NvMmLayer_Get() == 0)) { // MM: CURRENT_TIME < 6:00 on day 3
+        want = MM_SEQ_FINAL_HOURS;
+        dayMinusOne = 2;
+    } else if (sSceneSeq >= 0) {
+        // MM's day window: 6:00 (0x4000) to 17:10 (CLOCK_TIME(17, 10) = 0xB72D)
+        if ((sSceneAmb == MM_AMBIENCE_ALWAYS_MUSIC) || ((t >= 0x4000) && (t <= 0xB72D))) {
+            want = sSceneSeq;
+        }
+    }
+    if ((want == sPlaying) && ((want < 0) || (dayMinusOne == sPlayingDay))) {
+        return;
+    }
+    if (want < 0) {
+        if (sPlaying >= 0) {
+            Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_MAIN << 24) | (240 << 16)); // (fade out, as MM at 17:10)
+        }
+    } else {
+        NvMmAudio_PlaySeq(SEQ_PLAYER_BGM_MAIN, want, 0, dayMinusOne);
+    }
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM music: %02X (day %d)\n", (want >= 0) ? want : 0xFF, (int)dayMinusOne + 1);
+        fflush(stdout);
+    }
+    sPlaying = want;
+    sPlayingDay = dayMinusOne;
 }
 
 /**
@@ -343,12 +460,33 @@ s32 NvMmAudio_ChannelCmd(SequencePlayer* seqPlayer, SequenceChannel* channel, Se
     return true;
 }
 
-/** A sequence command (audio_seqplayer.c): MM's 0xC2 (a jump by table) and 0xC3 (channels muted). */
+/**
+ * A sequence command (audio_seqplayer.c), for MM's sequences: MM's 0xC2 (a jump by table) and 0xC3
+ * (channels muted), and 0xC4 (start a sequence: MM's id, to where MM's sequence is; Clock Town's
+ * sequence starts the day's theme so). 2: the player was given another sequence (stop here).
+ */
 s32 NvMmAudio_SeqCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd) {
     s16 off;
 
-    if (!NvMmAudio_IsMmSeq(seqPlayer->seqId) || ((cmd != 0xC2) && (cmd != 0xC3))) {
+    if (!NvMmAudio_IsMmSeq(seqPlayer->seqId) || (cmd < 0xC2) || (cmd > 0xC4)) {
         return false;
+    }
+    if (cmd == 0xC4) {
+        u8 player = AudioSeq_ScriptReadU8(st);
+        u8 mm = AudioSeq_ScriptReadU8(st);
+        s32 seq = NvMmAudio_Seq(mm);
+
+        if (player == 0xFF) {
+            player = seqPlayer->playerIdx;
+        }
+        if (getenv("NV_LOG") != NULL) {
+            printf("NVMM sequence %d starts MM's %02X (%d) on player %d\n", seqPlayer->seqId, mm, (int)seq, player);
+            fflush(stdout);
+        }
+        if (seq >= 0) {
+            AudioLoad_SyncInitSeqPlayer(player, seq, 0);
+        }
+        return (player == (u8)seqPlayer->playerIdx) ? 2 : 1;
     }
     off = AudioSeq_ScriptReadS16(st);
     if (st->value != -1) {

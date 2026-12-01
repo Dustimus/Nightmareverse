@@ -127,6 +127,10 @@ void NvMm_Update(PlayState* play) {
         void NvMmLayer_Update(PlayState * play);
         NvMmLayer_Update(play); // (MM's scene layers: the tower opening at midnight, z_nv_mm_layer.c)
     }
+    {
+        void NvMmMusic_Update(PlayState * play);
+        NvMmMusic_Update(play); // (MM's music for the place and the hour: z_nv_mm_audio.c)
+    }
     NvMm_SaveTest(play);
 }
 

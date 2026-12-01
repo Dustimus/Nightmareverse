@@ -911,7 +911,21 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
 - Dev: `NV_LOG_SFX=1` logs each sound asked for in Termina and what it became; `NV_MM_NOAUDIO=1`
   keeps OoT's audio there. Headless recording: `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=out.raw`
   (and the run's config on the SDL backend): s16 stereo 32 kHz.
-Not yet: MM's music (next), the other ported actors' stand-in sounds, MM's ambience.
+- **Music** (2026-12-01): each scene's MM sound settings (command 0x15; mm_scene.py "_sound", a
+  layer's too) and MM's rules each frame in Termina (`NvMmMusic_Update`, MM's
+  `Environment_PlaySceneSequence` / `_UpdateTimeBasedSequence`): from midnight on the third day
+  Final Hours (0x57); else the scene's sequence from 6:00 to 17:10, or at all hours where its
+  ambience is 0x13 (most interiors), port 4 the day; at night nothing yet (MM's ambience runs on a
+  fifth sequence player OoT's engine hasn't got). Left alone while a script plays. An MM sequence
+  goes to a player through one slot id (0xEE: OoT's sequence ids are u8), resolved in
+  `Audio_StartSequence`'s hook. Clock Town's sequence (0x1D) writes the day's theme (0x15-0x17)
+  into its own 0xC4 (start a sequence) and starts it: 0xC4 for MM's sequences maps MM's id to ours.
+  MM's samples marked "cartridge" (medium 2) are set to memory (0), as OoT's are: the engine
+  would have fetched them from a ROM address. Tested headless (recorded): day 1 and day 3 themes,
+  Final Hours at 1:00, nothing at 21:00 (Clock Town, the inn). `NV_MM_NOMUSIC=1`: none.
+Not yet: MM's ambience, the morning theme at 6:00, the event and actor music (the Rosa sisters,
+Kamaro, the shops' keepers), the scripts' own music commands, the other ported actors' stand-in
+sounds.
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 
