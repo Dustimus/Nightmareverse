@@ -932,8 +932,13 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
   louder the nearer (from 200 out to its distance), the main music ducking under it, stopped once no
   longer asked for; not over Final Hours. The Rosa sisters' practice tune (0x2A, 900) where they
   dance. Tested headless: their tune at 20:00 in West Clock Town (recorded, against a run without).
+- **Actors' own sounds**: where a ported actor had a stand-in (MM's sound not in OoT's banks) it now
+  plays MM's own by `NV_MM_SE_*` (`nv_mm_sfx.h`): the Bombers' steps and landings, the balloon's pop
+  and the fifth catch's fanfare, Anju's, the Goron's and the Postman's footsteps, the Goron's snores,
+  Anju's broom, the dogs' walk (MM's MONKEY_WALK), the Deku hops (DEKUNUTS_JUMP..5) and bud, the
+  Goron ball jump, the doorbell, the big bell, the owl statue. Others already map from OoT's by name.
 Not yet: MM's ambience (a fifth sequence player), Kamaro's and the shops' music (their actors aren't
-ported), the other ported actors' stand-in sounds.
+ported).
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 

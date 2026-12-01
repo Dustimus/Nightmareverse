@@ -15,11 +15,12 @@
  * - checking a mailbox (z_nv_mm_pst.c) sets MM's week events, the Letter to Kafei ones too;
  * - talking: MM's message scripts (nv_mm_msgscripts/En_Pm.msg.inc), run by our port of MM's (z_nv_mm_msgevent.c);
  *   the Kafei's Mask line waits for MM's masks;
- * - his footsteps are MM's own sound (not in OoT's banks); his head turns to Link by OoT's
+ * - his footsteps MM's own (z_nv_mm_audio.c); his head turns to Link by OoT's
  *   limb override, where MM uses its own transform draw (SubS_DrawTransformFlex);
  * - MM's cutscene checks (SubS_InCsMode) are OoT's Player_InCsMode.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include "z_nv_mm_schedule.h"
 #include "z_nv_mm_subs.h"
@@ -519,6 +520,9 @@ static void NvMmPm_DoorWalk(NvMmPm* this, PlayState* play) {
     this->actor.world.pos.y = this->doorPathStart.y;
     this->actor.world.pos.z = this->doorPathStart.z + Math_CosS(this->actor.world.rot.y) * offset.z;
     this->doorElapsed += this->timePathTimeSpeed;
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 3.0f) || Animation_OnFrame(&this->skelAnime, 8.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_POSTMAN_WALK); // MM's: his's footsteps
+    }
 }
 
 /** MM's func_80AF9E7C: along his path by the time. */
@@ -559,6 +563,9 @@ static void NvMmPm_FollowTimePath(NvMmPm* this, PlayState* play) {
         this->timePathElapsedTime = savedElapsed;
         this->timePathWaypoint = savedWaypoint;
         this->timePathTargetPos = target;
+    }
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 3.0f) || Animation_OnFrame(&this->skelAnime, 8.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_POSTMAN_WALK); // MM's: his footsteps
     }
     if ((this->flags & 0x10) && (this->scheduleResult == 90) && !NvMm_CheckWeekEvent(WEEKEVENTREG_89_40)) {
         NvMm_SetWeekEvent(WEEKEVENTREG_89_40);

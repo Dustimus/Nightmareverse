@@ -256,6 +256,11 @@ void NvMmAudio_CsStartSeq(s32 mmSeqId) {
     }
 }
 
+/** MM's Audio_PlayFanfare, for the ported actors: MM's sequence `mmSeqId` on the fanfare player. */
+void NvMmAudio_PlayFanfare(s32 mmSeqId) {
+    NvMmAudio_PlaySeq(SEQ_PLAYER_FANFARE, mmSeqId, 0, -1);
+}
+
 /** MM's Audio_StopSequenceInCutscene. */
 void NvMmAudio_CsStopSeq(s32 mmSeqId) {
     Audio_QueueSeqCmd(0x100000FF | ((u8)NvMmAudio_PlayerFor(mmSeqId) << 24));

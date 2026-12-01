@@ -17,6 +17,7 @@
  * MM's models (tools/mm_objects.py: object_cha, object_f52_obj, object_drs, object_msmo, object_toryo).
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_meeting.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -85,13 +86,13 @@ void NvMmCha_Update(Actor* thisx, PlayState* play) {
 
     CollisionCheck_SetOC(play, &play->colChkCtx, &this->collider.base);
     if (NvMm_CheckWeekEvent(WE_60_04)) {
-        Audio_PlayActorSound2(thisx, NA_SE_EV_SHIP_BELL); // (MM's NA_SE_EV_DOOR_BELL: OoT has none, its ship bell)
+        Audio_PlayActorSound2(thisx, NV_MM_SE_EV_DOOR_BELL);
         NvMm_ClearWeekEvent(WE_60_04);
         thisx->home.rot.z = 0x7D0;
     }
     if (this->collider.base.acFlags & AC_HIT) {
         this->collider.base.acFlags &= ~AC_HIT;
-        Audio_PlayActorSound2(thisx, NA_SE_EV_SHIP_BELL);
+        Audio_PlayActorSound2(thisx, NV_MM_SE_EV_DOOR_BELL);
         thisx->home.rot.z = 0x7D0;
         if (!NvMm_CheckWeekEvent(WE_HIT_LAUNDRY_POOL_BELL)) {
             NvMm_SetWeekEvent(WE_HIT_LAUNDRY_POOL_BELL);
@@ -229,10 +230,10 @@ static void NvMmBell_Collide(NvMmBell* this, PlayState* play) {
             fflush(stdout);
         }
         if (dmg & DMG_EXPLOSIVE) { // (MM's damage effect 14: explosives, the Powder Keg)
-            Audio_PlayActorSound2(&this->dyna.actor, NA_SE_EV_SHIP_BELL);
+            Audio_PlayActorSound2(&this->dyna.actor, NV_MM_SE_EV_BIGBELL);
             NvMmBell_Push(this, 2);
         } else if (dmg & (DMG_HAMMER_SWING | DMG_HAMMER_JUMP)) { // (15: the Goron's punch and spikes)
-            Audio_PlayActorSound2(&this->dyna.actor, NA_SE_EV_SHIP_BELL);
+            Audio_PlayActorSound2(&this->dyna.actor, NV_MM_SE_EV_BIGBELL);
             NvMmBell_Push(this, 1);
         } else {
             NvMmBell_Push(this, 0);

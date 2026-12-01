@@ -13,6 +13,7 @@
  * and steps: OoT's dog's bark, steps and evening cry stand in).
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -197,7 +198,7 @@ static void NvMmDg_IdleMove(NvMmDg* this, PlayState* play) {
     if (NvMmForm_Get() == FORM_HUMAN) {
         NvMmDg_TryPickUp(this, play);
     }
-    NvMmDg_Sfx(this, NA_SE_EV_DOG_WALK, 1.0f);
+    NvMmDg_Sfx(this, NV_MM_SE_EV_MONKEY_WALK, 1.0f);
     if (!(this->actor.bgCheckFlags & BGCHECKFLAG_GROUND)) {
         this->func = NvMmDg_Fall;
     }
@@ -429,7 +430,7 @@ static void NvMmDg_Thrown(NvMmDg* this, PlayState* play) {
     if (this->actor.bgCheckFlags & BGCHECKFLAG_GROUND) {
         if (this->thrown) {
             this->thrown = false;
-            Audio_PlayActorSound2(&this->actor, NA_SE_EV_DOG_WALK);
+            Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_MONKEY_WALK);
         }
         this->actor.speedXZ = 0.0f;
         this->actor.gravity = -3.0f;

@@ -21,11 +21,12 @@
  *                           code entered and no notebook, one runs up and gives it, then runs off.
  * MM's actor cutscenes (z_nv_mm_csmgr.c): the balloon popping, Jim's look, the four running in, the
  * line-up's (number 1's chain: two shots turning onto who speaks or shows), the run-off's (East Clock
- * Town: a shot of him going). Adapted from MM: MM's Bombers' sounds aren't in
- * OoT's banks (OoT's stand in or none); Deku Link hiding in a flower (MM's PLAYER_STATE3_1000000,
+ * Town: a shot of him going). Sounds and the last catch's fanfare MM's own (z_nv_mm_audio.c). Adapted
+ * from MM: Deku Link hiding in a flower (MM's PLAYER_STATE3_1000000,
  * which makes them stop running) waits for that; the cucco a Bomber rides is OoT's.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -174,6 +175,21 @@ static s32 NvMmBomber_AnimDone(NvMmBomber* b) {
 }
 
 static void NvMmBomber_Common(NvMmBomber* b, PlayState* play) {
+    SkelAnime* sk = &b->skelAnime;
+
+    // MM's (func_80BFE524 and the like): footsteps walking, running, turning; landings
+    if (((b->animIndex == BA_WALK) && (Animation_OnFrame(sk, 9.0f) || Animation_OnFrame(sk, 10.0f) ||
+                                       Animation_OnFrame(sk, 17.0f) || Animation_OnFrame(sk, 18.0f))) ||
+        ((b->animIndex == BA_RUN) && (Animation_OnFrame(sk, 0.0f) || Animation_OnFrame(sk, 2.0f) ||
+                                      Animation_OnFrame(sk, 4.0f) || Animation_OnFrame(sk, 6.0f))) ||
+        ((b->animIndex == BA_TURN_AROUND) &&
+         (Animation_OnFrame(sk, 4.0f) || Animation_OnFrame(sk, 8.0f) || Animation_OnFrame(sk, 12.0f)))) {
+        Audio_PlayActorSound2(&b->actor, NV_MM_SE_EV_BOMBERS_WALK);
+    }
+    if (((b->animIndex == BA_JUMP) && Animation_OnFrame(sk, 15.0f)) ||
+        ((b->animIndex == BA_SURPRISE) && Animation_OnFrame(sk, 8.0f))) {
+        Audio_PlayActorSound2(&b->actor, NV_MM_SE_EV_BOMBERS_LAND);
+    }
     if (b->blinkTimer == 0) {
         if (++b->eyeIndex >= 3) {
             b->eyeIndex = 0;
@@ -321,7 +337,7 @@ void NvMmBombal_Update(Actor* thisx, PlayState* play) {
                                                 &(Color_RGBA8){ 250, 180, 255, 255 }, 3000, 20);
             }
             NvMm_SetWeekEvent(WE_83_04);
-            Audio_PlayActorSound2(thisx, NA_SE_IT_BOMB_EXPLOSION); // (MM's balloon pop: not in OoT's banks)
+            Audio_PlayActorSound2(thisx, NV_MM_SE_EV_MUJURA_BALLOON_BROKEN);
             this->timer = 30;
             this->isPopped = true;
             NvMmBomGame_Log("balloon popped", 0);
@@ -743,7 +759,7 @@ static void NvMmBomjima_Choice(NvMmBomjima* this, PlayState* play) {
         Sfx_PlaySfxCentered(NA_SE_SY_DECIDE);
         this->textIndex = 8;
         NvMmBomber_Continue(&this->b.actor, play, lines[this->textIndex]);
-        Sfx_PlaySfxCentered(NA_SE_SY_CORRECT_CHIME); // (MM's NA_SE_SY_FOUND)
+        Sfx_PlaySfxCentered(NV_MM_SE_SY_FOUND);
         NvMmBomber_Anim(&this->b, BA_JUMP, 1.0f);
         this->state = JIM_STARTING;
         this->func = NvMmBomjima_Jumped;
@@ -1279,7 +1295,13 @@ static void NvMmBomjimb_Caught(NvMmBomjimb* this, PlayState* play) {
         sCaught[1 + sCaught[0]] = n + 1;
         sCaught[0]++;
     }
-    Audio_PlayActorSound2(&this->b.actor, (sCaught[0] > 4) ? NA_SE_SY_CORRECT_CHIME : NA_SE_SY_PIECE_OF_HEART);
+    if (sCaught[0] > 4) { // MM: the last one, the get-item fanfare (NA_BGM_GET_ITEM)
+        void NvMmAudio_PlayFanfare(s32 mmSeqId);
+
+        NvMmAudio_PlayFanfare(0x22);
+    } else {
+        Audio_PlayActorSound2(&this->b.actor, NA_SE_SY_PIECE_OF_HEART);
+    }
     NvMm_SetWeekEvent(MM_WE(76, 1 << n));
     NvMm_SetWeekEvent(MM_WE(11, 1 << n));
     NvMmBomGame_Log("caught", n + 1);

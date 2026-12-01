@@ -20,6 +20,7 @@
  * fists' hit spots (here his body's cylinder, reaching out), and the sounds (OoT's nearest) are simpler.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "objects/gameplay_keep/gameplay_keep.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -238,7 +239,7 @@ static void NvMmGoron_Roll(Player* this, PlayState* play) {
         } else if ((sSpikes == 0) && CHECK_BTN_ALL(input->press.button, BTN_B)) { // the pound's hop
             this->actor.velocity.y = 14.0f;
             this->actor.bgCheckFlags &= ~BGCHECKFLAG_GROUND;
-            Player_PlaySfx(&this->actor, NA_SE_PL_JUMP); // (MM: NA_SE_PL_GORON_BALLJUMP)
+            Player_PlaySfx(&this->actor, NV_MM_SE_PL_GORON_BALLJUMP); // (MM's)
             this->linearVelocity = 0.0f;
             sRollRot = MAX(sRollRot, 0x1F40);
             sStage = 1;

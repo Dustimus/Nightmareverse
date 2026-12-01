@@ -15,6 +15,7 @@
  * - MM's sounds for his steps and his snoring aren't in OoT's sound bank: left out.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include "z_nv_mm_schedule.h"
 #include "z_nv_mm_subs.h"
@@ -496,6 +497,9 @@ static void NvMmIg_DoorWalk(NvMmIg* this, PlayState* play) {
     this->actor.world.pos.y = this->doorEntrancePos.y;
     this->actor.world.pos.z = this->doorEntrancePos.z + Math_CosS(this->actor.world.rot.y) * dist;
     this->doorTimeProgress += this->timePathTimeSpeed;
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 0.0f) || Animation_OnFrame(&this->skelAnime, 13.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_PIRATE_WALK); // MM's: his's footsteps
+    }
 }
 
 /** MM's func_80BF25E8: along his time path. */
@@ -525,6 +529,9 @@ static void NvMmIg_FollowTimePath(NvMmIg* this, PlayState* play) {
     } else {
         this->actor.world.rot.y = Math_Vec3f_Yaw(&this->actor.world.pos, &this->timePathTargetPos);
     }
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 0.0f) || Animation_OnFrame(&this->skelAnime, 13.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_PIRATE_WALK); // MM's: his's footsteps
+    }
 }
 
 /** MM's func_80BF2890: asleep, snoring. */
@@ -533,7 +540,8 @@ static void NvMmIg_Snore(NvMmIg* this, PlayState* play) {
         this->flags &= ~FLAG_BLINK; // (his eyes stay shut)
     }
     if (!(this->flags & FLAG_BLINK) && Animation_OnFrame(&this->skelAnime, this->skelAnime.endFrame)) {
-        this->snore ^= 1; // (MM's two snores, NA_SE_EN_GOLON_SNORE1/2: not in OoT's sound bank)
+        Audio_PlayActorSound2(&this->actor, this->snore ? NV_MM_SE_EN_GOLON_SNORE1 : NV_MM_SE_EN_GOLON_SNORE2);
+        this->snore ^= 1; // (MM's two snores in turn)
     }
 }
 

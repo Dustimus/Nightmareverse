@@ -27,6 +27,7 @@
  * MM loads it; here he's put back only within the room he's in).
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "objects/gameplay_keep/gameplay_keep.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -389,7 +390,7 @@ static void NvMmDeku_Burrow(Player* this, PlayState* play) {
         if (sBudSound < 8) {
             sBudSound++;
             if (sBudSound == 8) {
-                Player_PlaySfx(&this->actor, NA_SE_EN_NUTS_FAINT); // (MM: NA_SE_PL_DEKUNUTS_BUD)
+                Player_PlaySfx(&this->actor, NV_MM_SE_PL_DEKUNUTS_BUD); // (MM's)
             }
         }
     }
@@ -810,7 +811,7 @@ s32 NvMmDeku_IntoWater(PlayState* play, Player* this) {
         this->actor.world.pos.y += this->actor.yDistToWater;
         func_80838940(this, anim, speed, play, NA_SE_VO_LI_AUTO_JUMP);
         this->stateFlags1 &= ~PLAYER_STATE1_IN_WATER;
-        Player_PlaySfx(&this->actor, NA_SE_PL_JUMP_WATER0 + ((DEKU_HOPS - sHops) % 3)); // (MM: DEKUNUTS_JUMP1-5)
+        Player_PlaySfx(&this->actor, NV_MM_SE_PL_DEKUNUTS_JUMP5 + 1 - sHops); // (MM's: DEKUNUTS_JUMP .. JUMP5)
         sHops--;
         NvMmDeku_Log("hop");
         if (sHops == 0) { // the last: spinning (MM: func_808373A4, in the air)

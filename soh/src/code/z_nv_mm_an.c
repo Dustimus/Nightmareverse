@@ -20,10 +20,11 @@
  *   to that entrance as in MM, without the cutscene;
  * - MM's object slots for her other animations: here they're drawn by path, no slots; her head
  *   turn toward Link (MM's transform draw) and the faces MM sets line by line (EnAn_HandleDialogue)
- *   are left out for now; her footsteps are MM's own sound;
+ *   are left out for now; her footsteps and broom MM's own sounds (z_nv_mm_audio.c);
  * - the Couples' Mask ending (after it she's gone from town) is kept: MM's week event 51_40.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include "z_nv_mm_schedule.h"
 #include "z_nv_mm_subs.h"
@@ -670,6 +671,9 @@ static void NvMmAn_DoorWalk(NvMmAn* this, PlayState* play) {
     this->actor.world.pos.y = this->doorEntrancePos.y;
     this->actor.world.pos.z = this->doorEntrancePos.z + Math_CosS(this->actor.world.rot.y) * dist;
     this->doorTimeProgress += this->timePathTimeSpeed;
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 3.0f) || Animation_OnFrame(&this->skelAnime, 15.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_PIRATE_WALK); // MM's: her's footsteps
+    }
 }
 
 /** MM's EnAn_HandleSch_FollowTimePath. */
@@ -698,6 +702,9 @@ static void NvMmAn_FollowTimePath(NvMmAn* this, PlayState* play) {
         this->stateFlags |= STATE_REACHED_PATH_END;
     } else {
         this->actor.world.rot.y = Math_Vec3f_Yaw(&this->actor.world.pos, &this->timePathTargetPos);
+    }
+    if (!Player_InCsMode(play) && (Animation_OnFrame(&this->skelAnime, 3.0f) || Animation_OnFrame(&this->skelAnime, 15.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_PIRATE_WALK); // MM's: her's footsteps
     }
 }
 
@@ -1052,6 +1059,9 @@ void NvMmAn_Update(Actor* thisx, PlayState* play) {
 
     NvMmAn_CheckTalk(this, play);
     this->func(this, play);
+    if ((this->animIndex == ENAN_ANIM_BROOM_SWEEP) && Animation_OnFrame(&this->skelAnime, 6.0f)) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_SWEEP); // MM's: her broom
+    }
     if ((getenv("NV_LOG") != NULL) && ((play->gameplayFrames % 20) == 0)) { // (dev: where she is)
         printf("NVMM anju result=%d pos=%.0f,%.0f,%.0f\n", this->scheduleResult, this->actor.world.pos.x,
                this->actor.world.pos.y, this->actor.world.pos.z);

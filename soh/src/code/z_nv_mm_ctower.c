@@ -12,7 +12,7 @@
  *                             script (South Clock Town's layer 2, z_nv_mm_layer.c) on their cue 134,
  *                             bouncing; down when he arrives after.
  * The stone doors closing behind Link are their actor cutscene (z_nv_mm_csmgr.c). Adapted: MM's scripted
- * cutscene the first time through the tower doors is left out; the sounds OoT lacks (MM's water wheel, wood gate, tower stairs) are OoT's nearest.
+ * cutscene the first time through the tower doors is left out. Sounds MM's own (z_nv_mm_audio.c).
  */
 #include "global.h"
 #include "z_nv_mm_cutscene.h"
@@ -123,7 +123,7 @@ static void NvMmCtGear_Splash(NvMmCtGear* this, PlayState* play) {
                 }
             }
         }
-        Audio_PlayActorSound2(a, NA_SE_EV_DIVE_INTO_WATER_L); // (MM's NA_SE_EV_WATERWHEEL_LEVEL: OoT's nearest)
+        Audio_PlayActorSound2(a, NV_MM_SE_EV_WATERWHEEL_LEVEL);
     }
 }
 
@@ -330,7 +330,7 @@ void NvMmTobira_Update(Actor* thisx, PlayState* play) {
                 this->vel += (along - 20.0f) * side * (16.0f / 3.0f);
                 this->pushed = 1;
                 if (this->sfxTimer <= 0) {
-                    Audio_PlayActorSound2(thisx, NA_SE_EV_WOODDOOR_OPEN); // (MM's NA_SE_OC_WOOD_GATE_OPEN: OoT's nearest)
+                    Audio_PlayActorSound2(thisx, NV_MM_SE_OC_WOOD_GATE_OPEN);
                     this->sfxTimer = 80;
                 }
             }

@@ -18,11 +18,12 @@
  *   the Goron and Zora ones wait for those forms);
  *   MM's mask reactions (Text_GetFaceReaction) wait for MM's masks;
  * - the game won (75_40): number 1 at the hideout starts the line-up (z_nv_mm_bomgame.c's En_Bom_Bowl_Man);
- * - their footsteps are MM's own sound, not in OoT's banks; OoT's collider, movement and
+ * - their footsteps MM's own (nv_mm_sfx.h); OoT's collider, movement and
  *   ground-check calls for MM's; MM's Scene_SetRenderModeXlu(play, 0, 1) as segment 0x0C pointed
  *   at an empty list, which is all that call does.
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include <math.h>
 
@@ -407,6 +408,11 @@ void NvMmBombers_Update(Actor* thisx, PlayState* play) {
         this->idleTimer--;
     }
     SkelAnime_Update(&this->skelAnime);
+    if ((this->animIndex == ANIM_WALK) && // MM's EnBombers_PlaySfx: their footsteps
+        (Animation_OnFrame(&this->skelAnime, 9.0f) || Animation_OnFrame(&this->skelAnime, 10.0f) ||
+         Animation_OnFrame(&this->skelAnime, 17.0f) || Animation_OnFrame(&this->skelAnime, 18.0f))) {
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_BOMBERS_WALK);
+    }
     this->actor.shape.rot.y = this->actor.world.rot.y;
     Actor_SetFocus(&this->actor, 20.0f);
     this->func(this, play);

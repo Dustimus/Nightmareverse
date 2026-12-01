@@ -13,6 +13,7 @@
  * save is gone once loaded). Not yet: the Song of Soaring's warps. Its opening is its actor cutscene (z_nv_mm_csmgr.c).
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "z_nv_mm_csmgr.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -123,7 +124,7 @@ static s32 NvMmWarpstone_Action(NvMmWarpstone* this, PlayState* play) {
             if ((csId <= NV_MM_CS_ID_NONE) || NvMmCsMgr_IsNext(csId)) {
                 NvMmCsMgr_StartWithPlayerCs(csId, thisx);
                 this->state = 1;
-                Audio_PlayActorSound2(thisx, NA_SE_EV_TRE_BOX_APPEAR); // (MM's NA_SE_EV_OWL_WARP_SWITCH_ON: OoT has none; its chime)
+                Audio_PlayActorSound2(thisx, NV_MM_SE_EV_OWL_WARP_SWITCH_ON);
             } else {
                 NvMmCsMgr_Queue(csId);
             }
