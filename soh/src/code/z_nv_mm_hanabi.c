@@ -7,10 +7,10 @@
  * six colour pairs, each lit by one of three point lights that fade over 20 frames; once it's
  * cleared the last sparks burn out and they're gone. The spark is MM's gameplay_keep sun sparkle
  * (gSunSparkleMaterialDL/ModelDL, gSun1Tex on segment 8). params & 0x1F == 1: the Termina Field
- * finale's (layer 7; not here yet). Sound: MM's NA_SE_OC_FIREWORKS (OoT has no fireworks: a bomb's blast
- * until MM's own sounds).
+ * finale's (layer 7; not here yet). Sound: MM's own (z_nv_mm_audio.c).
  */
 #include "global.h"
+#include "nv_mm_sfx.h"
 #include "soh/frame_interpolation.h"
 
 #define KEEP(name) ("__OTR__mm/objects/gameplay_keep/" name)
@@ -209,7 +209,7 @@ static void NvMmHanabi_Launch(NvMmHanabi* this, PlayState* play) {
     color = NvMmHanabi_Burst(&pos, this->sparks, (this->actor.home.rot.x > 0x258) ? 2.0f : 1.0f);
     this->actor.home.rot.y += (s16)((Rand_ZeroFloat(40.0f) + 80.0f) * 256.0f);
     this->timer = (s32)Rand_ZeroFloat(5.0f) + 20;
-    Audio_PlayActorSound2(&this->actor, NA_SE_IT_BOMB_EXPLOSION); // (MM's NA_SE_OC_FIREWORKS: OoT has none)
+    Audio_PlayActorSound2(&this->actor, NV_MM_SE_OC_FIREWORKS);
     NvMmHanabi_AddLight(this, &pos, color);
 }
 

@@ -26,11 +26,12 @@
  * midnight on the final night) plays MM's script; on its cue 132 (4) the tower rises, settles, the
  * counterweight drops down the front bouncing three times, the clock face sinks in, and on cue 5
  * Link goes back where he was (MM's RESPAWN_MODE_RETURN), the tower open from then on.
- * The fireworks: MM's En_Hanabi (z_nv_mm_hanabi.c), from the counterweight. Not yet: the moon's crash (cues 1-3), and MM's sounds (OoT's
- * nearest: its elevator for the rise, its stone landing for the bounces; the minute ring's tick none).
+ * The fireworks: MM's En_Hanabi (z_nv_mm_hanabi.c), from the counterweight. Sounds MM's own (the minute
+ * ring's tick, the rise, stop, fall and bounces: z_nv_mm_audio.c). Not yet: the moon's crash (cues 1-3).
  */
 #include "global.h"
 #include "z_nv_mm_cutscene.h"
+#include "nv_mm_sfx.h"
 #include <math.h>
 
 #define WE_CLOCK_TOWER_OPENED ((8 << 8) | 0x40) // MM's WEEKEVENTREG_CLOCK_TOWER_OPENED
@@ -154,11 +155,14 @@ static void NvMmTokeidai_SetupClock(NvMmTokeidai* this) {
 }
 
 /** The minute ring or gear: a wiggle, then a turn to the next minute's place. */
-static void NvMmTokeidai_TurnMinute(NvMmTokeidai* this) {
+static void NvMmTokeidai_TurnMinute(NvMmTokeidai* this, s32 playSfx) {
     s32 minute = NvMmTokeidai_Minute(this);
 
     if (minute == this->minute) {
         return;
+    }
+    if ((this->ringTimer == 8) && playSfx) { // (MM's tick, as the ring moves on)
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_CLOCK_TOWER_SECOND_HAND);
     }
     if (this->ringTimer > 8) {
         this->ringVel += 0x3C;
@@ -218,20 +222,20 @@ static void NvMmTokeidai_DoNothing(NvMmTokeidai* this, PlayState* play) {
 static void NvMmTokeidai_TowerClockIdle(NvMmTokeidai* this, PlayState* play) {
     this->clockTime = NvMmClock_Time();
     if ((NvMmClock_Day() != 3) || (NvMmClock_Time() >= 0x4000)) {
-        NvMmTokeidai_TurnMinute(this);
+        NvMmTokeidai_TurnMinute(this, true);
     }
     NvMmTokeidai_TurnHour(this);
 }
 
 static void NvMmTokeidai_WallClockIdle(NvMmTokeidai* this, PlayState* play) {
     this->clockTime = NvMmClock_Time();
-    NvMmTokeidai_TurnMinute(this);
+    NvMmTokeidai_TurnMinute(this, true);
     NvMmTokeidai_TurnHour(this);
 }
 
 static void NvMmTokeidai_GearIdle(NvMmTokeidai* this, PlayState* play) {
     this->clockTime = NvMmClock_Time();
-    NvMmTokeidai_TurnMinute(this);
+    NvMmTokeidai_TurnMinute(this, false); // (MM: the gears turn without the tick)
 }
 
 static void NvMmTokeidai_CounterweightIdle(NvMmTokeidai* this, PlayState* play) {
@@ -304,8 +308,11 @@ static void NvMmTokeidai_DropCounterweight(NvMmTokeidai* this, PlayState* play) 
     }
     this->cwAccel = 0x14;
     this->xRotation = 0x4000;
-    if (this->boundCount < 3) { // (MM's three bound sounds)
-        Audio_PlayActorSound2(&this->actor, NA_SE_EV_STONE_BOUND);
+    if (this->boundCount < 3) { // MM's three bound sounds
+        static const u16 sBounds[] = { NV_MM_SE_EV_CLOCK_TOWER_BOUND_0, NV_MM_SE_EV_CLOCK_TOWER_BOUND_1,
+                                       NV_MM_SE_EV_CLOCK_TOWER_BOUND_2 };
+
+        Audio_PlayActorSound2(&this->actor, sBounds[this->boundCount]);
     }
     this->boundCount++;
     if (this->cwVel > 0x190) { // the first: back up fast
@@ -331,7 +338,7 @@ static void NvMmTokeidai_FinishRaise(NvMmTokeidai* this, PlayState* play) {
         this->settleTimer--;
     } else {
         if (NvMmTokeidai_IsClock(this)) {
-            Audio_PlayActorSound2(&this->actor, NA_SE_EV_BLOCK_BOUND);
+            Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_CLOCK_TOWER_FALL);
         }
         this->yTranslation = 3400;
         this->func = NvMmTokeidai_DropCounterweight;
@@ -345,11 +352,11 @@ static void NvMmTokeidai_RaiseTower(NvMmTokeidai* this, PlayState* play) {
     if (this->yTranslation < 3400) {
         this->yTranslation += 25;
         if (NvMmTokeidai_IsClock(this)) {
-            Actor_PlaySfx_Flagged(&this->actor, NA_SE_EV_ELEVATOR_MOVE - SFX_FLAG);
+            Actor_PlaySfx_Flagged(&this->actor, NV_MM_SE_EV_CLOCK_TOWER_UP - SFX_FLAG);
         }
     } else {
         if (NvMmTokeidai_IsClock(this)) {
-            Audio_PlayActorSound2(&this->actor, NA_SE_EV_ELEVATOR_STOP);
+            Audio_PlayActorSound2(&this->actor, NV_MM_SE_EV_CLOCK_TOWER_STOP);
         }
         this->yTranslation = 3400;
         this->func = NvMmTokeidai_FinishRaise;

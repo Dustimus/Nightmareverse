@@ -882,6 +882,37 @@ normal camera after.
   heart piece once it ends (once), then the second (script 1, "Master! You're so cool!"), then they
   dance on. Only one sister starts it (in MM Link's talk is taken by one). Tested headless.
 
+### MM's audio (2026-12-01, `soh/src/code/z_nv_mm_audio.c`)
+
+MM's own sound effects in Termina (the user's choice: everything there MM's, Link and menus too).
+- **Data** (`tools/mm_audio.py`, run by make_mod.py): Torch's OoT audio extractor on MM's ROM (MM's
+  table offsets in its code file, from 2S2H's audio XML): 128 sequences, 41 soundfonts, the samples.
+  Torch writes them as OoT's ("audio/..."); moved to "mm/audio/...", the fonts' sample references
+  rewritten, so SoH's own listing of OoT's audio never sees them. Two Torch limits for MM: MM's
+  sample bank 1 is an alias of bank 0 (followed), and Torch reads only 0x500000 bytes of the sample
+  banks (OoT's fit; MM's bank 0 is 0x538CC0): the 20 samples past that come back from the ROM.
+- **Registration** (`audio_load.c`, one hook): MM's fonts and sequences after OoT's and any custom
+  ones, each MM sequence's fonts renumbered to where MM's fonts landed.
+- **Termina's effects set** (as each scene starts, from the entrance's scene): MM's sequence 0 on
+  the effects player (`Audio_StartSequence`, one hook), MM's per-sound parameters (`gSoundParams`),
+  and every sound OoT's code asks for turned into MM's by name (`code_800F7260.c`, the entry
+  points); leaving Termina puts OoT's back. Generated tables (`tools/mm_sfx_tables.py`, from the MM
+  decomp's sound tables, names and parameters only): `z_nv_mm_sfxtables.c` (809 of OoT's 1370
+  sounds have MM's under the same name, OoT's young Link's _KID voice as MM's plain one, OoT's
+  surface bases as MM's _GROUND, a few aliases; OoT-only sounds are silent in Termina) and
+  `nv_mm_sfx.h` (`NV_MM_SE_xxx`: MM's own ids, 0x8000 marking them, for the ported actors).
+- **The engine**: MM's script commands OoT's hasn't (channel 0xA0-0xA8, 0xBE; sequence 0xC2,
+  0xC3; layer 0xF0, 0xF1) and MM's 0xBD (OoT's means something else) for MM's sequences only
+  (`audio_seqplayer.c`, three hooks); effects index 10 bits (`SFX_INDEX`, MM's enemy bank has 736);
+  the effects script's port 5 MM's way in Termina. Left out: MM's channel state block, sample start
+  offsets and game callbacks (OoT's effects code sets pitch, volume and pan itself).
+- **Ported actors on MM's sounds so far**: the clock tower (its tick, the opening's rise, stop, fall
+  and bounces), the steps, the fireworks.
+- Dev: `NV_LOG_SFX=1` logs each sound asked for in Termina and what it became; `NV_MM_NOAUDIO=1`
+  keeps OoT's audio there. Headless recording: `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=out.raw`
+  (and the run's config on the SDL backend): s16 stereo 32 kHz.
+Not yet: MM's music (next), the other ported actors' stand-in sounds, MM's ambience.
+
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 
 An MM scene can have alternate headers (command 0x18): MM loads layer N (`gSaveContext.sceneLayer`)

@@ -72,7 +72,7 @@ def main():
     res = os.path.join(work, "res")
     with zipfile.ZipFile(os.path.join(torch_out, "mm.o2r")) as z:
         z.extractall(res)
-    mm_audio.postprocess(res)  # (to "mm/audio/...", the fonts on MM's own samples)
+    mm_audio.postprocess(res, rom.data)  # (to "mm/audio/...", the fonts on MM's own samples)
     for s in scenes:
         mm_scene.write_scene(rom, s, mm_rom.CLOCK_TOWN[s], res)
     mm_objects.write_matanims(res)

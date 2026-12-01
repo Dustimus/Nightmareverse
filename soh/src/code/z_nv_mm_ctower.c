@@ -16,6 +16,7 @@
  */
 #include "global.h"
 #include "z_nv_mm_cutscene.h"
+#include "nv_mm_sfx.h"
 s32 NvMmLayer_Get(void);
 #include "z_nv_mm_csmgr.h"
 #include <stdio.h>
@@ -453,7 +454,7 @@ static s32 NvMmStep_Drop(NvMmStep* this, PlayState* play) {
             f32 finalY = sPanelYOffsets[i] + a->world.pos.y;
 
             if (!p->hasSoundPlayed) {
-                Audio_PlayActorSound2(a, NA_SE_EV_STONE_STATUE_OPEN); // (MM's NA_SE_EV_CLOCK_TOWER_STAIR_MOVE)
+                Audio_PlayActorSound2(a, NV_MM_SE_EV_CLOCK_TOWER_STAIR_MOVE);
                 p->hasSoundPlayed = true;
             }
             p->posChangeY += -2.5f;

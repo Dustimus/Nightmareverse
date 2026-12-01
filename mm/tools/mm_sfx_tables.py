@@ -22,6 +22,12 @@ BANKS = [("player", "playerbank_table.h", 0x0800), ("item", "itembank_table.h", 
          ("voice", "voicebank_table.h", 0x6800)]
 
 
+# OoT's sounds MM has under another name
+ALIASES = {
+    "NA_SE_EV_FAIRY_DASH": "NA_SE_EV_WHITE_FAIRY_DASH",  # the fairy partner flying (Navi's; Tatl's)
+}
+
+
 def flag_values(mm_sfx_h):
     vals = {}
     for m in re.finditer(r"#define (SFX_[A-Z0-9_]+)\s+(.+)", open(mm_sfx_h).read()):
@@ -97,7 +103,7 @@ def main():
     def mm_name(n):
         """MM's name for OoT's sound: the same, or young Link's voice without OoT's _KID, or a
         surface base (OoT's PL_JUMP, PL_LAND) as MM's _GROUND."""
-        for c in (n, n[:-4] if n.endswith("_KID") else None, n + "_GROUND"):
+        for c in (ALIASES.get(n), n, n[:-4] if n.endswith("_KID") else None, n + "_GROUND"):
             if c and c in mm_ids:
                 return c
         return None

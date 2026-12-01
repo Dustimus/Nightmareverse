@@ -2578,6 +2578,7 @@ const u16 gNvMmSfxFromOoT[][2] = {
     { 0x2818, 0x2818 }, // NA_SE_EV_HORSE_JUMP
     { 0x2819, 0x2819 }, // NA_SE_EV_HORSE_LAND
     { 0x281A, 0x281A }, // NA_SE_EV_HORSE_SLIP
+    { 0x281B, 0x281B }, // NA_SE_EV_FAIRY_DASH
     { 0x281C, 0x281C }, // NA_SE_EV_SLIDE_DOOR_CLOSE
     { 0x281E, 0x281E }, // NA_SE_EV_STONE_STATUE_OPEN
     { 0x281F, 0x281F }, // NA_SE_EV_TBOX_UNLOCK
@@ -3133,4 +3134,4 @@ const u16 gNvMmSfxFromOoT[][2] = {
     { 0x687A, 0x687A }, // NA_SE_VO_KZ_MOVE
     { 0x687B, 0x687B }, // NA_SE_VO_NB_LAUGH
 };
-const s32 gNvMmSfxFromOoTCount = 808;
+const s32 gNvMmSfxFromOoTCount = 809;

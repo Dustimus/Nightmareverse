@@ -72,7 +72,14 @@ void NvMmAudio_Register(void) {
     for (i = 0; i < MM_SEQS; i++) {
         sMmSeq[i] = -1;
     }
+    if (getenv("NV_MM_NOAUDIO") != NULL) { // dev: OoT's audio in Termina too (for comparing)
+        return;
+    }
     if ((fonts == NULL) || (nFonts == 0) || (seqs == NULL) || (nSeqs == 0)) {
+        if (getenv("NV_LOG") != NULL) {
+            printf("NVMM audio: none in mm.o2r (%d fonts, %d sequences)\n", nFonts, nSeqs);
+            fflush(stdout);
+        }
         return; // (no MM audio in mm.o2r)
     }
 
@@ -146,6 +153,11 @@ void NvMmAudio_Register(void) {
         sOoTParams[i] = gSoundParams[i];
     }
     sRegistered = (sMmSeq[0] >= 0);
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM audio: %d fonts, %d sequences (from %d), effects sequence %d\n", nFonts, nSeqs, (int)sMmSeqFirst,
+               (int)sMmSeq[0]);
+        fflush(stdout);
+    }
 }
 
 /** Our sequence number for MM's sequence `mmSeqId` (-1 if it isn't there). */
@@ -174,7 +186,31 @@ u16 NvMmAudio_ResolveSeq(u8 playerIdx, u16 seqId) {
  * name (0: MM hasn't got it), MM's own (0x8000 | id) as they are; elsewhere OoT's as they are, MM's
  * none.
  */
+static u16 NvMmAudio_SfxIdImpl(u16 sfxId);
+
 u16 NvMmAudio_SfxId(u16 sfxId) {
+    u16 out = NvMmAudio_SfxIdImpl(sfxId);
+    static u16 sSeen[256];
+    static s32 sSeenCount;
+    static s32 sLog = -1;
+    s32 i;
+
+    if (sLog < 0) {
+        sLog = (getenv("NV_LOG_SFX") != NULL);
+    }
+    if (sLog && sActive) { // dev: each sound asked for in Termina once, and what it became
+        for (i = 0; (i < sSeenCount) && (sSeen[i] != sfxId); i++) {
+        }
+        if ((i == sSeenCount) && (sSeenCount < 256)) {
+            sSeen[sSeenCount++] = sfxId;
+            printf("NVMM sfx %04X -> %04X\n", sfxId, out);
+            fflush(stdout);
+        }
+    }
+    return out;
+}
+
+static u16 NvMmAudio_SfxIdImpl(u16 sfxId) {
     if (sfxId & 0x8000) { // MM's own
         return sActive ? (sfxId & 0x7FFF) : 0;
     }
@@ -214,7 +250,8 @@ s32 NvMmAudio_SfxIo5(u8 bankId, u16 sfxId, u16 sfxParams, u8 freshness, s8* io5)
  * sequence 0.
  */
 void NvMmAudio_SceneStart(PlayState* play) {
-    s32 want = sRegistered && NvMm_IsScene(play->sceneNum);
+    // (called before the scene spawns: the scene the entrance leads to)
+    s32 want = sRegistered && NvMm_IsScene(gEntranceTable[gSaveContext.entranceIndex + gSaveContext.sceneLayer].scene);
     s32 i;
 
     if (want == sActive) {

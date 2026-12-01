@@ -89,8 +89,36 @@ def _repoint(data):
     return bytes(out)
 
 
-def postprocess(res):
-    """Torch's "audio/audio/..." to "mm/audio/...", the fonts pointing at MM's samples."""
+# MM's sample banks in Audiotable: 0 at 0, 1 an alias of 0, 2 after 0 (MM's sample bank table)
+SAMPLE_BANK_BASE = {0: 0x0, 1: 0x0, 2: 0x538CC0}
+_SAMPLE_NAME = re.compile(r"sample_(\d+)_([0-9A-Fa-f]+)_META$")
+
+
+def _restore_sample(data, name, rom):
+    """Torch reads at most 0x500000 bytes of the sample banks (enough for OoT's); MM's bank 0 is
+    0x538CC0, so a sample beyond keeps its header, loop and book but not its data: put it back from
+    the ROM. (The resource: 0x40 header; codec, medium, unk, relocated, u32 size, the data; the
+    loop: start, end, count, u32 n, n s16; the book: order, npredictors, u32 n, n s16.)"""
+    m = _SAMPLE_NAME.search(name)
+    if not m or rom is None:
+        return data
+    size = struct.unpack_from("<I", data, 0x44)[0]
+    p = 0x48 + size
+    if p + 16 <= len(data):
+        n = struct.unpack_from("<I", data, p + 12)[0]
+        q = p + 16 + 2 * n
+        if q + 12 <= len(data):
+            nb = struct.unpack_from("<I", data, q + 8)[0]
+            if q + 12 + 2 * nb == len(data):
+                return data  # (whole)
+    bank, off = int(m.group(1)), int(m.group(2), 16)
+    start = AUDIOTABLE_ROM + SAMPLE_BANK_BASE.get(bank, 0) + off
+    return data[:0x48] + rom[start:start + size] + data[0x48:]
+
+
+def postprocess(res, rom=None):
+    """Torch's "audio/audio/..." to "mm/audio/...", the fonts pointing at MM's samples, the samples
+    Torch cut short made whole (`rom`: the ROM's bytes)."""
     src = os.path.join(res, "audio", "audio")
     if not os.path.isdir(src):
         return 0
@@ -106,6 +134,8 @@ def postprocess(res):
             data = open(os.path.join(s, f), "rb").read()
             if kind == "fonts":
                 data = _repoint(data)
+            elif kind == "samples":
+                data = _restore_sample(data, f, rom)
             open(os.path.join(dst, kind, f), "wb").write(data)
             count += 1
     shutil.rmtree(os.path.join(res, "audio"))
