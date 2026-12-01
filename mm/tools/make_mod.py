@@ -5,7 +5,7 @@
 1. checks the ROM (mm_rom.py);
 2. writes Torch configs for the scenes (mm2torch.py) into a work folder and runs SoH's own
    extractor (soh-torch, built with SoH: build-cmake/soh-torch) on the ROM for the models,
-   textures and collision;
+   textures, collision and audio (mm_audio.py);
 3. writes the scene and room headers (mm_scene.py);
 4. packs it all into one archive for SoH's mods folder.
 
@@ -30,6 +30,7 @@ import mm_text  # noqa: E402
 import mm_rom  # noqa: E402
 import mm_scene  # noqa: E402
 import mm_pause  # noqa: E402
+import mm_audio  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 
@@ -57,6 +58,7 @@ def main():
 
     os.makedirs(os.path.join(yml, "mm_us", "objects"))
     mm_objects.convert_objects(rom, os.path.join(yml, "mm_us", "objects"))
+    mm_audio.write_yml(yml)  # MM's sequences, fonts and samples (mm_audio.py)
 
     torch_out = os.path.join(work, "torch")
     os.makedirs(torch_out)
@@ -70,6 +72,7 @@ def main():
     res = os.path.join(work, "res")
     with zipfile.ZipFile(os.path.join(torch_out, "mm.o2r")) as z:
         z.extractall(res)
+    mm_audio.postprocess(res)  # (to "mm/audio/...", the fonts on MM's own samples)
     for s in scenes:
         mm_scene.write_scene(rom, s, mm_rom.CLOCK_TOWN[s], res)
     mm_objects.write_matanims(res)

@@ -36,6 +36,8 @@ u8 D_80133418 = 0;
 #define Audio_SetVolScaleNow(playerIdx, volFadeTimer, volScale) \
     Audio_ProcessSeqCmd(0x40000000 | ((u8)playerIdx << 24) | ((u8)volFadeTimer << 16) | ((u8)(volScale * 127.0f)));
 
+u16 NvMmAudio_ResolveSeq(u8 playerIdx, u16 seqId); // Nightmareverse (z_nv_mm_audio.c)
+
 void Audio_StartSequence(u8 playerIdx, u8 seqId, u8 arg2, u16 fadeTimer) {
     u8 i;
     u16 dur;
@@ -52,6 +54,7 @@ void Audio_StartSequence(u8 playerIdx, u8 seqId, u8 arg2, u16 fadeTimer) {
         } else {
             resolvedSeqId = AudioEditor_GetReplacementSeq(seqId);
         }
+        resolvedSeqId = NvMmAudio_ResolveSeq(playerIdx, resolvedSeqId); // Nightmareverse: MM's effects in Termina
 
         arg2 &= 0x7F;
         if (arg2 == 0x7F) {

@@ -1,0 +1,340 @@
+/*
+ * Nightmareverse: Majora's Mask's audio in Termina (mm/README.md "MM's audio").
+ *
+ * MM's sequences, soundfonts and samples come from the player's own ROM (mm/tools/mm_audio.py, under
+ * "mm/audio/"); NvMmAudio_Register (audio_load.c, one hook, as SoH's own audio is listed) adds them to
+ * SoH's font and sequence maps after OoT's and any custom ones, each MM sequence's fonts renumbered
+ * to where MM's fonts landed.
+ *
+ * Sound effects: the audio engine plays one effects set at a time (one sequence on the effects
+ * player, its font, and each sound's parameters). In Termina it's MM's (NvMmAudio_SceneStart, as
+ * each scene starts): MM's sequence 0 in place of OoT's on the effects player (Audio_StartSequence,
+ * one hook), MM's per-sound parameters (gSoundParams, the generated z_nv_mm_sfxtables.c), and every
+ * sound id OoT's code asks for turned into MM's by name (NvMmAudio_SfxId, at the effects entry
+ * points in code_800F7260.c): Link's steps, voice, sword, the menus, all MM's own. An OoT sound MM
+ * hasn't got is left silent there. The ported actors ask for MM's own sounds by MM's ids
+ * (nv_mm_sfx.h: NV_MM_SE_xxx, 0x8000 | MM's id).
+ *
+ * MM's engine has a few script commands OoT's hasn't, and gives one a different meaning (0xBD);
+ * NvMmAudio_ChannelCmd / _SeqCmd / _LayerCmd (audio_seqplayer.c, hooks) do MM's for MM's sequences
+ * only. MM's channel state block (0xA0-0xA3) isn't given to the script, as MM itself allows (OoT's
+ * effects code sets each channel's pitch, volume and pan directly); its sample start position (0xBD)
+ * and its game callbacks (0xBE) are left out. Effects bank sizes: MM's enemy bank has 736 sounds, so
+ * the index is 10 bits (SFX_INDEX, 0x3FF: OoT's ids never set that bit), and the effects script's
+ * port 5 carries the high bits MM's way (NvMmAudio_SfxIo5).
+ */
+#include "global.h"
+#include "soh/ResourceManagerHelpers.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+extern char** sequenceMap;
+extern size_t sequenceMapSize;
+extern char** fontMap;
+extern size_t fontMapSize;
+extern SoundParams* gSoundParams[7];
+extern SoundParams* gNvMmSoundParams[7];
+extern const u16 gNvMmSfxFromOoT[][2];
+extern const s32 gNvMmSfxFromOoTCount;
+
+#define MM_FONTS 64
+#define MM_SEQS 128
+
+static s32 sMmFont[MM_FONTS]; // MM's font index -> ours (-1 none)
+static s32 sMmSeq[MM_SEQS];   // MM's sequence id -> ours (-1 none)
+static s32 sMmSeqFirst = -1;
+static s32 sMmSeqLast = -1;
+static s32 sRegistered;
+static s32 sActive;            // Termina's effects are MM's
+static SoundParams* sOoTParams[7];
+static u16 sSfxMap[7][0x200];  // OoT's sound (bank, index) -> MM's id, 0 none
+
+static s32 NvMmAudio_Index(const char* path) { // "mm/audio/fonts/12_Font" -> 12
+    const char* base = strrchr(path, '/');
+
+    base = (base != NULL) ? base + 1 : path;
+    return ((*base >= '0') && (*base <= '9')) ? atoi(base) : -1;
+}
+
+/** At audio start-up (audio_load.c, after OoT's and the custom audio): MM's fonts and sequences. */
+void NvMmAudio_Register(void) {
+    int nFonts = 0;
+    int nSeqs = 0;
+    char** fonts = ResourceMgr_ListFiles("mm/audio/fonts/*", &nFonts);
+    char** seqs = ResourceMgr_ListFiles("mm/audio/sequences/*", &nSeqs);
+    size_t base;
+    s32 i;
+
+    for (i = 0; i < MM_FONTS; i++) {
+        sMmFont[i] = -1;
+    }
+    for (i = 0; i < MM_SEQS; i++) {
+        sMmSeq[i] = -1;
+    }
+    if ((fonts == NULL) || (nFonts == 0) || (seqs == NULL) || (nSeqs == 0)) {
+        return; // (no MM audio in mm.o2r)
+    }
+
+    // the fonts, after the others (as SoH's custom fonts)
+    base = fontMapSize;
+    fontMap = realloc(fontMap, (base + nFonts) * sizeof(char*));
+    gAudioContext.fontLoadStatus = realloc(gAudioContext.fontLoadStatus, base + nFonts);
+    for (i = 0; i < nFonts; i++) {
+        s32 mm = NvMmAudio_Index(fonts[i]);
+        SoundFont* sf = ResourceMgr_LoadAudioSoundFontByName(fonts[i]);
+
+        fontMap[base + i] = strdup(fonts[i]);
+        gAudioContext.fontLoadStatus[base + i] = 0;
+        if (sf != NULL) {
+            sf->fntIndex = base + i;
+        }
+        if ((mm >= 0) && (mm < MM_FONTS)) {
+            sMmFont[mm] = base + i;
+        }
+    }
+    fontMapSize = base + nFonts;
+
+    // the sequences, after every id in use (the map has sequenceMapSize + 0xF slots)
+    base = sequenceMapSize + 0xF;
+    sequenceMap = realloc(sequenceMap, (base + MM_SEQS) * sizeof(char*));
+    gAudioContext.seqLoadStatus = realloc(gAudioContext.seqLoadStatus, base + MM_SEQS);
+    for (i = 0; i < MM_SEQS; i++) {
+        sequenceMap[base + i] = NULL;
+        gAudioContext.seqLoadStatus[base + i] = 5;
+    }
+    for (i = 0; i < nSeqs; i++) {
+        SequenceData* sd = ResourceMgr_LoadSeqPtrByName(seqs[i]);
+        s32 mm;
+        s32 f;
+
+        if (sd == NULL) {
+            continue;
+        }
+        mm = sd->seqNumber; // (MM's id, as Torch wrote it)
+        if ((mm < 0) || (mm >= MM_SEQS)) {
+            continue;
+        }
+        for (f = 0; f < sd->numFonts; f++) { // MM's font numbers to where MM's fonts are
+            if ((sd->fonts[f] < MM_FONTS) && (sMmFont[sd->fonts[f]] >= 0)) {
+                sd->fonts[f] = sMmFont[sd->fonts[f]];
+            }
+        }
+        sd->seqNumber = base + mm;
+        sequenceMap[base + mm] = strdup(seqs[i]);
+        sMmSeq[mm] = base + mm;
+    }
+    sequenceMapSize = base + MM_SEQS - 0xF;
+    sMmSeqFirst = base;
+    sMmSeqLast = base + MM_SEQS - 1;
+
+    for (i = 0; i < nFonts; i++) {
+        free(fonts[i]);
+    }
+    free(fonts);
+    for (i = 0; i < nSeqs; i++) {
+        free(seqs[i]);
+    }
+    free(seqs);
+
+    for (i = 0; i < gNvMmSfxFromOoTCount; i++) { // OoT's sounds to MM's
+        u16 oot = gNvMmSfxFromOoT[i][0];
+
+        sSfxMap[SFX_BANK_SHIFT(oot) & 7][oot & 0x1FF] = gNvMmSfxFromOoT[i][1];
+    }
+    for (i = 0; i < 7; i++) {
+        sOoTParams[i] = gSoundParams[i];
+    }
+    sRegistered = (sMmSeq[0] >= 0);
+}
+
+/** Our sequence number for MM's sequence `mmSeqId` (-1 if it isn't there). */
+s32 NvMmAudio_Seq(s32 mmSeqId) {
+    return ((mmSeqId >= 0) && (mmSeqId < MM_SEQS)) ? sMmSeq[mmSeqId] : -1;
+}
+
+s32 NvMmAudio_IsMmSeq(u16 seqId) {
+    return (sMmSeqFirst >= 0) && (seqId >= sMmSeqFirst) && (seqId <= sMmSeqLast);
+}
+
+s32 NvMmAudio_Active(void) {
+    return sActive;
+}
+
+/** Audio_StartSequence (one hook): in Termina, the effects player's sequence 0 is MM's. */
+u16 NvMmAudio_ResolveSeq(u8 playerIdx, u16 seqId) {
+    if (sActive && (playerIdx == SEQ_PLAYER_SFX) && (seqId == 0)) {
+        return sMmSeq[0];
+    }
+    return seqId;
+}
+
+/**
+ * The effects entry points (code_800F7260.c): the id to play. In Termina, OoT's turned into MM's by
+ * name (0: MM hasn't got it), MM's own (0x8000 | id) as they are; elsewhere OoT's as they are, MM's
+ * none.
+ */
+u16 NvMmAudio_SfxId(u16 sfxId) {
+    if (sfxId & 0x8000) { // MM's own
+        return sActive ? (sfxId & 0x7FFF) : 0;
+    }
+    if (!sActive) {
+        return sfxId;
+    }
+    {
+        u16 mm = sSfxMap[SFX_BANK_SHIFT(sfxId) & 7][sfxId & 0x1FF];
+
+        return mm ? (mm | (sfxId & 0x400)) : 0;
+    }
+}
+
+/**
+ * The effects script's port 5 in Termina, MM's way (MM's AudioSfx_ChooseActiveSfx): 0 OoT's way
+ * (not in Termina), 1 write *io5, 2 write nothing (MM writes none for that bank).
+ */
+s32 NvMmAudio_SfxIo5(u8 bankId, u16 sfxId, u16 sfxParams, u8 freshness, s8* io5) {
+    static const u8 sIsLarge[7] = { true, false, true, true, false, false, true };
+    static const u8 sWrite[7] = { true, true, true, true, true, false, true };
+    u8 v;
+
+    if (!sActive) {
+        return 0;
+    }
+    v = sIsLarge[bankId] ? (u8)(((sfxId & 0x300) >> 7) + ((sfxId & 0xFF) >> 7)) : 0;
+    if ((sfxParams & (1 << 8)) && (freshness == 0x80)) { // MM's SFX_FLAG_8
+        v += 0x80;
+    }
+    *io5 = (s8)v;
+    return sWrite[bankId] ? 1 : 2;
+}
+
+/**
+ * As each scene starts (z_nv_mm_layer.c): Termina's effects are MM's, elsewhere OoT's. On a change,
+ * the effects stopped, the parameters swapped and the effects player started anew on the set's
+ * sequence 0.
+ */
+void NvMmAudio_SceneStart(PlayState* play) {
+    s32 want = sRegistered && NvMm_IsScene(play->sceneNum);
+    s32 i;
+
+    if (want == sActive) {
+        return;
+    }
+    Audio_ResetSounds();
+    sActive = want;
+    for (i = 0; i < 7; i++) {
+        gSoundParams[i] = want ? gNvMmSoundParams[i] : sOoTParams[i];
+    }
+    Audio_StartSequence(SEQ_PLAYER_SFX, 0, 0x70, 1);
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM audio: %s's effects\n", want ? "MM" : "OoT");
+        fflush(stdout);
+    }
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* MM's script commands (zeldaret/mm, seqplayer.c), for MM's sequences                              */
+
+static s32 NvMmAudio_ChannelIndex(SequencePlayer* seqPlayer, SequenceChannel* channel) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (seqPlayer->channels[i] == channel) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+/** A channel command (audio_seqplayer.c): MM's 0xA0-0xAF, 0xBD and 0xBE for MM's sequences. */
+s32 NvMmAudio_ChannelCmd(SequencePlayer* seqPlayer, SequenceChannel* channel, SeqScriptState* st, u8 cmd) {
+    if (!NvMmAudio_IsMmSeq(seqPlayer->seqId) || (cmd < 0xA0) || ((cmd >= 0xB0) && (cmd != 0xBD) && (cmd != 0xBE))) {
+        return false;
+    }
+    switch (cmd) {
+        case 0xA0: // read/write the channel's state block: not given (MM: left as it is)
+        case 0xA2:
+            AudioSeq_ScriptReadS16(st);
+            break;
+        case 0xA1:
+        case 0xA3:
+            break;
+        case 0xA4: // surround effect: none here
+            AudioSeq_ScriptReadU8(st);
+            break;
+        case 0xA5:
+            st->value += NvMmAudio_ChannelIndex(seqPlayer, channel);
+            break;
+        case 0xA6: {
+            u8 add = AudioSeq_ScriptReadU8(st);
+            u16 off = (u16)AudioSeq_ScriptReadS16(st);
+
+            seqPlayer->seqData[off + NvMmAudio_ChannelIndex(seqPlayer, channel)] = (u8)st->value + add;
+            break;
+        }
+        case 0xA7: {
+            u8 arg = AudioSeq_ScriptReadU8(st);
+            u8 sign = st->value & 0x80;
+            u8 v = (arg & 0x80) ? ((u8)st->value >> (arg & 0xF)) : ((u8)st->value << (arg & 0xF));
+
+            if (arg & 0x40) {
+                v &= (u8)~0x80;
+                v |= sign;
+            }
+            st->value = v;
+            break;
+        }
+        case 0xA8: { // random range large (OoT's 0xBD)
+            u16 range = (u16)AudioSeq_ScriptReadS16(st);
+            u16 add = (u16)AudioSeq_ScriptReadS16(st);
+            u32 r = Audio_NextRandom();
+            u16 v = (range == 0) ? (r & 0xFFFF) : (r % range);
+
+            v += add;
+            channel->unk_22 = ((((v / 0x100) + 0x80) & 0xFF) << 8) | (v % 0x100);
+            break;
+        }
+        case 0xBD: // the sample's start position: not here
+            AudioSeq_ScriptReadS16(st);
+            break;
+        case 0xBE: // a game callback (MM's AudioSfx_SetFreqAndStereoBits...): OoT's code sets those itself
+            AudioSeq_ScriptReadU8(st);
+            break;
+        default: // 0xA9-0xAF: none
+            break;
+    }
+    return true;
+}
+
+/** A sequence command (audio_seqplayer.c): MM's 0xC2 (a jump by table) and 0xC3 (channels muted). */
+s32 NvMmAudio_SeqCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd) {
+    s16 off;
+
+    if (!NvMmAudio_IsMmSeq(seqPlayer->seqId) || ((cmd != 0xC2) && (cmd != 0xC3))) {
+        return false;
+    }
+    off = AudioSeq_ScriptReadS16(st);
+    if (st->value != -1) {
+        u8* d = seqPlayer->seqData + (u32)(off + st->value * 2);
+        u16 t = (d[0] << 8) | d[1];
+
+        if (cmd == 0xC2) {
+            st->pc = &seqPlayer->seqData[t];
+        } else { // (OoT's channels have no mute flag of their own: their mute behaviour stands)
+        }
+    }
+    return true;
+}
+
+/** A layer command (audio_seqplayer.c): MM's 0xF0 and 0xF1 (surround effects: none here). */
+s32 NvMmAudio_LayerCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd) {
+    if (!NvMmAudio_IsMmSeq(seqPlayer->seqId) || ((cmd != 0xF0) && (cmd != 0xF1))) {
+        return false;
+    }
+    if (cmd == 0xF0) {
+        AudioSeq_ScriptReadS16(st);
+    } else {
+        AudioSeq_ScriptReadU8(st);
+    }
+    return true;
+}

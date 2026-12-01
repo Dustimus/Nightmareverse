@@ -1075,7 +1075,7 @@ typedef struct {
 
 #define SFX_BANK_MASK(sfxId)    ((sfxId) & 0xF000)
 
-#define SFX_INDEX(sfxId)    ((sfxId) & 0x01FF)
+#define SFX_INDEX(sfxId)    ((sfxId) & 0x03FF) // Nightmareverse: 10 bits, as MM's (its enemy bank has 736; OoT's ids never set 0x200)
 #define SFX_BANK(sfxId)     SFX_BANK_SHIFT(SFX_BANK_MASK(sfxId))
 
 typedef struct {

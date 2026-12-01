@@ -1466,6 +1466,11 @@ void AudioLoad_Init(void* heap, size_t heapSize) {
     free(customSeqList);
 
     numFonts = fntListSize;
+    {
+        void NvMmAudio_Register(void);
+
+        NvMmAudio_Register(); // Nightmareverse: MM's audio, after the rest (z_nv_mm_audio.c)
+    }
 
     // #end region
     gAudioContext.soundFonts = AudioHeap_Alloc(&gAudioContext.audioInitPool, numFonts * sizeof(SoundFont));

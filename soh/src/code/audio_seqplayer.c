@@ -17,6 +17,10 @@ extern char** sequenceMap;
 #define PORTAMENTO_MODE_5 5
 
 u8 AudioSeq_ScriptReadU8(SeqScriptState* state);
+// Nightmareverse: MM's script commands for MM's sequences (z_nv_mm_audio.c)
+s32 NvMmAudio_ChannelCmd(SequencePlayer* seqPlayer, SequenceChannel* channel, SeqScriptState* st, u8 cmd);
+s32 NvMmAudio_SeqCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd);
+s32 NvMmAudio_LayerCmd(SequencePlayer* seqPlayer, SeqScriptState* st, u8 cmd);
 s16 AudioSeq_ScriptReadS16(SeqScriptState* state);
 u16 AudioSeq_ScriptReadCompressedU16(SeqScriptState* state);
 
@@ -492,6 +496,9 @@ s32 AudioSeq_SeqLayerProcessScriptStep2(SequenceLayer* layer) {
             }
             AudioSeq_SeqLayerDisable(layer);
             return -1;
+        }
+        if (((cmd == 0xF0) || (cmd == 0xF1)) && NvMmAudio_LayerCmd(seqPlayer, state, cmd)) {
+            continue; // Nightmareverse: MM's, for MM's sequences (z_nv_mm_audio.c)
         }
 
         switch (cmd) {
@@ -1011,6 +1018,9 @@ void AudioSeq_SequenceChannelProcessScript(SequenceChannel* channel) {
         s32 result;
         s32 pad2;
 
+        if ((command >= 0xA0) && NvMmAudio_ChannelCmd(seqPlayer, channel, scriptState, command)) {
+            continue; // Nightmareverse: MM's commands, for MM's sequences (z_nv_mm_audio.c)
+        }
         if (command >= 0xB0) {
             highBits = D_80130520[(s32)command - 0xB0];
             lowBits = highBits & 3;
@@ -1557,6 +1567,8 @@ void AudioSeq_SequencePlayerProcessSequence(SequencePlayer* seqPlayer) {
                     }
                     break;
                 }
+            } else if (((command == 0xC2) || (command == 0xC3)) && NvMmAudio_SeqCmd(seqPlayer, seqScript, command)) {
+                // Nightmareverse: MM's, for MM's sequences (z_nv_mm_audio.c)
             } else if (command >= 0xC0) {
                 switch (command) {
                     case 0xF1:

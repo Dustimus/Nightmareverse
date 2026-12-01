@@ -43,6 +43,11 @@ void NvMmLayer_SceneStart(PlayState* play) {
     }
     sLayer = (sNextLayer > 0) ? sNextLayer : 0;
     sNextLayer = -1;
+    {
+        void NvMmAudio_SceneStart(PlayState* play);
+
+        NvMmAudio_SceneStart(play); // (Termina's effects MM's, elsewhere OoT's: z_nv_mm_audio.c)
+    }
     if ((sLayer != 0) && (getenv("NV_LOG") != NULL)) {
         printf("NVMM scene layer %d\n", (int)sLayer);
         fflush(stdout);

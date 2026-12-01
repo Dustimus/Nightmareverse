@@ -1,5 +1,7 @@
 #include <libultraship/libultra.h>
 #include "global.h"
+u16 NvMmAudio_SfxId(u16 sfxId); // Nightmareverse (z_nv_mm_audio.c)
+s32 NvMmAudio_SfxIo5(u8 bankId, u16 sfxId, u16 sfxParams, u8 freshness, s8* io5);
 #include "vt.h"
 
 #include "soh/Enhancements/audio/AudioEditor.h"
@@ -127,6 +129,10 @@ void Audio_ClearBGMMute(u8 channelIdx) {
 void Audio_PlaySfxGeneral(u16 sfxId, Vec3f* pos, u8 token, f32* freqScale, f32* vol, s8* reverbAdd) {
     size_t i;
     SoundRequest* req;
+
+    if ((sfxId = NvMmAudio_SfxId(sfxId)) == 0) { // Nightmareverse: MM's effects in Termina (z_nv_mm_audio.c)
+        return;
+    }
 
     if (!gSoundBankMuted[SFX_BANK_SHIFT(sfxId)]) {
         req = &sSoundRequests[sSoundRequestWriteIndex];
@@ -503,6 +509,8 @@ void Audio_PlayActiveSounds(u8 bankId) {
     SequenceChannel* channel;
     SoundBankEntry* entry;
     u8 i;
+    s32 mmIo5Mode; // Nightmareverse (z_nv_mm_audio.c)
+    s8 mmIo5;
 
     for (i = 0; i < gChannelsPerBank[gSfxChannelLayout][bankId]; i++) {
         entryIndex = gActiveSounds[bankId][i].entryIndex;
@@ -534,7 +542,12 @@ void Audio_PlayActiveSounds(u8 bankId) {
                 Audio_QueueCmdS8(0x6 << 24 | SEQ_PLAYER_SFX << 16 | ((sCurSfxPlayerChannelIdx & 0xFF) << 8), 1);
                 Audio_QueueCmdS8(0x6 << 24 | SEQ_PLAYER_SFX << 16 | ((sCurSfxPlayerChannelIdx & 0xFF) << 8) | 4,
                                  entry->sfxId & 0xFF);
-                if (gIsLargeSoundBank[bankId]) {
+                if ((mmIo5Mode = NvMmAudio_SfxIo5(bankId, entry->sfxId, entry->sfxParams, entry->freshness, &mmIo5))) {
+                    if (mmIo5Mode == 1) { // Nightmareverse: MM's port 5 in Termina (z_nv_mm_audio.c)
+                        Audio_QueueCmdS8(0x6 << 24 | SEQ_PLAYER_SFX << 16 | ((sCurSfxPlayerChannelIdx & 0xFF) << 8) | 5,
+                                         mmIo5);
+                    }
+                } else if (gIsLargeSoundBank[bankId]) {
                     Audio_QueueCmdS8(0x6 << 24 | SEQ_PLAYER_SFX << 16 | ((sCurSfxPlayerChannelIdx & 0xFF) << 8) | 5,
                                      (entry->sfxId & 0x100) >> 8);
                 }
@@ -621,7 +634,7 @@ void Audio_StopSfxByPos(Vec3f* pos) {
 
 void Audio_StopSfxByPosAndId(Vec3f* pos, u16 sfxId) {
     SoundBankEntry* entry;
-    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId)][0].next;
+    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId = NvMmAudio_SfxId(sfxId))][0].next; // Nightmareverse: MM's in Termina
     u8 prevEntryIndex = 0;
     SoundBankEntry cmp;
 
@@ -649,7 +662,7 @@ void Audio_StopSfxByPosAndId(Vec3f* pos, u16 sfxId) {
 
 void Audio_StopSfxByTokenAndId(u8 token, u16 sfxId) {
     SoundBankEntry* entry;
-    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId)][0].next;
+    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId = NvMmAudio_SfxId(sfxId))][0].next; // Nightmareverse: MM's in Termina
     u8 prevEntryIndex = 0;
     SoundBankEntry cmp;
 
@@ -676,7 +689,7 @@ void Audio_StopSfxByTokenAndId(u8 token, u16 sfxId) {
 
 void Audio_StopSfxById(u32 sfxId) {
     SoundBankEntry* entry;
-    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId)][0].next;
+    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId = NvMmAudio_SfxId(sfxId))][0].next; // Nightmareverse: MM's in Termina
     u8 prevEntryIndex = 0;
     SoundBankEntry cmp;
 
@@ -740,7 +753,7 @@ void func_800F8F88(void) {
 
 u8 Audio_IsSfxPlaying(u32 sfxId) {
     SoundBankEntry* entry;
-    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId)][0].next;
+    u8 entryIndex = gSoundBanks[SFX_BANK(sfxId = NvMmAudio_SfxId(sfxId))][0].next; // Nightmareverse: MM's in Termina
 
     while (entryIndex != 0xFF) {
         entry = &gSoundBanks[SFX_BANK(sfxId)][entryIndex];
