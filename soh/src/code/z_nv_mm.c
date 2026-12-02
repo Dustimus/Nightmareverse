@@ -131,6 +131,10 @@ void NvMm_Update(PlayState* play) {
         void NvMmMusic_Update(PlayState * play);
         NvMmMusic_Update(play); // (MM's music for the place and the hour: z_nv_mm_audio.c)
     }
+    {
+        void NvMmWeather_Update(PlayState * play);
+        NvMmWeather_Update(play); // (MM's second day's rain: z_nv_mm_weather.c)
+    }
     NvMm_SaveTest(play);
 }
 

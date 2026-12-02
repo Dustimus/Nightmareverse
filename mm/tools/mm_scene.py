@@ -446,12 +446,23 @@ def alt_headers(data, seg):
     return out
 
 
-def sound_blob(sdata, hdr=0):
+def storm_rooms(rooms, load):
+    """The rooms whose behaviour (command 0x08) lets the storm in (MM's envCtx.stormState: bit 12 of
+    its second word): the day's rain falls there (z_nv_mm_weather.c). A bit per room."""
+    mask = 0
+    for r in range(min(rooms, 32)):
+        for cmd, _a1, w1 in commands(load(f"{r:02d}"), 0):
+            if cmd == 0x08 and (w1 >> 12) & 1:
+                mask |= 1 << r
+    return mask
+
+
+def sound_blob(sdata, hdr=0, storm=0):
     """MM's sound settings (command 0x15): "MSND", spec, ambience (0x13: the music at all hours),
-    MM's sequence (z_nv_mm_audio.c's music)."""
+    MM's sequence (z_nv_mm_audio.c's music), a pad byte; then the storm rooms (u32, storm_rooms)."""
     for cmd, a1, w1 in commands(sdata, hdr):
         if cmd == 0x15:
-            return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, 0])
+            return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, 0]) + struct.pack("<I", storm)
     return None
 
 
@@ -472,7 +483,7 @@ def write_layers(d, scene, sdata, rooms, load):
         cs = csmgr_blob(sdata, hdr)
         if cs:
             _blob_file(pre + "_csmgr", cs)
-        snd = sound_blob(sdata, hdr)
+        snd = sound_blob(sdata, hdr, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")))
         if snd:
             _blob_file(pre + "_sound", snd)
         scr = scripts_blob(sdata, hdr)
@@ -533,7 +544,7 @@ def write_scene(rom, scene, rooms, out):
     scr = scripts_blob(sdata)
     if scr:
         open(os.path.join(d, base + "_csscripts"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(scr)) + scr)
-    snd = sound_blob(sdata)
+    snd = sound_blob(sdata, 0, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")))
     if snd:
         _blob_file(os.path.join(d, base + "_sound"), snd)
     write_layers(d, scene, sdata, rooms, load)

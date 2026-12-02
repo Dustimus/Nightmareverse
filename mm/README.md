@@ -943,9 +943,33 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
   music doesn't, so here it's on the main player, as OoT's nature ambience: no change to the engine's
   four players. After the day's music fades at 17:10, from 18:00 (MM's TIMESEQ states); the critters
   by the hour (evening from 17:10, night from 19:00, morning from 5:00). Rain and lightning channels
-  not driven. `NV_LOG_AMB=1`: the main player's sequence, channels and notes each second. Tested
+  driven with the storm (below). `NV_LOG_AMB=1`: the main and sub players' sequences, channels and notes
+  each second. Tested
   headless: South Clock Town at 21:00 plays it (sequence 126, 2-4 notes).
+- **The storm's sounds** (MM's Environment_PlayStormNatureAmbience): with the second day's rain, the
+  ambience's rain and lightning channels on; where the main player has the ambience, there; where it
+  has music, MM's ambience started on the sub player beside it (the scene's, or 0x07 for scenes with
+  music at all hours or under Final Hours), as MM's own ambience player plays beside the music. Each
+  lightning strike's thunder as its flash peaks. Off once the rain is down to 8.
 Not yet: Kamaro's and the shops' music (their actors aren't ported).
+
+### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
+
+MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the
+rooms whose behaviour lets the storm in (MM's envCtx.stormState: bit 12 of the room behaviour's second
+word; mm_scene.py's `storm_rooms`, a bit per room after the scene's "MSND" sound blob). Clock Town's four
+outdoor scenes have it; indoors none. The rain is kept from scene to scene while it's the day's (MM's
+gWeatherMode), at full strength at once.
+- **Drawn with OoT's own**: its rain (`envCtx.unk_EE[0]` the drops wanted, MM's PRECIP_RAIN_MAX 60;
+  `[1]` those drawn, stepping toward it as MM's PRECIP_RAIN_CUR), its lightning (`lightningMode`: MM's
+  and OoT's strikes are the same code) and its gloomy sky (`gloomySkyMode`) for MM's darker light.
+- **At 17:30**: the lightning's last strike, the rain thinning (one drop every 4 frames, as MM), the
+  storm's sounds off at 8, the sky clearing.
+- **Sounds**: MM's (z_nv_mm_audio.c, "The storm's sounds" above).
+Tested headless: South Clock Town on day 2 at 10:00 (rain, the cloudy sky, the storm's sounds on the
+sub player beside the day's music: 7 notes on the ambience against 2-4 without), and from 17:28 (the
+rain ends at 17:30, the sky clears). Not yet: Termina Field and the other regions (not converted),
+the snow of the mountains, MM's own lighting for rain (OoT's gloomy sky stands in).
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 

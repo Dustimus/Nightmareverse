@@ -47,9 +47,9 @@ static s32 sMmSeq[MM_SEQS];   // MM's sequence id -> ours (-1 none)
 static s32 sMmSeqFirst = -1;
 static s32 sMmSeqLast = -1;
 static s32 sRegistered;
-static s32 sActive;            // Termina's effects are MM's
+static s32 sActive; // Termina's effects are MM's
 static SoundParams* sOoTParams[7];
-static u16 sSfxMap[7][0x200];  // OoT's sound (bank, index) -> MM's id, 0 none
+static u16 sSfxMap[7][0x200]; // OoT's sound (bank, index) -> MM's id, 0 none
 
 static s32 NvMmAudio_Index(const char* path) { // "mm/audio/fonts/12_Font" -> 12
     const char* base = strrchr(path, '/');
@@ -237,18 +237,35 @@ typedef struct {
     u8 channelProperties[3 * 33 + 1];
 } NvMmAmbienceData;
 static const NvMmAmbienceData sMmAmbienceData[20] = {
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 10, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 3, 4, 3, 127, 4, 4, 0, 4, 5, 16, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 16, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 12, 3, 3, 112, 3, 4, 0, 3, 5, 48, 4, 2, 15, 4, 3, 127, 4, 4, 1, 4, 5, 16, 5, 2, 6, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 48, 2, 2, 10, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 4, 3, 3, 48, 3, 4, 1, 3, 5, 32, 4, 2, 3, 4, 3, 127, 4, 4, 0, 4, 5, 16, 5, 2, 1, 5, 3, 64, 5, 4, 1, 5, 5, 0, 6, 2, 4, 6, 3, 127, 6, 4, 0, 6, 5, 63, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 64, 2, 4, 0, 2, 5, 48, 3, 2, 10, 3, 3, 32, 3, 4, 1, 3, 5, 32, 4, 2, 14, 4, 3, 64, 4, 4, 1, 4, 5, 16, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 2, 2, 3, 64, 2, 4, 1, 2, 5, 16, 3, 2, 12, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 13, 4, 3, 64, 4, 4, 1, 4, 5, 16, 5, 2, 1, 5, 3, 64, 5, 4, 1, 5, 5, 16, 6, 2, 2, 6, 3, 112, 6, 4, 0, 6, 5, 48, 14, 4, 63, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 9, 1, 3, 64, 1, 4, 0, 1, 5, 32, 2, 2, 4, 2, 3, 0, 2, 4, 1, 2, 5, 16, 3, 2, 10, 3, 3, 112, 3, 4, 1, 3, 5, 48, 4, 2, 13, 4, 3, 127, 4, 4, 0, 4, 5, 63, 5, 2, 0, 5, 3, 127, 5, 4, 1, 5, 5, 16, 6, 2, 1, 6, 3, 127, 6, 4, 3, 6, 5, 16, 255 } },
-    { 0xC0FF, 0xC0FE, { 0, 2, 0, 0, 3, 0, 1, 2, 11, 1, 3, 112, 1, 4, 0, 1, 5, 48, 2, 2, 15, 2, 3, 112, 2, 4, 0, 2, 5, 63, 3, 2, 11, 3, 3, 48, 3, 4, 1, 3, 5, 16, 4, 2, 14, 4, 3, 48, 4, 4, 1, 4, 5, 16, 5, 2, 11, 5, 3, 127, 5, 4, 0, 5, 5, 32, 6, 2, 2, 6, 3, 127, 6, 4, 0, 6, 5, 48, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,   1, 2, 9,   1, 3, 64, 1, 4, 0,  1, 5, 32,  2, 2, 4,   2, 3, 0,  2,  4, 1,
+                        2, 5, 16, 3, 2, 10,  3, 3, 112, 3, 4, 1,  3, 5, 48, 4, 2, 3,   4, 3, 127, 4, 4, 0,  4,  5, 16,
+                        5, 2, 0,  5, 3, 127, 5, 4, 1,   5, 5, 16, 6, 2, 1,  6, 3, 127, 6, 4, 3,   6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,   1, 2, 4,   1, 3, 64, 1, 4, 0,  1, 5, 32,  2, 2, 16,  2, 3, 0,  2,  4, 1,
+                        2, 5, 16, 3, 2, 12,  3, 3, 112, 3, 4, 0,  3, 5, 48, 4, 2, 15,  4, 3, 127, 4, 4, 1,  4,  5, 16,
+                        5, 2, 6,  5, 3, 127, 5, 4, 1,   5, 5, 16, 6, 2, 1,  6, 3, 127, 6, 4, 3,   6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,  1, 2, 4,  1, 3, 64, 1, 4, 0,  1, 5, 48,  2, 2, 10,  2, 3, 0,  2,  4, 1,
+                        2, 5, 16, 3, 2, 4,  3, 3, 48, 3, 4, 1,  3, 5, 32, 4, 2, 3,   4, 3, 127, 4, 4, 0,  4,  5, 16,
+                        5, 2, 1,  5, 3, 64, 5, 4, 1,  5, 5, 0,  6, 2, 4,  6, 3, 127, 6, 4, 0,   6, 5, 63, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,   1, 2, 9,  1, 3, 64, 1, 4, 0,  1, 5, 32,  2, 2, 4,  2, 3, 64, 2,  4, 0,
+                        2, 5, 48, 3, 2, 10,  3, 3, 32, 3, 4, 1,  3, 5, 32, 4, 2, 14,  4, 3, 64, 4, 4, 1,  4,  5, 16,
+                        5, 2, 0,  5, 3, 127, 5, 4, 1,  5, 5, 16, 6, 2, 1,  6, 3, 127, 6, 4, 3,  6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,  1, 2, 4,   1, 3, 64, 1, 4, 0,   1,  5, 32, 2,  2, 2,
+                        2, 3, 64, 2, 4, 1,  2, 5, 16,  3, 2, 12, 3, 3, 112, 3,  4, 1,  3,  5, 48,
+                        4, 2, 13, 4, 3, 64, 4, 4, 1,   4, 5, 16, 5, 2, 1,   5,  3, 64, 5,  4, 1,
+                        5, 5, 16, 6, 2, 2,  6, 3, 112, 6, 4, 0,  6, 5, 48,  14, 4, 63, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,   1, 2, 9,   1, 3, 64, 1, 4, 0,  1, 5, 32,  2, 2, 4,   2, 3, 0,  2,  4, 1,
+                        2, 5, 16, 3, 2, 10,  3, 3, 112, 3, 4, 1,  3, 5, 48, 4, 2, 13,  4, 3, 127, 4, 4, 0,  4,  5, 63,
+                        5, 2, 0,  5, 3, 127, 5, 4, 1,   5, 5, 16, 6, 2, 1,  6, 3, 127, 6, 4, 3,   6, 5, 16, 255 } },
+    { 0xC0FF, 0xC0FE, { 0, 2, 0,  0, 3, 0,   1, 2, 11, 1, 3, 112, 1, 4, 0,  1, 5, 48,  2, 2, 15, 2, 3, 112, 2,  4, 0,
+                        2, 5, 63, 3, 2, 11,  3, 3, 48, 3, 4, 1,   3, 5, 16, 4, 2, 14,  4, 3, 48, 4, 4, 1,   4,  5, 16,
+                        5, 2, 11, 5, 3, 127, 5, 4, 0,  5, 5, 32,  6, 2, 2,  6, 3, 127, 6, 4, 0,  6, 5, 48,  255 } },
     { 0xC001, 0xC000, { 0, 2, 0, 0, 3, 0, 255 } },
     { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 1, 1, 3, 127, 1, 4, 3, 1, 5, 16, 255 } },
-    { 0xC00F, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 16, 1, 3, 0, 1, 4, 2, 1, 5, 16, 2, 2, 12, 2, 3, 112, 2, 4, 0, 2, 5, 48, 3, 2, 15, 3, 3, 127, 3, 4, 1, 3, 5, 16, 255 } },
+    { 0xC00F, 0xC000, { 0, 2,   0, 0, 3, 0, 1, 2,  16, 1, 3,  0, 1, 4,   2, 1, 5, 16, 2, 2,  12, 2,
+                        3, 112, 2, 4, 0, 2, 5, 48, 3,  2, 15, 3, 3, 127, 3, 4, 1, 3,  5, 16, 255 } },
     { 0xC081, 0xC000, { 0, 2, 1, 0, 3, 8, 7, 2, 11, 7, 3, 112, 7, 4, 2, 7, 5, 32, 255 } },
-    { 0xC00F, 0xC000, { 0, 2, 3, 0, 3, 8, 1, 2, 1, 1, 3, 127, 1, 4, 3, 1, 5, 16, 2, 2, 0, 2, 3, 127, 2, 4, 2, 2, 5, 16, 3, 2, 6, 3, 3, 127, 3, 4, 1, 3, 5, 16, 255 } },
+    { 0xC00F, 0xC000, { 0, 2,   3, 0, 3, 8, 1, 2,  1, 1, 3, 127, 1, 4,   3, 1, 5, 16, 2, 2,  0,  2,
+                        3, 127, 2, 4, 2, 2, 5, 16, 3, 2, 6, 3,   3, 127, 3, 4, 1, 3,  5, 16, 255 } },
     { 0xC007, 0xC000, { 0, 2, 0, 1, 2, 0, 1, 3, 127, 1, 4, 1, 1, 5, 16, 2, 2, 1, 2, 3, 127, 2, 4, 3, 2, 5, 16, 255 } },
     { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
     { 0xC003, 0xC000, { 0, 2, 0, 0, 3, 0, 1, 2, 4, 1, 3, 0, 1, 4, 1, 1, 5, 16, 255 } },
@@ -276,28 +293,35 @@ static void NvMmAudio_SetAmbienceChannelIO(u8 range, u8 port, u8 value) {
     }
 }
 
+#define MM_AMB_CH_RAIN 14
+#define MM_AMB_CH_LIGHTNING 15
+
 /**
  * MM's Audio_PlayAmbience: MM's ambience sequence with the scene's ambience set up. MM has it on a
  * player of its own (its fifth); it plays only while the scene's music doesn't, so here it's on the
  * main player, as OoT's nature ambience.
  */
-static void NvMmAudio_PlayAmbience(u8 ambienceId) {
+static void NvMmAudio_PlayAmbienceOn(u8 playerIdx, u8 ambienceId) {
     const NvMmAmbienceData* d = &sMmAmbienceData[ambienceId];
     s32 i;
 
     // MM's Audio_StartAmbience: ports 0 (1) and 4/5 (the channels), the sequence, the channels on
-    NvMmAudio_PlaySeqIO(SEQ_PLAYER_BGM_MAIN, MM_SEQ_AMBIENCE, 0, 1, d->initChannelMask >> 8);
-    Audio_QueueSeqCmd(0x70000000 | (SEQ_PLAYER_BGM_MAIN << 24) | (5 << 16) | (u8)(d->initChannelMask & 0xFF));
+    NvMmAudio_PlaySeqIO(playerIdx, MM_SEQ_AMBIENCE, 0, 1, d->initChannelMask >> 8);
+    Audio_QueueSeqCmd(0x70000000 | ((u32)playerIdx << 24) | (5 << 16) | (u8)(d->initChannelMask & 0xFF));
     for (i = 0; i < 16; i++) {
         if (!(d->initMuteChannelMask & (1 << i)) && (d->initChannelMask & (1 << i))) {
-            NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, i, 1, 1);
+            NvMmAudio_SetChannelIO(playerIdx, i, 1, 1);
         }
     }
     for (i = 0; (i < (s32)sizeof(d->channelProperties) - 2) && (d->channelProperties[i] != 0xFF); i += 3) {
-        NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, d->channelProperties[i], d->channelProperties[i + 1],
+        NvMmAudio_SetChannelIO(playerIdx, d->channelProperties[i], d->channelProperties[i + 1],
                                d->channelProperties[i + 2]);
     }
-    NvMmAudio_SetChannelIO(SEQ_PLAYER_BGM_MAIN, 13, 7, 0); // (the sound mode: stereo)
+    NvMmAudio_SetChannelIO(playerIdx, 13, 7, 0); // (the sound mode: stereo)
+}
+
+static void NvMmAudio_PlayAmbience(u8 ambienceId) {
+    NvMmAudio_PlayAmbienceOn(SEQ_PLAYER_BGM_MAIN, ambienceId);
 }
 
 /**
@@ -305,10 +329,10 @@ static void NvMmAudio_PlayAmbience(u8 ambienceId) {
  * from 19:00 the night's (1-3), from 5:00 the morning's (4, 5).
  */
 static s32 NvMmAudio_CritterPhase(u16 t) {
-    if ((t > 0xB72D) && (t < 0xCAAB)) { // 17:10-19:00
+    if ((t > 0xB71C) && (t < 0xCAAA)) { // 17:10-19:00
         return 0;
     }
-    return ((t >= 0xCAAB) || (t < 0x3555)) ? 1 : 2; // (19:00 = 0xCAAB, 5:00 = 0x3555)
+    return ((t >= 0xCAAA) || (t < 0x3555)) ? 1 : 2; // (19:00 = 0xCAAA, 5:00 = 0x3555)
 }
 
 static void NvMmAudio_SetCritters(s32 phase) {
@@ -374,8 +398,8 @@ void NvMmAudio_CsFadeOutSeq(s32 fanfare, u8 frames) {
 
 static Vec3f sAtPosPos;
 static f32 sAtPosMaxDist;
-static s32 sAtPosSeq = -1;   // the MM sequence asked for (-1 none)
-static s32 sAtPosTimer;      // frames it's still wanted (the actor asks each frame)
+static s32 sAtPosSeq = -1; // the MM sequence asked for (-1 none)
+static s32 sAtPosTimer;    // frames it's still wanted (the actor asks each frame)
 static s32 sAtPosPlaying = -1;
 
 /**
@@ -438,8 +462,8 @@ static void NvMmAudio_UpdateAtPos(void) {
 #define MM_SEQ_NO_MUSIC 0x7F
 #define MM_AMBIENCE_ALWAYS_MUSIC 0x13
 
-static s32 sSceneSeq = -1;  // the scene's MM sequence (-1 none)
-static s32 sSceneAmb;       // its ambience id (0x13: its music at all hours)
+static s32 sSceneSeq = -1; // the scene's MM sequence (-1 none)
+static s32 sSceneAmb;      // its ambience id (0x13: its music at all hours)
 // sPlaying: the MM sequence we have on the main player (-1 none; -2 to start anew; -3 a script's;
 // 0x100 | id the ambience)
 static s32 sPlayingDay;
@@ -447,6 +471,76 @@ static s32 sCritterPhase = -1; // the critters set (NvMmAudio_CritterPhase; -1 t
 static s32 sEveningQuiet;      // the day's music has faded for the evening: the ambience from 18:00
 static PlayState* sMusicPlay;
 static s16 sMusicScene = -1;
+static u32 sStormRooms;     // the scene's rooms the storm reaches (a bit each: mm_scene.py's storm_rooms)
+static s32 sStormWanted;    // the storm's sounds asked for (z_nv_mm_weather.c)
+static s32 sStormHost = -1; // the player they're on (-1 none): main with the ambience, else the sub
+
+u32 NvMmAudio_StormRooms(void) {
+    return sStormRooms;
+}
+
+/** The storm's rain and thunder (MM's Environment_Play/StopStormNatureAmbience). */
+void NvMmAudio_SetStorm(s32 on) {
+    sStormWanted = on;
+}
+
+/** A lightning strike's thunder (MM: Environment_UpdateLightningStrike's lightning channel, port 0). */
+void NvMmAudio_Thunder(void) {
+    if (sStormHost >= 0) {
+        NvMmAudio_SetChannelIO(sStormHost, MM_AMB_CH_LIGHTNING, 0, 0);
+    }
+}
+
+static void NvMmAudio_StormOff(void) {
+    if (sStormHost == SEQ_PLAYER_BGM_SUB) {
+        Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_SUB << 24) | (20 << 16));
+    } else if (sStormHost >= 0) {
+        NvMmAudio_SetChannelIO(sStormHost, MM_AMB_CH_RAIN, 1, 0);
+        NvMmAudio_SetChannelIO(sStormHost, MM_AMB_CH_LIGHTNING, 1, 0);
+    }
+    sStormHost = -1;
+}
+
+/**
+ * The storm's sounds: MM has the ambience on a player of its own, beside the music. Here, on the main
+ * player when that's the ambience already, else MM's ambience started on the sub player (the scene's,
+ * or 0x07 where it has music at all hours or Final Hours plays), and its rain and lightning on.
+ */
+static void NvMmAudio_UpdateStorm(void) {
+    s32 host;
+
+    if (sPlaying == -2) {
+        return; // (the scene's music about to start)
+    }
+    host = (sPlaying >= 0x100) ? SEQ_PLAYER_BGM_MAIN : SEQ_PLAYER_BGM_SUB;
+    if (!sStormWanted) {
+        if (sStormHost >= 0) {
+            NvMmAudio_StormOff();
+        }
+        return;
+    }
+    if (host == sStormHost) {
+        return;
+    }
+    if (sStormHost >= 0) {
+        NvMmAudio_StormOff();
+    }
+    if (host == SEQ_PLAYER_BGM_SUB) {
+        u8 amb =
+            ((sSceneAmb >= ARRAY_COUNT(sMmAmbienceData)) || (sPlaying == MM_SEQ_FINAL_HOURS_ID)) ? 0x07 : sSceneAmb;
+
+        sAtPosPlaying = -1;
+        Audio_SetVolScale(SEQ_PLAYER_BGM_SUB, 0, 0x7F, 1);
+        NvMmAudio_PlayAmbienceOn(SEQ_PLAYER_BGM_SUB, amb);
+    }
+    NvMmAudio_SetChannelIO(host, MM_AMB_CH_RAIN, 1, 1);
+    NvMmAudio_SetChannelIO(host, MM_AMB_CH_LIGHTNING, 1, 1);
+    sStormHost = host;
+    if (getenv("NV_LOG") != NULL) {
+        printf("NVMM storm sounds on player %d\n", (int)host);
+        fflush(stdout);
+    }
+}
 
 static void NvMmMusic_Load(PlayState* play) {
     s32 NvMmLayer_ResolvePath(char* out, size_t size, const char* prefix, const char* suffix, const char* marker);
@@ -468,6 +562,32 @@ static void NvMmMusic_Load(PlayState* play) {
     }
     sSceneAmb = data[5];
     sSceneSeq = ((data[6] == 0) || (data[6] == MM_SEQ_NO_MUSIC)) ? -1 : data[6]; // (0: a shop's, its keeper's)
+    sStormRooms = 0;
+    if (ResourceGetSizeByName(path) >= 12) {
+        memcpy(&sStormRooms, data + 8, 4);
+    }
+}
+
+/** Dev (NV_LOG_AMB): a player's sequence, channels, notes and ports. */
+static void NvMmAudio_LogPlayer(s32 pl) {
+    SequencePlayer* sp = &gAudioContext.seqPlayers[pl];
+    s32 i;
+    s32 on = 0;
+    s32 notes = 0;
+
+    for (i = 0; i < 16; i++) {
+        on |= (sp->channels[i]->enabled ? 1 : 0) << i;
+    }
+    for (i = 0; i < gAudioContext.numNotes; i++) {
+        SequenceLayer* l = gAudioContext.notes[i].playbackState.parentLayer;
+
+        if ((l != NULL) && (l != NO_LAYER) && (l->channel != NULL) && (l->channel->seqPlayer == sp) && l->enabled) {
+            notes++;
+        }
+    }
+    printf("NVMM player %d: seq %d enabled %d channels %04X notes %d io %d %d %d\n", (int)pl, sp->seqId, sp->enabled, on,
+           notes, sp->soundScriptIO[0], sp->soundScriptIO[4], sp->soundScriptIO[5]);
+    fflush(stdout);
 }
 
 /**
@@ -481,7 +601,7 @@ static void NvMmMusic_Load(PlayState* play) {
 void NvMmMusic_Update(PlayState* play) {
     s32 NvMmClock_Day(void);
     u16 NvMmClock_Time(void);
-    u8 NvMmCutscene_IsPlaying(PlayState* play);
+    u8 NvMmCutscene_IsPlaying(PlayState * play);
     s32 NvMmLayer_Get(void);
     s32 day = NvMmClock_Day();
     u16 t = NvMmClock_Time();
@@ -492,38 +612,23 @@ void NvMmMusic_Update(PlayState* play) {
         return;
     }
     NvMmAudio_UpdateAtPos();
+    NvMmAudio_UpdateStorm();
     if ((sMusicPlay != play) || (sMusicScene != play->sceneNum)) {
         sAtPosSeq = -1;
         sAtPosPlaying = -1;
         sMusicPlay = play;
         sMusicScene = play->sceneNum;
+        sStormRooms = 0;
         NvMmMusic_Load(play);
+        if (sStormHost >= 0) {
+            NvMmAudio_StormOff();
+        }
         sPlaying = -2; // (to start anew: the scene change stopped the main player)
         sEveningQuiet = false;
     }
-    if ((getenv("NV_LOG_AMB") != NULL) && ((play->gameplayFrames % 60) == 0)) { // dev: the main player's state
-        SequencePlayer* sp = &gAudioContext.seqPlayers[SEQ_PLAYER_BGM_MAIN];
-        s32 i;
-        s32 on = 0;
-
-        for (i = 0; i < 16; i++) {
-            on |= (sp->channels[i]->enabled ? 1 : 0) << i;
-        }
-        {
-            s32 notes = 0;
-
-            for (i = 0; i < gAudioContext.numNotes; i++) {
-                SequenceLayer* l = gAudioContext.notes[i].playbackState.parentLayer;
-
-                if ((l != NULL) && (l != NO_LAYER) && (l->channel != NULL) && (l->channel->seqPlayer == sp) &&
-                    l->enabled) {
-                    notes++;
-                }
-            }
-            printf("NVMM main player: seq %d enabled %d channels %04X notes %d io %d %d %d\n", sp->seqId, sp->enabled,
-                   on, notes, sp->soundScriptIO[0], sp->soundScriptIO[4], sp->soundScriptIO[5]);
-        }
-        fflush(stdout);
+    if ((getenv("NV_LOG_AMB") != NULL) && ((play->gameplayFrames % 60) == 0)) { // dev: main and sub players
+        NvMmAudio_LogPlayer(SEQ_PLAYER_BGM_MAIN);
+        NvMmAudio_LogPlayer(SEQ_PLAYER_BGM_SUB);
     }
     if (NvMmCutscene_IsPlaying(play) || (play->transitionTrigger != TRANS_TRIGGER_OFF) ||
         (play->transitionMode != TRANS_MODE_OFF)) {
@@ -533,8 +638,8 @@ void NvMmMusic_Update(PlayState* play) {
         want = MM_SEQ_FINAL_HOURS;
         dayMinusOne = 2;
     } else if (sSceneSeq >= 0) {
-        // MM's day window: 6:00 (0x4000) to 17:10 (CLOCK_TIME(17, 10) = 0xB72D)
-        if ((sSceneAmb == MM_AMBIENCE_ALWAYS_MUSIC) || ((t >= 0x4000) && (t <= 0xB72D))) {
+        // MM's day window: 6:00 (0x4000) to 17:10 (CLOCK_TIME(17, 10) = 0xB71C)
+        if ((sSceneAmb == MM_AMBIENCE_ALWAYS_MUSIC) || ((t >= 0x4000) && (t <= 0xB71C))) {
             want = sSceneSeq;
         } else if ((sPlaying >= 0) && (sPlaying < 0x100) && (t < 0xC000)) {
             want = -1; // (the day's music fading: the night's ambience from 18:00, MM's TIMESEQ_NIGHT_BEGIN_SFX)
@@ -570,6 +675,9 @@ void NvMmMusic_Update(PlayState* play) {
     } else if (want >= 0x100) {
         NvMmAudio_PlayAmbience(want & 0xFF);
         sCritterPhase = -1; // (set next frame, as MM's state machine)
+        if (sStormHost >= 0) {
+            NvMmAudio_StormOff(); // (on again on the new one, below)
+        }
     } else if (want < 0) {
         if (sPlaying >= 0) {
             Audio_QueueSeqCmd(0x100000FF | (SEQ_PLAYER_BGM_MAIN << 24) | (240 << 16)); // (fade out, as MM at 17:10)
@@ -579,8 +687,7 @@ void NvMmMusic_Update(PlayState* play) {
     }
     if (getenv("NV_LOG") != NULL) {
         printf("NVMM music: %s%02X (day %d, audio frame %u)\n", (want >= 0x100) ? "ambience " : "",
-               (want >= 0) ? (want & 0xFF) : 0xFF, (int)dayMinusOne + 1,
-               (unsigned)gAudioContext.totalTaskCnt);
+               (want >= 0) ? (want & 0xFF) : 0xFF, (int)dayMinusOne + 1, (unsigned)gAudioContext.totalTaskCnt);
         fflush(stdout);
     }
     sPlaying = want;
@@ -605,8 +712,7 @@ u16 NvMmAudio_SfxId(u16 sfxId) {
         sLog = (getenv("NV_LOG_SFX") != NULL);
     }
     if (sLog && sActive) { // dev: each sound asked for in Termina once, and what it became
-        for (i = 0; (i < sSeenCount) && (sSeen[i] != sfxId); i++) {
-        }
+        for (i = 0; (i < sSeenCount) && (sSeen[i] != sfxId); i++) {}
         if ((i == sSeenCount) && (sSeenCount < 256)) {
             sSeen[sSeenCount++] = sfxId;
             printf("NVMM sfx %04X -> %04X\n", sfxId, out);
