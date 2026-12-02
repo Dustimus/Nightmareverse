@@ -21,6 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+int16_t OTRGetRectDimensionFromRightEdge(float v);
+
 #define SKY_TEX(name) "__OTR__mm/textures/sky/" name
 
 typedef struct {
@@ -557,6 +559,81 @@ static const u8 sMmSkyEnvColors[][3] = {
     { 0, 7, 17 },
 };
 
+// MM's time table for the lights (z_kankyo.c's sTimeBasedLightConfigs: the same layout as OoT's
+// D_8011FB48), and the day's config (MM's Environment_Init: day 1 0, day 2 3, day 3 4)
+typedef struct {
+    u16 startTime;
+    u16 endTime;
+    u8 lightSetting;
+    u8 nextLightSetting;
+} NvMmLightEntry;
+
+static NvMmLightEntry sMmLightConfigs[7][7] = {
+    {
+        { 0x0000, 0x2AAA, 3, 3 },
+        { 0x2AAA, 0x4000, 3, 12 },
+        { 0x4000, 0x5555, 0, 1 },
+        { 0x5555, 0xAAAA, 1, 1 },
+        { 0xAAAA, 0xB555, 1, 2 },
+        { 0xB555, 0xCAAA, 2, 3 },
+        { 0xCAAA, 0xFFFF, 3, 3 },
+    },
+    {
+        { 0x0000, 0x2AAA, 7, 7 },
+        { 0x2AAA, 0x4000, 7, 8 },
+        { 0x4000, 0x5555, 4, 5 },
+        { 0x5555, 0xAAAA, 5, 5 },
+        { 0xAAAA, 0xB555, 5, 6 },
+        { 0xB555, 0xCAAA, 6, 7 },
+        { 0xCAAA, 0xFFFF, 7, 7 },
+    },
+    {
+        { 0x0000, 0x2AAA, 11, 11 },
+        { 0x2AAA, 0x4000, 11, 8 },
+        { 0x4000, 0x5555, 8, 9 },
+        { 0x5555, 0xAAAA, 9, 9 },
+        { 0xAAAA, 0xB555, 9, 10 },
+        { 0xB555, 0xCAAA, 10, 11 },
+        { 0xCAAA, 0xFFFF, 11, 11 },
+    },
+    {
+        { 0x0000, 0x2AAA, 15, 15 },
+        { 0x2AAA, 0x4000, 15, 16 },
+        { 0x4000, 0x5555, 12, 13 },
+        { 0x5555, 0xAAAA, 13, 13 },
+        { 0xAAAA, 0xB555, 13, 14 },
+        { 0xB555, 0xCAAA, 14, 15 },
+        { 0xCAAA, 0xFFFF, 15, 15 },
+    },
+    {
+        { 0x0000, 0x2AAA, 19, 19 },
+        { 0x2AAA, 0x4000, 19, 16 },
+        { 0x4000, 0x5555, 16, 17 },
+        { 0x5555, 0xAAAA, 17, 17 },
+        { 0xAAAA, 0xB555, 17, 18 },
+        { 0xB555, 0xCAAA, 18, 19 },
+        { 0xCAAA, 0xFFFF, 19, 19 },
+    },
+    {
+        { 0x0000, 0x2AAA, 23, 23 },
+        { 0x2AAA, 0x4000, 23, 20 },
+        { 0x4000, 0x5555, 20, 21 },
+        { 0x5555, 0xAAAA, 21, 21 },
+        { 0xAAAA, 0xB555, 21, 22 },
+        { 0xB555, 0xCAAA, 22, 23 },
+        { 0xCAAA, 0xFFFF, 23, 23 },
+    },
+    {
+        { 0x0000, 0x2AAA, 27, 27 },
+        { 0x2AAA, 0x4000, 27, 24 },
+        { 0x4000, 0x5555, 24, 25 },
+        { 0x5555, 0xAAAA, 25, 25 },
+        { 0xAAAA, 0xB555, 25, 26 },
+        { 0xB555, 0xCAAA, 26, 27 },
+        { 0xCAAA, 0xFFFF, 27, 27 },
+    },
+};
+
 static const char* sMmSkyTextures[2][6] = {
     { SKY_TEX("gNvMmSkyClear1Tex"), SKY_TEX("gNvMmSkyClear2Tex"), SKY_TEX("gNvMmSkyClear3Tex"),
       SKY_TEX("gNvMmSkyClear4Tex"), SKY_TEX("gNvMmSkyClear5Tex"), SKY_TEX("gNvMmSkyClear5Tex") },
@@ -564,6 +641,9 @@ static const char* sMmSkyTextures[2][6] = {
       SKY_TEX("gNvMmSkyCloudy4Tex"), SKY_TEX("gNvMmSkyCloudy5Tex"), SKY_TEX("gNvMmSkyCloudy5Tex") },
 };
 
+static s32 NvMmLight_DayConfig(s32 day);
+
+static s32 sStars;           // the scene's stars (MM's gSkyboxNumStars: mm_scene.py's skybox_stars)
 static s32 sActive;          // MM's sky is the scene's
 static s32 sSceneConfig;     // the scene's sky config (its command's)
 static s32 sConfig;          // the day's (MM's envCtx.skyboxConfig)
@@ -626,6 +706,7 @@ static s32 NvMmSky_SceneConfig(PlayState* play) {
         (memcmp(data, "MSND", 4) != 0)) {
         return 0;
     }
+    sStars = (ResourceGetSizeByName(path) >= 14) ? (data[12] | (data[13] << 8)) : 0;
     return data[7];
 }
 
@@ -644,10 +725,12 @@ static void NvMmSky_SetLayer(SkyboxContext* skyboxCtx, s32 layer, s32 set) {
 void NvMmSky_Setup(PlayState* play, SkyboxContext* skyboxCtx, s16 skyboxId) {
     s32 NvMmClock_Day(void);
 
-    sActive = NvMm_IsScene(play->sceneNum) && (skyboxId == SKYBOX_NORMAL_SKY);
+    sActive = NvMm_IsScene(play->sceneNum) && (skyboxId == SKYBOX_NORMAL_SKY) &&
+              (getenv("NV_MM_OOTSKY") == NULL); // (dev: OoT's sky, to compare)
     if (!sActive) {
         return;
     }
+    sStars = 0;
     sSceneConfig = NvMmSky_SceneConfig(play);
     sConfigDay = NvMmClock_Day();
     sConfig = NvMmSky_DayConfig(sSceneConfig, sConfigDay);
@@ -720,6 +803,9 @@ s32 NvMmSky_Update(PlayState* play, EnvironmentContext* envCtx, SkyboxContext* s
         Skybox_Update(skyboxCtx);
     }
     envCtx->skyboxBlend = blend;
+    if (envCtx->unk_21 == 0) { // (no light change under way: MM's lightConfig for the day)
+        envCtx->unk_1F = envCtx->unk_20 = NvMmLight_DayConfig(day);
+    }
     for (i = 0; i < 3; i++) {
         sPrim[i] = (u8)(sMmSkyPrimColors[e->color1Index][i] +
                         (sMmSkyPrimColors[e->color2Index][i] - sMmSkyPrimColors[e->color1Index][i]) * w);
@@ -742,4 +828,164 @@ Gfx* NvMmSky_Combine(Gfx* gfx, s16 blend) {
     gDPSetPrimColor(gfx++, 0, 0, sPrim[0], sPrim[1], sPrim[2], blend);
     gDPSetEnvColor(gfx++, sEnv[0], sEnv[1], sEnv[2], 0);
     return gfx;
+}
+
+/** MM's light config for the day (MM's Environment_Init). */
+static s32 NvMmLight_DayConfig(s32 day) {
+    return (day == 2) ? 3 : (day == 3) ? 4 : 0;
+}
+
+/**
+ * Environment_Update's light time table (z_kankyo.c, its TIME_ENTRY macros): in Termina MM's, its spans
+ * and its days' configs (day 2's lights 12-15, day 3's 16-19, as MM's scenes carry them); elsewhere
+ * OoT's.
+ */
+void* NvMmLight_Entry(PlayState* play, void* ootTable, s32 config, s32 i) {
+    if (NvMm_IsScene(play->sceneNum)) {
+        if ((config < 0) || (config >= ARRAY_COUNT(sMmLightConfigs))) {
+            config = 0;
+        }
+        return &sMmLightConfigs[config][i];
+    }
+    return (u8*)ootTable + (config * 7 + i) * sizeof(NvMmLightEntry);
+}
+
+// MM's sixteen fixed stars (positions from the eye, then colors) and the others' colors by the 64
+// (z_kankyo.c's Environment_DrawSkyboxStarsImpl)
+static const Vec3s sMmStarPos[] = {
+    { 0x0384, 0x2328, (s16)0xD508 }, { 0x09C4, 0x2328, (s16)0xDA1C }, { 0x0E74, 0x22D8, (s16)0xDA1C },
+    { 0x1450, 0x2468, (s16)0xD8F0 }, { 0x1C84, 0x28A0, (s16)0xCBA8 }, { 0x1F40, 0x2134, (s16)0xD8F0 },
+    { 0x1F40, 0x28A0, (s16)0xDAE4 }, { (s16)0xE4A8, 0x4A38, 0x4A38 }, { (s16)0xD058, 0x4C2C, 0x3A98 },
+    { (s16)0xD8F0, 0x36B0, 0x47E0 }, { (s16)0xD954, 0x3264, 0x3E1C }, { (s16)0xD8F0, 0x3070, 0x37DC },
+    { (s16)0xD8F0, 0x1F40, 0x5208 }, { (s16)0xD760, 0x1838, 0x27D8 }, { 0x0000, 0x4E20, 0x4A38 },
+    { 0x076C, 0x2328, (s16)0xDCD8 },
+};
+static const u8 sMmStarColors[][3] = {
+    { 65, 164, 255 }, { 131, 164, 230 }, { 98, 205, 255 }, { 82, 82, 255 },
+    { 123, 164, 164 }, { 98, 205, 255 }, { 98, 164, 230 }, { 255, 90, 0 },
+};
+static const u8 sMmStarFieldColors[][3] = {
+    { 64, 80, 112 },   { 96, 96, 128 },   { 128, 112, 144 }, { 160, 128, 160 }, { 192, 144, 168 }, { 224, 160, 176 },
+    { 224, 160, 176 }, { 104, 104, 136 }, { 136, 120, 152 }, { 168, 136, 168 }, { 200, 152, 184 }, { 232, 168, 184 },
+    { 224, 176, 184 }, { 240, 192, 192 }, { 232, 184, 192 }, { 248, 200, 192 },
+};
+
+static f32 NvMmStars_RandF(u32* seed) {
+    u32 bits;
+
+    *seed = (*seed * 1664525) + 1013904223;
+    bits = (*seed >> 9) | 0x3F800000;
+    return *(f32*)&bits - 1.0f;
+}
+
+/**
+ * After the sky (z_play.c, one hook): MM's stars (Environment_SetupSkyboxStars and _DrawSkyboxStarsImpl):
+ * the scene's count, while the clear faces are the first layer, fading in from 19:00 to 21:00 and out
+ * from 2:00 to 3:00; sixteen fixed ones in their colors (the sixteenth only on every seventh day) and the
+ * rest scattered by a seed from the player's name, so the same sky each night. Drawn as MM draws them,
+ * a point-sampled rectangle each where it projects on the screen.
+ */
+void NvMmSky_DrawStars(PlayState* play) {
+    u16 NvMmClock_Time(void);
+    s32 NvMmClock_Day(void);
+    u16 t;
+    f32 alpha;
+    MtxF view;
+    MtxF proj;
+    MtxF vp;
+    u32 seed;
+    s32 i;
+    s32 fieldColor = 0;
+    f32 xBound = 1.0f;
+    s32 day;
+
+    if (!sActive || (sStars == 0) || (sTex1 != 0) || (play->skyboxId != SKYBOX_NORMAL_SKY) ||
+        play->envCtx.skyboxDisabled) {
+        return;
+    }
+    t = NvMmClock_Time();
+    if ((t >= 0xE000) || (t < 0x1555)) { // 21:00 to 2:00
+        alpha = 1.0f;
+    } else if (t > 0xCAAA) { // from 19:00
+        alpha = 1.0f - ((0xE000 - t) * (1.0f / (0x1555 + 1)));
+    } else if (t < 0x2000) { // to 3:00
+        alpha = (0x2000 - t) * (1.0f / (0xAAA + 1));
+    } else {
+        return;
+    }
+    if (alpha <= 0.0f) {
+        return;
+    }
+    alpha = CLAMP_MAX(alpha, 1.0f);
+    day = NvMmClock_Day();
+
+    Matrix_MtxToMtxF(&play->view.viewing, &view);
+    Matrix_MtxToMtxF(&play->view.projection, &proj);
+    SkinMatrix_MtxFMtxFMult(&proj, &view, &vp);
+    if (OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) > SCREEN_WIDTH) {
+        xBound = (f32)(OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - (SCREEN_WIDTH / 2)) / (SCREEN_WIDTH / 2);
+    }
+    seed = ((u32)gSaveContext.playerName[0] << 0x18) ^ ((u32)gSaveContext.playerName[1] << 0x14) ^
+           ((u32)gSaveContext.playerName[2] << 0x10) ^ ((u32)gSaveContext.playerName[3] << 0xC) ^
+           ((u32)gSaveContext.playerName[4] << 8) ^ ((u32)gSaveContext.playerName[5] << 4) ^
+           ((u32)gSaveContext.playerName[6] << 0) ^ ((u32)gSaveContext.playerName[7] >> 4) ^
+           ((u32)gSaveContext.playerName[7] << 0x1C);
+
+    OPEN_DISPS(play->state.gfxCtx);
+    gDPPipeSync(POLY_OPA_DISP++);
+    gDPSetEnvColor(POLY_OPA_DISP++, 255, 255, 255, (u8)(255.0f * alpha));
+    gDPSetCombineLERP(POLY_OPA_DISP++, PRIMITIVE, 0, ENVIRONMENT, 0, PRIMITIVE, 0, ENVIRONMENT, 0, PRIMITIVE, 0,
+                      ENVIRONMENT, 0, PRIMITIVE, 0, ENVIRONMENT, 0);
+    gDPSetOtherMode(POLY_OPA_DISP++,
+                    G_AD_DISABLE | G_CD_DISABLE | G_CK_NONE | G_TC_FILT | G_TF_POINT | G_TT_NONE | G_TL_TILE |
+                        G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE,
+                    G_AC_NONE | G_ZS_PRIM | G_RM_XLU_SURF | G_RM_XLU_SURF2);
+    for (i = 0; i < sStars; i++) {
+        Vec3f pos;
+        u32 width;
+        f32 w;
+
+        if (i < 16) {
+            pos.x = play->view.eye.x + sMmStarPos[i].x;
+            pos.y = play->view.eye.y + sMmStarPos[i].y;
+            pos.z = play->view.eye.z + sMmStarPos[i].z;
+            width = 8;
+        } else {
+            f32 r1 = NvMmStars_RandF(&seed);
+            f32 r2 = (NvMmStars_RandF(&seed) + r1) * 0.5f;
+
+            seed = (seed * 1664525) + 1013904223;
+            pos.y = play->view.eye.y + (SQ(r2) * SQ(128.0f)) - 1000.0f;
+            pos.x = play->view.eye.x + (Math_SinS(seed) * (1.2f - r2) * SQ(128.0f));
+            pos.z = play->view.eye.z + (Math_CosS(seed) * (1.2f - r2) * SQ(128.0f));
+            width = (u32)((SQ(NvMmStars_RandF(&seed)) * 8.0f) + 2.0f);
+        }
+        if ((i < 15) || ((i == 15) && ((day % 7) == 0))) {
+            const u8* c = sMmStarColors[i % ARRAY_COUNT(sMmStarColors)];
+
+            gDPSetPrimColor(POLY_OPA_DISP++, 0, 0, c[0], c[1], c[2], 255);
+        } else if (((i & 0x3F) == 0) || (i == 16)) {
+            const u8* c = sMmStarFieldColors[fieldColor % ARRAY_COUNT(sMmStarFieldColors)];
+
+            gDPSetPrimColor(POLY_OPA_DISP++, 0, 0, c[0], c[1], c[2], 255);
+            fieldColor++;
+        }
+        if (width < 2) {
+            continue;
+        }
+        w = pos.x * vp.mf[0][3] + pos.y * vp.mf[1][3] + pos.z * vp.mf[2][3] + vp.mf[3][3];
+        if (w >= 1.0f) {
+            f32 x = (pos.x * vp.mf[0][0] + pos.y * vp.mf[1][0] + pos.z * vp.mf[2][0] + vp.mf[3][0]) / w;
+            f32 y = (pos.x * vp.mf[0][1] + pos.y * vp.mf[1][1] + pos.z * vp.mf[2][1] + vp.mf[3][1]) / w;
+
+            if ((x > -xBound) && (x < xBound) && (y > -1.0f) && (y < 1.0f)) {
+                s32 xl = ((x * (SCREEN_WIDTH / 2)) + (SCREEN_WIDTH / 2)) * 4.0f;
+                s32 yl = ((y * -(SCREEN_HEIGHT / 2)) + (SCREEN_HEIGHT / 2)) * 4.0f;
+
+                gSPWideTextureRectangle(POLY_OPA_DISP++, xl, yl, xl + width, yl + 4, 0, 0, 0, 0, 0);
+            }
+        }
+    }
+    gDPPipeSync(POLY_OPA_DISP++);
+    CLOSE_DISPS(play->state.gfxCtx);
 }

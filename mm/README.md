@@ -953,6 +953,36 @@ MM's own sound effects in Termina (the user's choice: everything there MM's, Lin
   lightning strike's thunder as its flash peaks. Off once the rain is down to 8.
 Not yet: Kamaro's and the shops' music (their actors aren't ported).
 
+### MM's sky (2026-12-02, `soh/src/code/z_nv_mm_sky.c`, `mm/tools/mm_sky.py`)
+
+MM's normal sky in Termina, in place of OoT's:
+- **Its faces**: two sets of five, clear (d2_fine_static) and cloudy (d2_cloud_static), CI8 on one
+  256-color palette (d2_fine_pal_static), written into the mod by `mm_sky.py` (mm/textures/sky/).
+  OoT's normal sky is the same box (its face builder is MM's Skybox_CalculateFace128), so its faces
+  are given MM's textures and palette (Skybox_Init, one hook).
+- **The hour**: MM's sky time table (sTimeBasedSkyboxConfigs: per config nine spans, each the two
+  layers' sets, the blend and two color pairs from sSkyboxPrimColors / sSkyboxEnvColors) in place of
+  OoT's (Environment_UpdateSkybox, one hook), and MM's combiner: the layers blended by the primitive
+  alpha, then tinted from the environment color to the primitive by the texel (SkyboxDraw_Draw, one
+  hook).
+- **The day**: the scene's sky config (its sky command's third byte, carried in the "MSND" blob) made
+  the day's as MM's Environment_Init does: Clock Town's 10 is 25, 26 and 27; the second day's is
+  cloudy all day, the third's the yellow-green last day.
+- **The light by day**: MM's light time table (sTimeBasedLightConfigs: its own spans, and configs 3
+  and 4 on the scenes' lights 12-16 and 16-19) in place of OoT's D_8011FB48 in Termina (z_kankyo.c's
+  TIME_ENTRY macros, one line each), and MM's light config for the day (day 1 0, day 2 3, day 3 4): the
+  second day's gray light and the third's are MM's scenes' own. (MM's rain offsets, func_800F6CEC, only
+  touch light config 1, which its days don't use: not applied.)
+- **The stars**: MM's (Environment_SetupSkyboxStars / _DrawSkyboxStarsImpl): the scene's count (its
+  En_Test4's params >> 10, times 100: 300 in Clock Town's streets; `mm_scene.py`'s `skybox_stars`),
+  while the clear faces are the first layer, in from 19:00 to 21:00 and out from 2:00 to 3:00; sixteen
+  fixed ones in their colors, the rest scattered by a seed from the player's name; a point-sampled
+  rectangle each (z_play.c, one hook after the sky).
+`NV_MM_OOTSKY=1`: OoT's sky instead (to compare). Tested headless in North Clock Town: 6:00, 10:00,
+17:00, 18:30 and 22:00 on day 1; 10:00 on days 1-3 (blue; gray with the rain; yellow-green); 23:00
+(the stars, against OoT's sky). Not yet: MM's sun and moon (OoT's small moon still draws; MM's moon
+is the falling one, an actor), the sky's slow turn by MM's time speed (OoT's turn stands).
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the
@@ -961,15 +991,16 @@ word; mm_scene.py's `storm_rooms`, a bit per room after the scene's "MSND" sound
 outdoor scenes have it; indoors none. The rain is kept from scene to scene while it's the day's (MM's
 gWeatherMode), at full strength at once.
 - **Drawn with OoT's own**: its rain (`envCtx.unk_EE[0]` the drops wanted, MM's PRECIP_RAIN_MAX 60;
-  `[1]` those drawn, stepping toward it as MM's PRECIP_RAIN_CUR), its lightning (`lightningMode`: MM's
-  and OoT's strikes are the same code) and its gloomy sky (`gloomySkyMode`) for MM's darker light.
+  `[1]` those drawn, stepping toward it as MM's PRECIP_RAIN_CUR) and its lightning (`lightningMode`:
+  MM's and OoT's strikes are the same code). The cloudy sky and gray light are MM's own for the second
+  day (MM's sky, above).
 - **At 17:30**: the lightning's last strike, the rain thinning (one drop every 4 frames, as MM), the
-  storm's sounds off at 8, the sky clearing.
+  storm's sounds off at 8.
 - **Sounds**: MM's (z_nv_mm_audio.c, "The storm's sounds" above).
 Tested headless: South Clock Town on day 2 at 10:00 (rain, the cloudy sky, the storm's sounds on the
 sub player beside the day's music: 7 notes on the ambience against 2-4 without), and from 17:28 (the
-rain ends at 17:30, the sky clears). Not yet: Termina Field and the other regions (not converted),
-the snow of the mountains, MM's own lighting for rain (OoT's gloomy sky stands in).
+rain ends at 17:30). Not yet: Termina Field and the other regions (not converted), the snow of the
+mountains.
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 

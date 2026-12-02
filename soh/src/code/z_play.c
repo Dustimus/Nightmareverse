@@ -665,6 +665,7 @@ s32 NvMovie_Update(PlayState* play);
 void NvMovie_Draw(PlayState* play);
 s32 NvBoxUi_Update(PlayState* play);
 void NvBoxUi_Draw(PlayState* play);
+void NvMmSky_DrawStars(PlayState* play); // Nightmareverse: MM's stars (z_nv_mm_sky.c)
 void NvMm_Update(PlayState* play); // Nightmareverse: Termina (Majora's Mask), z_nv_mm.c
 void NvGear_Update(PlayState* play); // Nightmareverse: the gear page's swords (z_nv_gear.c)
 void NvMm_Draw(PlayState* play);
@@ -1514,6 +1515,7 @@ void Play_Draw(PlayState* play) {
                     Environment_UpdateSkybox(play, play->skyboxId, &play->envCtx, &play->skyboxCtx);
                     SkyboxDraw_Draw(&play->skyboxCtx, gfxCtx, play->skyboxId, play->envCtx.skyboxBlend,
                                     play->view.eye.x, play->view.eye.y, play->view.eye.z);
+                    NvMmSky_DrawStars(play); // Nightmareverse: MM's stars in Termina (z_nv_mm_sky.c)
                 } else if (play->skyboxCtx.unk_140 == 0) {
                     SkyboxDraw_Draw(&play->skyboxCtx, gfxCtx, play->skyboxId, 0, play->view.eye.x, play->view.eye.y,
                                     play->view.eye.z);

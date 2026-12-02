@@ -457,16 +457,33 @@ def storm_rooms(rooms, load):
     return mask
 
 
-def sound_blob(sdata, hdr=0, storm=0):
+def skybox_stars(rooms, load):
+    """The scene's stars (MM's En_Test4, the three-day events actor: its params >> 10, times 100, set
+    gSkyboxNumStars), from the first room that has one; 0 for none."""
+    for r in range(rooms):
+        d = load(f"{r:02d}")
+        for cmd, a1, w1 in commands(d, 0):
+            if cmd == 0x01:
+                off = w1 & 0xFFFFFF
+                for k in range(a1):
+                    aid = struct.unpack_from(">H", d, off + 16 * k)[0]
+                    params = struct.unpack_from(">H", d, off + 16 * k + 14)[0]
+                    if (aid & 0xFFF) == 0x15A:
+                        return (params >> 10) * 100
+    return 0
+
+
+def sound_blob(sdata, hdr=0, storm=0, stars=0):
     """MM's sound settings (command 0x15): "MSND", spec, ambience (0x13: the music at all hours),
     MM's sequence (z_nv_mm_audio.c's music), the sky's config (command 0x11's third byte: MM's
-    envCtx.skyboxConfig, z_nv_mm_sky.c); then the storm rooms (u32, storm_rooms)."""
+    envCtx.skyboxConfig, z_nv_mm_sky.c); then the storm rooms (u32, storm_rooms) and the stars (u16,
+    skybox_stars), 2 pad bytes."""
     cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, hdr)}
     if 0x15 not in cmds:
         return None
     a1, w1 = cmds[0x15]
     sky = (cmds[0x11][1] >> 16) & 0xFF if 0x11 in cmds else 0
-    return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, sky]) + struct.pack("<I", storm)
+    return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, sky]) + struct.pack("<IHH", storm, stars, 0)
 
 
 def _blob_file(path, blob):
@@ -486,7 +503,8 @@ def write_layers(d, scene, sdata, rooms, load):
         cs = csmgr_blob(sdata, hdr)
         if cs:
             _blob_file(pre + "_csmgr", cs)
-        snd = sound_blob(sdata, hdr, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")))
+        snd = sound_blob(sdata, hdr, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")),
+                         skybox_stars(rooms, lambda r: load(f"{scene}_room_{r}")))
         if snd:
             _blob_file(pre + "_sound", snd)
         scr = scripts_blob(sdata, hdr)
@@ -547,7 +565,8 @@ def write_scene(rom, scene, rooms, out):
     scr = scripts_blob(sdata)
     if scr:
         open(os.path.join(d, base + "_csscripts"), "wb").write(_otr_header(LUS_BLOB) + struct.pack("<I", len(scr)) + scr)
-    snd = sound_blob(sdata, 0, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")))
+    snd = sound_blob(sdata, 0, storm_rooms(rooms, lambda r: load(f"{scene}_room_{r}")),
+                     skybox_stars(rooms, lambda r: load(f"{scene}_room_{r}")))
     if snd:
         _blob_file(os.path.join(d, base + "_sound"), snd)
     write_layers(d, scene, sdata, rooms, load)

@@ -884,8 +884,10 @@ void Environment_PrintDebugInfo(PlayState* play, Gfx** gfx) {
     GfxPrint_Destroy(&printer);
 }
 
-#define TIME_ENTRY_1F (D_8011FB48[envCtx->unk_1F][i])
-#define TIME_ENTRY_20 (D_8011FB48[envCtx->unk_20][i])
+// Nightmareverse: in Termina, MM's time table for the lights (z_nv_mm_sky.c)
+void* NvMmLight_Entry(PlayState* play, void* ootTable, s32 config, s32 i);
+#define TIME_ENTRY_1F (*(struct_8011FB48*)NvMmLight_Entry(play, D_8011FB48, envCtx->unk_1F, i))
+#define TIME_ENTRY_20 (*(struct_8011FB48*)NvMmLight_Entry(play, D_8011FB48, envCtx->unk_20, i))
 
 void func_80075B44(PlayState* play);
 void func_800766C4(PlayState* play);
