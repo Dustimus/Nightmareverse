@@ -13,6 +13,8 @@ Mtx* SkyboxDraw_UpdateMatrix(SkyboxContext* skyboxCtx, f32 x, f32 y, f32 z) {
     return MATRIX_TOMTX(sSkyboxDrawMatrix);
 }
 
+Gfx* NvMmSky_Combine(Gfx* gfx, s16 blend);
+
 void SkyboxDraw_Draw(SkyboxContext* skyboxCtx, GraphicsContext* gfxCtx, s16 skyboxId, s16 blend, f32 x, f32 y, f32 z) {
     OPEN_DISPS(gfxCtx);
     FrameInterpolation_RecordOpenChild(NULL, FrameInterpolation_GetCameraEpoch());
@@ -49,6 +51,7 @@ void SkyboxDraw_Draw(SkyboxContext* skyboxCtx, GraphicsContext* gfxCtx, s16 skyb
     }
     gDPSetTextureLUT(POLY_OPA_DISP++, G_TT_RGBA16);
     gDPSetTextureConvert(POLY_OPA_DISP++, G_TC_FILT);
+    POLY_OPA_DISP = NvMmSky_Combine(POLY_OPA_DISP, blend); // Nightmareverse: MM's sky colors (z_nv_mm_sky.c)
 
     if (skyboxCtx->unk_140) {
         gSPDisplayList(POLY_OPA_DISP++, skyboxCtx->dListBuf[0]);

@@ -896,6 +896,8 @@ void Skybox_Setup(PlayState* play, SkyboxContext* skyboxCtx, s16 skyboxId) {
     }
 }
 
+void NvMmSky_Setup(PlayState* play, SkyboxContext* skyboxCtx, s16 skyboxId);
+
 void Skybox_Init(GameState* state, SkyboxContext* skyboxCtx, s16 skyboxId) {
     PlayState* play = (PlayState*)state;
 
@@ -912,6 +914,7 @@ void Skybox_Init(GameState* state, SkyboxContext* skyboxCtx, s16 skyboxId) {
     skyboxCtx->palette_size = 0;
 
     Skybox_Setup(play, skyboxCtx, skyboxId);
+    NvMmSky_Setup(play, skyboxCtx, skyboxId); // Nightmareverse: MM's sky in Termina (z_nv_mm_sky.c)
     osSyncPrintf("\n\n\n＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊\n\n\n"
                  "ＴＹＰＥ＝%d"
                  "\n\n\n＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊＊\n\n\n",

@@ -459,11 +459,14 @@ def storm_rooms(rooms, load):
 
 def sound_blob(sdata, hdr=0, storm=0):
     """MM's sound settings (command 0x15): "MSND", spec, ambience (0x13: the music at all hours),
-    MM's sequence (z_nv_mm_audio.c's music), a pad byte; then the storm rooms (u32, storm_rooms)."""
-    for cmd, a1, w1 in commands(sdata, hdr):
-        if cmd == 0x15:
-            return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, 0]) + struct.pack("<I", storm)
-    return None
+    MM's sequence (z_nv_mm_audio.c's music), the sky's config (command 0x11's third byte: MM's
+    envCtx.skyboxConfig, z_nv_mm_sky.c); then the storm rooms (u32, storm_rooms)."""
+    cmds = {cmd: (a1, w1) for cmd, a1, w1 in commands(sdata, hdr)}
+    if 0x15 not in cmds:
+        return None
+    a1, w1 = cmds[0x15]
+    sky = (cmds[0x11][1] >> 16) & 0xFF if 0x11 in cmds else 0
+    return b"MSND" + bytes([a1 & 0xFF, (w1 >> 8) & 0xFF, w1 & 0xFF, sky]) + struct.pack("<I", storm)
 
 
 def _blob_file(path, blob):

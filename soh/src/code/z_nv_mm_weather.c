@@ -9,7 +9,8 @@
  *
  * Here OoT's own: its rain (envCtx.unk_EE[0] the drops wanted, [1] those drawn, stepping toward it as
  * MM's PRECIP_RAIN_CUR does), its lightning (lightningMode, OoT's Environment_UpdateLightningStrike
- * as MM's) and its gloomy sky for MM's darker light while it rains. The storm's sounds are MM's
+ * as MM's), and MM's darker light through OoT's light adjustments. The cloudy sky is MM's own sky
+ * config for the day (z_nv_mm_sky.c: Clock Town's second day is cloudy all day). The storm's sounds are MM's
  * (z_nv_mm_audio.c), the thunder sent as each strike's flash peaks, as MM's.
  */
 #include "global.h"
@@ -26,6 +27,7 @@ static s32 sStormSound; // the storm's sounds on
 static PlayState* sPlay;
 static s16 sScene = -1;
 static u8 sPrevStrike;
+static s32 sDarkened; // the rain's light adjustments are set
 
 static void NvMmWeather_Log(const char* what) {
     if (getenv("NV_LOG") != NULL) {
@@ -94,11 +96,23 @@ void NvMmWeather_Update(PlayState* play) {
         play->envCtx.lightningMode = LIGHTNING_MODE_ON;
     }
 
-    // the sky: OoT's gloomy sky while it rains (MM darkens its light with the rain)
-    if (storm && (sRainMax > 8) && (play->envCtx.gloomySkyMode == 0)) {
-        play->envCtx.gloomySkyMode = 1;
-    } else if ((!storm || (sRainMax <= 8)) && (play->envCtx.gloomySkyMode == 1)) {
-        play->envCtx.gloomySkyMode = 2;
+    // the light: MM darkens it while it rains (func_800F6CEC: ambient -50/-100/-100, the lights -100,
+    // the fog to (30, 30, 45)), here through OoT's light adjustments, as strong as the rain is; left to
+    // a lightning strike's flash while it lasts (OoT's adds to and clears them)
+    if (gLightningStrike.state == LIGHTNING_STRIKE_WAIT) {
+        f32 k = (storm && (sRainMax > 0)) ? (sRainMax / (f32)MM_RAIN_MAX) : 0.0f;
+        EnvironmentContext* env = &play->envCtx;
+        s32 i;
+
+        if ((k > 0.0f) || sDarkened) {
+            env->adjAmbientColor[0] = -50 * k;
+            env->adjAmbientColor[1] = env->adjAmbientColor[2] = -100 * k;
+            env->adjLight1Color[0] = env->adjLight1Color[1] = env->adjLight1Color[2] = -100 * k;
+            for (i = 0; i < 3; i++) {
+                env->adjFogColor[i] = ((i == 2 ? 45 : 30) - env->lightSettings.fogColor[i]) * k;
+            }
+            sDarkened = (k > 0.0f);
+        }
     }
 
     // the storm's sounds (MM: on with the rain, off once its drops are down to 8)

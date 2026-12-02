@@ -613,12 +613,18 @@ void func_8006FB94(EnvironmentContext* envCtx, u8 unused) {
 
 extern SkyboxTableEntry sSkyboxTable[];
 
+s32 NvMmSky_Update(PlayState* play, EnvironmentContext* envCtx, SkyboxContext* skyboxCtx);
+
 void Environment_UpdateSkybox(PlayState* play, u8 skyboxId, EnvironmentContext* envCtx, SkyboxContext* skyboxCtx) {
     size_t size;
     u8 i;
     u8 newSkybox1Index = 0xFF;
     u8 newSkybox2Index = 0xFF;
     u8 skyboxBlend = 0;
+
+    if (NvMmSky_Update(play, envCtx, skyboxCtx)) { // Nightmareverse: MM's sky in Termina (z_nv_mm_sky.c)
+        return;
+    }
 
     if (skyboxId == SKYBOX_CUTSCENE_MAP) {
         envCtx->unk_17 = 3;

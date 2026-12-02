@@ -30,6 +30,7 @@ import mm_text  # noqa: E402
 import mm_rom  # noqa: E402
 import mm_scene  # noqa: E402
 import mm_pause  # noqa: E402
+import mm_sky  # noqa: E402
 import mm_audio  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -78,6 +79,7 @@ def main():
     mm_objects.write_matanims(res)
     mm_objects.write_player_anims(rom, res)  # MM's player animations (the forms', the masks')
     mm_pause.write_textures(rom, res)  # MM's pause icons, names and page tiles (from its yar archives)
+    mm_sky.write_textures(rom, res)  # MM's sky: its clear and cloudy faces and their palette (mm_sky.py)
     # MM's messages, in OoT's text codes (mm_text.py), as one blob resource
     msgs = mm_text.messages(rom)
     os.makedirs(os.path.join(res, "mm", "text"), exist_ok=True)
