@@ -1,0 +1,65 @@
+# MM side: left for later
+
+The things put off so they aren't lost (the user, 2026-12-03: "keep track of everything that's not
+being changed over right away"). Add to it whenever something is left for later; strike it out (or
+delete it) once it's in. The details for each are in `README.md` under the section named.
+
+## Termina Field (converted 2026-12-03, README "Termina Field")
+
+- **Its actors not ported yet** (MM id, name, how many in the field):
+  - **Enemies:** En_Neo_Reeba (Leevers, 44), En_Slime (Chuchus, 13), En_Snowman (Eenos, 12),
+    En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
+    En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
+    lines depend on him too).
+  - **Grass and scenery:** Obj_Grass_Unit (18 grass patches, so the field's tall grass is missing),
+    Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), En_Ishi (13 rocks and boulders),
+    Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
+    Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
+    Bg_Breakwall (1).
+  - **Ways down:** Door_Ana (11 grottos: KAKUSIANA is converted, the holes into it aren't).
+  - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
+    wall), Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
+    (what the Observatory's telescope shows), En_Ruppecrow (the Guay circling town), En_A_Obj.
+  - **People:** En_Yb (Kamaro, who dances at night; his music comes with him).
+  - **Cutscene and hint actors:** Dm_Stk (Skull Kid in a cutscene), Elf_Msg2 / Elf_Msg6 (Tatl's
+    hints), Obj_Sound (3 sound emitters), En_Test4 (the three-day events actor; its rain and stars
+    are already done another way, z_nv_mm_weather.c and z_nv_mm_sky.c).
+- **Its exits to the regions** (the swamp, the mountains, the bay, Milk Road and the ranch, Ikana,
+  the Observatory) go back to the field with "The rest of Termina isn't built yet" until each
+  region is converted.
+- **The storm on its cutscene layers:** the field's room lets the storm in on two of its other
+  layers (MM's room headers 4 and 5), not on its normal one. `mm_scene.storm_rooms` reads only the
+  main room header, so a layer's own storm flag is lost. Not visible until those layers' cutscenes
+  are played.
+- `mm_rom.CLOCK_TOWN` now holds Termina Field too: rename it (`SCENES`) when the next region comes.
+
+## The sky and weather
+
+- **The sky's rotation:** OoT's own still turns it; MM's speed and direction aren't ported.
+- **The sun** is OoT's, which is drawn the same way as MM's (same textures, same colour formula).
+  MM's sun scale and alpha values (sSunScale, sSunPrimAlpha) aren't compared yet; only check if it
+  looks off.
+- **The other regions' weather:** the snow in the mountains (Snowhead's scenes turn the storm off
+  on their first layer; MM's Environment_GetStormState), Romani Ranch's own rain rule (SCENE_OMOYA),
+  Great Bay and Ikana's own.
+- **The rain only in Clock Town:** MM's own data; Termina Field stays dry (and gray) on day 2.
+  Checked, not a gap: noted so nobody "fixes" it.
+
+## The moon
+
+- **The falling moon:** its crash (the cutscene, fire balls, debris, the fire ring), the
+  earthquakes on the final day (the gate guards' head turns wait on them), the Moon's Tear.
+
+## Elsewhere
+
+Each of these README sections ends with its own "Not yet" / "Left out" lines (smaller things in
+the systems already built): Saving, The 3-day clock, Exits, Actors group 1, Saved pickups, The moon,
+the carpenters, MM's text, the gate guards, the Bombers, Guru-Guru, the jugglers, the bank, the
+dogs, the Bombers' game, the Bomb Shop lady and Sakon, the Treasure Chest Shop, the Swordsman's
+School, MM's cutscene cameras, MM's audio (Kamaro's and the shops' music), MM's sky, MM's weather,
+MM's scene layers, MM's own props, Clock Town's scenery, the Postman, Anju and her family, the
+Goron at the inn, the inn's props, MM's pause pages (MM's items on C buttons), wearing MM's masks,
+the forms (Deku, Goron, Zora, the Fierce Deity) and Deku Link's moves.
+
+From the decisions list: the Razor and Gilded Swords (task left from 2026-11-24), the gear page's
+title, the Great Fairy's Sword's own damage, the Double Helix's damage, MM's boss rooms.

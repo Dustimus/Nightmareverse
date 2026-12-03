@@ -73,6 +73,8 @@ KNOWN = {
             "Z2_YOUSEI_IZUMI_room_02": 1281,
             "Z2_YOUSEI_IZUMI_room_03": 1282,
             "Z2_YOUSEI_IZUMI_room_04": 1283,
+            "Z2_00KEIKOKU": 1310,  # Termina Field
+            "Z2_00KEIKOKU_room_00": 1311,
             "KAKUSIANA": 1522,  # the grottos
             "KAKUSIANA_room_00": 1523,
             "KAKUSIANA_room_01": 1524,
@@ -117,6 +119,7 @@ CLOCK_TOWN = {
     "Z2_TENMON_DAI": 2,  # the Bombers' hideout and the Astral Observatory
     "Z2_YOUSEI_IZUMI": 5,  # the Great Fairies' fountains
     "KAKUSIANA": 15,  # the grottos
+    "Z2_00KEIKOKU": 1,  # Termina Field
 }
 
 

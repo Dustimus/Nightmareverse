@@ -18,7 +18,8 @@ MM actor it comes from.
 ## Decisions (read before starting anything new)
 
 Every decision made with the user for the MM side, with where it's written out. Check here
-before building a new system; add a line whenever a new one is made.
+before building a new system; add a line whenever a new one is made. **Everything put off for
+later goes into `BACKLOG.md`** (the user, 2026-12-03).
 
 **Which Link model is on screen (check before drawing anything on Link; getting this wrong cost real
 work, the user, 2026-11-24):**
@@ -980,8 +981,32 @@ MM's normal sky in Termina, in place of OoT's:
   rectangle each (z_play.c, one hook after the sky).
 `NV_MM_OOTSKY=1`: OoT's sky instead (to compare). Tested headless in North Clock Town: 6:00, 10:00,
 17:00, 18:30 and 22:00 on day 1; 10:00 on days 1-3 (blue; gray with the rain; yellow-green); 23:00
-(the stars, against OoT's sky). Not yet: MM's sun and moon (OoT's small moon still draws; MM's moon
-is the falling one, an actor), the sky's slow turn by MM's time speed (OoT's turn stands).
+(the stars, against OoT's sky). **The sun and moon** (2026-12-03): MM's sun is OoT's (the same
+textures and colour formula, MM's Environment_DrawSun), so OoT's stays; MM draws no moon in its sky
+(its moon is the falling one, an actor), so OoT's small sky moon is left out in MM's scenes
+(Environment_DrawSunAndMoon, one condition). Not yet: the sky's slow turn by MM's time speed (OoT's
+turn stands). (Everything put off: `BACKLOG.md`.)
+
+### Termina Field (2026-12-03, `Z2_00KEIKOKU`)
+
+Converted like Clock Town's scenes (one room; `mm_rom.py`, `mm_entrances.py`: MM's entrance scene
+0x2A; `soh_tables.py` rerun, so our entrance numbers after the grottos' moved up by one block). It's
+SCENE_MM_Z2_00KEIKOKU (0x124), arrive entrances from 0x1100. What comes with it straight away:
+- **The four gates both ways**: Clock Town's exits into the field now arrive there (no more "not
+  built yet" note), and the field's gates arrive in the right town scene. The gate guards still
+  stop Link until he's talked to them with a sword, as in MM.
+- **Its first-arrival camera pan** (MM's scripted cutscene 13 on spawn 0, once a cycle by its week
+  event), its music (MM's Termina Field theme), MM's sky (the scene's config is Clock Town's 10, so the
+  same three days), its 300 stars, MM's lights by day.
+- **The actors already ported** spawn: the clock tower's walls and gears, the moon (En_Fall), the
+  Deku flowers, a pot, the signposts.
+- **No rain** on day 2 (MM's data, "MM's weather" below).
+Tested headless: arriving at 10:00 on day 1 (the pan, then the field), day 2 at 10:00 (gray, dry),
+23:00 (night, stars); walking out of the west gate into West Clock Town, and out of West Clock
+Town's gate (past the guard) into the field.
+Not yet, all in `BACKLOG.md`: most of its actors (its enemies, its grass patches, the grottos'
+holes, Gossip Stones, Kamaro, the telescope's sights, ...), and its ways into the other regions,
+which still turn Link back with the note.
 
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
@@ -999,8 +1024,10 @@ gWeatherMode), at full strength at once.
 - **Sounds**: MM's (z_nv_mm_audio.c, "The storm's sounds" above).
 Tested headless: South Clock Town on day 2 at 10:00 (rain, the cloudy sky, the storm's sounds on the
 sub player beside the day's music: 7 notes on the ambience against 2-4 without), and from 17:28 (the
-rain ends at 17:30). Not yet: Termina Field and the other regions (not converted), the snow of the
-mountains.
+rain ends at 17:30). **Termina Field stays dry** on day 2, gray and cloudy: its room doesn't let the
+storm in (MM's data: only two of its cutscene layers do), so MM's rain falls in Clock Town only.
+Checked headless at 10:00 on day 2. Not yet: the other regions (not converted), the snow of the
+mountains, a layer's own storm flag (`BACKLOG.md`).
 
 ### MM's scene layers (2026-11-29, `soh/src/code/z_nv_mm_layer.c`)
 

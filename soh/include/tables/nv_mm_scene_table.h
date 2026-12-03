@@ -21,3 +21,4 @@
 /* 0x121 */ DEFINE_SCENE(mm_z2_tenmon_dai_scene, none, SCENE_MM_Z2_TENMON_DAI, SDC_DEFAULT, 0, 0)
 /* 0x122 */ DEFINE_SCENE(mm_z2_yousei_izumi_scene, none, SCENE_MM_Z2_YOUSEI_IZUMI, SDC_DEFAULT, 0, 0)
 /* 0x123 */ DEFINE_SCENE(mm_kakusiana_scene, none, SCENE_MM_KAKUSIANA, SDC_DEFAULT, 0, 0)
+/* 0x124 */ DEFINE_SCENE(mm_z2_00keikoku_scene, none, SCENE_MM_Z2_00KEIKOKU, SDC_DEFAULT, 0, 0)

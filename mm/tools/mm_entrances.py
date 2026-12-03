@@ -44,6 +44,7 @@ MM_ENTRANCE_SCENES = {
     0x26: "Z2_TENMON_DAI",  # the Bombers' hideout and the Astral Observatory
     0x23: "Z2_YOUSEI_IZUMI",  # the Great Fairies' fountains
     0x0A: "KAKUSIANA",  # the grottos
+    0x2A: "Z2_00KEIKOKU",  # ENTR_SCENE_TERMINA_FIELD
 }
 
 
