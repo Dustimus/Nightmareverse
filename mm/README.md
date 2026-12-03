@@ -1083,6 +1083,18 @@ shrinking, the smoke) and drop (OoT's random drop table at MM's index 6, as the 
 Tested headless: one small Leever west of the field came up as Link came near, hit him, and died to
 one sword slash (MM's sword type, damage 1).
 
+**The Chuchus** (2026-12-03, `soh/src/code/z_nv_mm_slime.c`, MM's En_Slime; the field's 13: red and
+green, no blue or yellow): ported closely. MM's model (object_slime: the jelly with its slime flowing,
+MM's two-texture scroll on segment 0x0A; MM's eyes and mouth, the eyes blinking; the drop it carries
+drawn inside it with MM's gameplay_keep icon); oozing about its spot, turning to Link within 280 (not
+with the Stone Mask) and jumping at him, bounced back by his shield; blunt hits (the hammer, thrown
+things) only shake it; Deku Nuts stun it; MM's table and effects otherwise. Dead, it bursts into
+bubbles and drops its colour's item (green: magic, red: a heart, yellow: arrows; OoT's ITEM00 of the
+same kind) and comes back up from a puddle at its spot after 10 seconds (plus its params' high byte in
+seconds), as MM. MM's Scene_SetRenderModeXlu (the eyes' render mode on segment 0x0C) is written into
+it. Tested headless: the green one west of the field jumped at Link and hit him, died to one slash,
+dropped a magic jar, and came back up 200 frames later.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

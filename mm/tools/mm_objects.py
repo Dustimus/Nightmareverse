@@ -200,6 +200,9 @@ OBJECTS = {
         "gSignLowerSideLeftModelDL": 0x10B8, "gSignUpperSideRightModelDL": 0x11C0, "gSignLowerSideRightModelDL": 0x12C8,
         "gSignPostUpperModelDL": 0x13D0, "gSignPostLowerModelDL": 0x1488, "gSignPostStandModelDL": 0x1540,
         "gSignParticleDL": 0x1630}}),
+    "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
+                           "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
+                                   "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),
     "object_rb": (987, {"skel_normal": {"gLeeverSkel": 0x1EE8}, "anim": {"gLeeverSpinAnim": 0x1E4}}),  # Leevers (En_Neo_Reeba)
     "object_kusa": (785, {"dl": {  # cuttable grass and its stump (En_Kusa)
         "gKusaSproutDL": 0x140, "gKusaStumpDL": 0x2E0}}),
@@ -230,6 +233,7 @@ OBJECTS = {
         "gGoldDekuFlowerIdleDL": 0x11BD0,
         "gCircleShadowDL": 0x76BC0,
         "gEffFire1DL": 0x7D590,  # a torch's flame (Obj_Syokudai)
+        "gItemDropDL": 0x5F6F0,  # a drop's icon, shown inside a Chuchu (En_Slime; its texture on segment 8)
         "gameplay_keep_DL_01ACF0": 0x1ACF0,  # a small flame: candles, lamps (En_Light)
         "gDoorLeftDL": 0x20BB8,  # the plain wooden door (En_Door)
         "gDoorRightDL": 0x20D00,
@@ -238,7 +242,10 @@ OBJECTS = {
         "tex": {"gSun1Tex": (0x79B10, "I4", 64, 31),  # (its texture, set on segment 8)
                 # the electric sparks on MM's enemies (z_nv_mm_enemy.c, segment 8)
                 "gElectricSpark1Tex": (0x91DE0, "I4", 32, 32), "gElectricSpark2Tex": (0x91FE0, "I4", 32, 32),
-                "gElectricSpark3Tex": (0x921E0, "I4", 32, 32), "gElectricSpark4Tex": (0x923E0, "I4", 32, 32)},
+                "gElectricSpark3Tex": (0x921E0, "I4", 32, 32), "gElectricSpark4Tex": (0x923E0, "I4", 32, 32),
+                # the drops a Chuchu shows inside it (En_Slime)
+                "gDropArrows1Tex": (0x5BEF0, "RGBA16", 32, 32), "gDropRecoveryHeartTex": (0x5E6F0, "RGBA16", 32, 32),
+                "gDropMagicSmallTex": (0x5FFC0, "RGBA16", 32, 32)},
         "skel": {"gGoldDekuFlowerSkel": 0x127E8},  # (the Deku flowers, animated: Obj_Etcetera)
         "anim": {"gDoorHumanOpenLeftAnim": 0x204B4, "gDoorHumanOpenRightAnim": 0x205A0,
                  "gDekuFlowerBounceAnim": 0xEB7C, "gDekuFlowerRustleAnim": 0x117A8},

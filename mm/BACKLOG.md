@@ -7,7 +7,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 ## Termina Field (converted 2026-12-03, README "Termina Field")
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
-  - **Enemies:** En_Slime (Chuchus, 13), En_Snowman (Eenos, 12),
+  - **Enemies:** En_Snowman (Eenos, 12),
     En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
@@ -44,6 +44,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **The enemies' shared leftovers** (README "MM's enemies"): Tatl's hints on them (MM's hintId); the
   elemental arrows, ice and electric damage not tried on a Leever yet (no fire/ice arrows in the test
   save); OoT's toucher effects on Link (MM's enemies' hit effects read as OoT's).
+
+- **The Chuchus' leftovers** (README "MM's enemies"): a blue one's ice block when frozen (MM's
+  Obj_Iceblock: it goes back to oozing, MM's own path when the block can't be made; the field has no
+  blue ones), the light arrow's rays on one (MM's En_Clear_Tag), MM's PLAYER_STATE3_100 leaving Link out
+  of its pushing (always pushes him here).
 
 ## The sky and weather
 

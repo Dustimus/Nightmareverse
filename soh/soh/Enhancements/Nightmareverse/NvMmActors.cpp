@@ -134,6 +134,7 @@ NV_MM_SCENERY(GrassUnit)
 NV_MM_SCENERY(Grass)
 NV_MM_SCENERY(Ishi)
 NV_MM_SCENERY(NeoReeba)
+NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(GrassCarry)
 NV_MM_SCENERY(Kujiya)
 NV_MM_SCENERY(Recepgirl)
@@ -365,6 +366,11 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x0CE,
       { "Mm_En_Torch", "MM: a grotto's chest", ACTORCAT_ITEMACTION, 0, &gNvMmTorchSize, NvMmTorch_Init,
         NvMmTorch_Destroy, NvMmTorch_Update, NULL } },
+    { 0x14A,
+      { "Mm_En_Slime", "MM: a Chuchu", ACTORCAT_ENEMY,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED |
+            ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR,
+        &gNvMmSlimeSize, NvMmSlime_Init, NvMmSlime_Destroy, NvMmSlime_Update, NULL } },
     { 0x216,
       { "Mm_En_Neo_Reeba", "MM: a Leever", ACTORCAT_ENEMY,
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR, &gNvMmNeoReebaSize,
