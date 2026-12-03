@@ -2502,6 +2502,7 @@ s32 Player_GetItemOnButton(PlayState* play, s32 index) {
  *    - Keep track of the current item button being held down
  */
 s32 NvWeapon_OwnsCLeft(PlayState* play); // Nightmareverse (z_nv_weapon.c)
+s32 NvMmIshi_IsBoulder(Actor* actor); // Nightmareverse (z_nv_mm_ishi.c)
 
 void Player_ProcessItemButtons(Player* this, PlayState* play) {
     s32 maskItemAction;
@@ -5590,7 +5591,8 @@ void func_8083A0F4(PlayState* play, Player* this) {
                 Player_SetupAction(play, this, Player_Action_80846120, 0);
                 this->stateFlags1 |= PLAYER_STATE1_IN_CUTSCENE;
                 anim = &gPlayerAnim_link_normal_heavy_carry;
-            } else if ((interactActorId == ACTOR_EN_ISHI) && (PARAMS_GET_U(interactRangeActor->params, 0, 4) == 1)) {
+            } else if (((interactActorId == ACTOR_EN_ISHI) && (PARAMS_GET_U(interactRangeActor->params, 0, 4) == 1)) ||
+                       NvMmIshi_IsBoulder(interactRangeActor)) { // Nightmareverse: MM's silver boulder (z_nv_mm_ishi.c)
                 Player_SetupAction(play, this, Player_Action_80846260, 0);
                 anim = &gPlayerAnim_link_silver_carry;
             } else if (GameInteractor_Should(VB_PREVENT_STRENGTH, ((interactActorId == ACTOR_EN_BOMBF) ||

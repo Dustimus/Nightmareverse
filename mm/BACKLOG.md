@@ -11,8 +11,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
     En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
-  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), En_Ishi (13 rocks and boulders),
-    Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
+  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
   - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
@@ -26,7 +25,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   (beehives), Obj_Mure (bugs), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
   (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas), En_Insect,
   En_Fish, Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
-  heart-piece scrub), En_Cow (the cows), En_Ishi, En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
+  heart-piece scrub), En_Cow (the cows), En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
   En_Peehat, En_Water_Effect.
 - **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.
 - **Its exits to the regions** (the swamp, the mountains, the bay, Milk Road and the ranch, Ikana,
@@ -37,6 +36,10 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   main room header, so a layer's own storm flag is lost. Not visible until those layers' cutscenes
   are played.
 - `mm_rom.CLOCK_TOWN` now holds Termina Field too: rename it (`SCENES`) when the next region comes.
+
+- **The rocks' leftovers** (README "The field's rocks"): the bugs under a rock (MM's En_Insect, as for
+  the grass), a cliff rock's cutscene (none in the field has one), object_ishi's rock (MM: the swamp
+  spider house), a silver boulder not tried (Goron Link lifting it).
 
 ## The sky and weather
 

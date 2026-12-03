@@ -1038,6 +1038,24 @@ offer to carry), thrown with A, broken on landing with its drop (a splash in wat
 Tested headless: the patch south of the west gate draws; cutting one dropped a rupee; one pulled up
 (A shows "Throw") and thrown.
 
+### The field's rocks (2026-12-03, `soh/src/code/z_nv_mm_ishi.c`, MM's En_Ishi)
+
+MM's rocks and silver boulders ported closely, with MM's models (gameplay_field_keep's small rock,
+fading out past 1200 as MM's; the silver boulder and its debris), MM's params (a boulder, bugs under it,
+a rock sitting in a cliff, its drop table or collectable and flag, a boulder's switch flag).
+- **A small rock**: lifted and thrown (OoT's offer to carry, MM's ranges), it breaks on landing or on
+  what it hits (MM's thrown hit), with MM's debris, dust and its drop (OoT's random drop table at MM's
+  index, as the grass). Bombs (or OoT's hammer) break it where it stands.
+- **The cliff rocks** (Termina Field's 12, stuck in its rock walls): not lifted; a bomb blows them up
+  for their collectable (MM's list: rupees, 30 arrows). None of the field's has a cutscene.
+- **A silver boulder**: lifted only by Goron Link (MM's rule), carried with OoT's silver-rock carry
+  (`z_player.c` asks `NvMmIshi_IsBoulder`), its switch flag set when thrown, a quake when it lands.
+  The field has none; untested.
+Adapted: what breaks one is OoT's own rock's damage flags (MM's explosives and Goron pound/punch: OoT's
+explosives and hammer); OoT has six bits of collectible flag where MM has seven (as `mm_actors.item00`).
+Tested headless: the field's rock by the western wall lifted ("Grab", "Throw") and thrown to pieces; a
+bomb by the cliff south of the west gate blew one of its rocks up.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the
