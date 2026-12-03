@@ -7,7 +7,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 ## Termina Field (converted 2026-12-03, README "Termina Field")
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
-  - **Enemies:** En_Snowman (Eenos, 12),
+  - **Enemies:**
     En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
@@ -49,6 +49,10 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   Obj_Iceblock: it goes back to oozing, MM's own path when the block can't be made; the field has no
   blue ones), the light arrow's rays on one (MM's En_Clear_Tag), MM's PLAYER_STATE3_100 leaving Link out
   of its pushing (always pushes him here).
+
+- **The Eenos' leftovers** (README "MM's enemies"): the light arrow's rays on one (MM's En_Clear_Tag);
+  the split ones' melting and coming back together not tried yet (no fire arrows in the test save; 30
+  seconds left alone).
 
 ## The sky and weather
 

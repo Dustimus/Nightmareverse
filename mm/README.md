@@ -1095,6 +1095,19 @@ seconds), as MM. MM's Scene_SetRenderModeXlu (the eyes' render mode on segment 0
 it. Tested headless: the green one west of the field jumped at Link and hit him, died to one slash,
 dropped a magic jar, and came back up 200 frames later.
 
+**The Eenos** (2026-12-03, `soh/src/code/z_nv_mm_snowman.c`, MM's En_Snowman; the field's 12, at
+night, in the snow to the north: 9 small, 3 big): ported closely. MM's model and animations
+(object_snowman: the Eeno, the snow pile it moves under, the snowballs and their fragments); moving
+about under the snow near its spot, up when Link comes within its range (240, twice that for a big one;
+not on Epona, not with the Stone Mask), three snowballs thrown at him (a big one's rolls, a heart's
+damage), then a rest and back under. A big one's first hit splits it into three small ones (MM's
+parent/child chain of three spawned with it), which come back together into a big one after 30 seconds
+if left; two hits kill a small one, fire melts any (MM's damage table), drops from OoT's random table
+at MM's index 6. MM's snow fragments use OoT's EffectSsHahen with gameplay_keep standing in for the
+object (MM's display lists carry their own textures). MM's "Mega Eeno" bug kept. Tested headless at
+21:00 on day 1: a small one came up and hit Link with snowballs, died to two slashes; a big one split
+on one slash and the three small ones came up and threw.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

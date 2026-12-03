@@ -149,23 +149,6 @@ static s32 NvMmSlime_StoneMask(void) {
     return NvMmMask_Worn() == MM_PLAYER_MASK_STONE;
 }
 
-/** MM's func_800BE504: knocked back along an arrow's (or bubble's) flight, else away from the hitter. */
-static void NvMmSlime_KnockbackYaw(NvMmSlime* this) {
-    Actor* ac = this->collider.base.ac;
-    s32 mmType;
-
-    if ((ac == NULL) || (this->collider.info.acHitInfo == NULL)) {
-        this->actor.world.rot.y = this->actor.yawTowardsPlayer + 0x8000;
-        return;
-    }
-    mmType = NvMmEnemy_MmDamageType(this->collider.info.acHitInfo->toucher.dmgFlags);
-    if ((mmType == 5) || (mmType == 11) || (mmType == 12) || (mmType == 13) || (mmType == 16)) {
-        this->actor.world.rot.y = ac->shape.rot.y;
-    } else {
-        this->actor.world.rot.y = Actor_WorldYawTowardActor(ac, &this->actor);
-    }
-}
-
 void NvMmSlime_Init(Actor* thisx, PlayState* play) {
     NvMmSlime* this = (NvMmSlime*)thisx;
     s32 reviveTimeSeconds;
@@ -491,7 +474,7 @@ static void NvMmSlime_SetupDamaged(NvMmSlime* this, PlayState* play, s32 knockba
     this->timer = 20;
     this->actor.speedXZ = 10.0f;
     if (knockback == true) {
-        NvMmSlime_KnockbackYaw(this);
+        NvMmEnemy_KnockbackYaw(&this->actor, &this->collider);
     }
     this->eyeTexIndex = EYETEX_OPEN;
     Actor_SetScale(&this->actor, 0.01f);
@@ -603,7 +586,7 @@ static void NvMmSlime_Dead(NvMmSlime* this, PlayState* play) {
 
 static void NvMmSlime_SetupStun(NvMmSlime* this) {
     this->actor.speedXZ = 0.0f;
-    NvMmSlime_KnockbackYaw(this);
+    NvMmEnemy_KnockbackYaw(&this->actor, &this->collider);
     if (this->actor.velocity.y > 0.0f) {
         this->actor.velocity.y = 0.0f;
     }
@@ -690,14 +673,6 @@ static void NvMmSlime_Revive(NvMmSlime* this, PlayState* play) {
     }
 }
 
-/** MM's Actor_SetDropFlag (OoT's arrows are MM's: the same bits). */
-static void NvMmSlime_SetDropFlag(NvMmSlime* this) {
-    ColliderInfo* hit = this->collider.info.acHitInfo;
-    s32 mmType = (hit != NULL) ? NvMmEnemy_MmDamageType(hit->toucher.dmgFlags) : -1;
-
-    this->actor.dropFlag = (mmType == 11) ? 1 : (mmType == 12) ? 2 : (mmType == 13) ? 0x20 : 0;
-}
-
 static void NvMmSlime_UpdateDamage(NvMmSlime* this, PlayState* play) {
     if (!(this->collider.base.acFlags & AC_HIT)) {
         return;
@@ -719,7 +694,7 @@ static void NvMmSlime_UpdateDamage(NvMmSlime* this, PlayState* play) {
         this->actor.colChkInfo.damage = 0; // (a blue one takes nothing from ice)
     }
     if (Actor_ApplyDamage(&this->actor) == 0) {
-        NvMmSlime_SetDropFlag(this);
+        NvMmEnemy_SetDropFlag(&this->actor, &this->collider.info);
         Enemy_StartFinishingBlow(play, &this->actor);
         this->actor.flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
     }

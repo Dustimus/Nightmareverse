@@ -340,3 +340,28 @@ void NvMmEnemy_SpawnDeathSmoke(PlayState* play, Vec3f* pos, Vec3f* velocity, Vec
     EffectSsDeadDb_Spawn(play, pos, velocity, accel, scale, scaleStep, 255, 255, 255, 255, sEnvColors[colorIndex].r,
                          sEnvColors[colorIndex].g, sEnvColors[colorIndex].b, 1, 9, true);
 }
+
+/** MM's func_800BE504: knocked back along an arrow's (or a Deku bubble's) flight, else away from the hitter. */
+void NvMmEnemy_KnockbackYaw(Actor* actor, ColliderCylinder* cyl) {
+    Actor* ac = cyl->base.ac;
+    s32 mmType;
+
+    if ((ac == NULL) || (cyl->info.acHitInfo == NULL)) {
+        actor->world.rot.y = actor->yawTowardsPlayer + 0x8000;
+        return;
+    }
+    mmType = NvMmEnemy_MmDamageType(cyl->info.acHitInfo->toucher.dmgFlags);
+    if ((mmType == 5) || (mmType == 11) || (mmType == 12) || (mmType == 13) || (mmType == 16)) {
+        actor->world.rot.y = ac->shape.rot.y;
+    } else {
+        actor->world.rot.y = Actor_WorldYawTowardActor(ac, actor);
+    }
+}
+
+/** MM's Actor_SetDropFlag: what the finishing arrow turns the drop into (fire 1, ice 2, light 0x20). */
+void NvMmEnemy_SetDropFlag(Actor* actor, ColliderInfo* elem) {
+    ColliderInfo* hit = elem->acHitInfo;
+    s32 mmType = (hit != NULL) ? NvMmEnemy_MmDamageType(hit->toucher.dmgFlags) : -1;
+
+    actor->dropFlag = (mmType == 11) ? 1 : (mmType == 12) ? 2 : (mmType == 13) ? 0x20 : 0;
+}

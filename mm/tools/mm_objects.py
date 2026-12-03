@@ -200,6 +200,13 @@ OBJECTS = {
         "gSignLowerSideLeftModelDL": 0x10B8, "gSignUpperSideRightModelDL": 0x11C0, "gSignLowerSideRightModelDL": 0x12C8,
         "gSignPostUpperModelDL": 0x13D0, "gSignPostLowerModelDL": 0x1488, "gSignPostStandModelDL": 0x1540,
         "gSignParticleDL": 0x1630}}),
+    "object_snowman": (940, {  # Eenos (En_Snowman): the Eeno, its snow pile, its snowballs
+        "skel": {"gEenoSkel": 0x45A0, "gEenoSnowPileSkel": 0x4A90},
+        "anim": {"gEenoLargeSnowballCreateAnim": 0x404, "gEenoSmallSnowballCreateAnim": 0x7B4, "gEenoDamageAnim": 0x4628,
+                 "gEenoSnowPileMoveAnim": 0x46D8, "gEenoLargeSnowballThrowAnim": 0x4F14,
+                 "gEenoSmallSnowballThrowAnim": 0x544C, "gEenoEmergeAnim": 0x554C, "gEenoIdleAnim": 0x58CC},
+        "dl": {"gEenoLargeSnowballDL": 0x10B0, "gEenoSmallSnowballDL": 0x4400, "gEenoSnowballFragment1DL": 0x5CB0,
+               "gEenoSnowballFragment2DL": 0x6190, "gEenoSnowballFragment3DL": 0x6620}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),
