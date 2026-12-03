@@ -136,6 +136,7 @@ NV_MM_SCENERY(Ishi)
 NV_MM_SCENERY(NeoReeba)
 NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(Snowman)
+NV_MM_SCENERY(Bb)
 NV_MM_SCENERY(GrassCarry)
 NV_MM_SCENERY(Kujiya)
 NV_MM_SCENERY(Recepgirl)
@@ -367,6 +368,10 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x0CE,
       { "Mm_En_Torch", "MM: a grotto's chest", ACTORCAT_ITEMACTION, 0, &gNvMmTorchSize, NvMmTorch_Init,
         NvMmTorch_Destroy, NvMmTorch_Update, NULL } },
+    { 0x03E,
+      { "Mm_En_Bb", "MM: a Blue Bubble", ACTORCAT_ENEMY,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR, &gNvMmBbSize,
+        NvMmBb_Init, NvMmBb_Destroy, NvMmBb_Update, NULL } },
     { 0x1E6,
       { "Mm_En_Snowman", "MM: an Eeno (or its snowball)", ACTORCAT_ENEMY,
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE, &gNvMmSnowmanSize, NvMmSnowman_Init, NvMmSnowman_Destroy,

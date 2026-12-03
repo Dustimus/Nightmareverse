@@ -1108,6 +1108,16 @@ object (MM's display lists carry their own textures). MM's "Mega Eeno" bug kept.
 21:00 on day 1: a small one came up and hit Link with snowballs, died to two slashes; a big one split
 on one slash and the three small ones came up and threw.
 
+**The Blue Bubbles** (2026-12-03, `soh/src/code/z_nv_mm_bb.c`, MM's En_Bb; the field's 7, at night):
+ported closely. MM's model and animations (object_bb) in MM's blue flame (gameplay_keep's fire, its
+texture scrolled, turned to the camera); circling its spot, flying at Link within 200 (not with the
+Stone Mask), biting him (half a heart); off his shield, or hit, it drops flame-out and hops on the ground
+for 7 seconds before lighting up again; two hits kill it (MM's table), its bones fly apart and go up in
+smoke, a drop from OoT's random table at MM's index 7, and it's back at its spot 10 seconds later. MM's
+sphere collider is OoT's joint-sphere collider with one sphere (OoT has no single sphere). Tested
+headless at 21:00 on day 1: the one south-west of the field attacked and bit Link, dropped on a slash,
+died on the second and came back; its death (15 frames) checked in the log, not caught on a screenshot.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

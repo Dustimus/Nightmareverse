@@ -8,7 +8,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
-    En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
+    En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
   - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
@@ -53,6 +53,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **The Eenos' leftovers** (README "MM's enemies"): the light arrow's rays on one (MM's En_Clear_Tag);
   the split ones' melting and coming back together not tried yet (no fire arrows in the test save; 30
   seconds left alone).
+
+- **The Blue Bubbles' leftovers** (README "MM's enemies"): **its curse** (MM's jinx: a bite while it's
+  lit sets gSaveContext.jinxTimer to 1200, and for that minute Link can't use his sword, the B button
+  shown dimmed; OoT has nothing like it: it needs a timer and player/interface hooks); the light arrow's
+  rays (En_Clear_Tag).
 
 ## The sky and weather
 

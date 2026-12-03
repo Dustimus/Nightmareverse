@@ -207,6 +207,8 @@ OBJECTS = {
                  "gEenoSmallSnowballThrowAnim": 0x544C, "gEenoEmergeAnim": 0x554C, "gEenoIdleAnim": 0x58CC},
         "dl": {"gEenoLargeSnowballDL": 0x10B0, "gEenoSmallSnowballDL": 0x4400, "gEenoSnowballFragment1DL": 0x5CB0,
                "gEenoSnowballFragment2DL": 0x6190, "gEenoSnowballFragment3DL": 0x6620}}),
+    "object_bb": (704, {"skel_normal": {"gBubbleSkel": 0x1A30},  # Blue Bubbles (En_Bb)
+                        "anim": {"gBubbleAttackAnim": 0x184, "gBubbleFlyingAnim": 0x444}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),

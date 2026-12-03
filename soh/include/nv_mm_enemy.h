@@ -32,6 +32,7 @@ void NvMmEnemy_SpawnIceEffects(PlayState* play, Actor* actor, Vec3f bodyPartsPos
                                s32 effectsPerBodyPart, f32 scale, f32 scaleRange);
 void NvMmEnemy_SpawnDeathSmoke(PlayState* play, Vec3f* pos, Vec3f* velocity, Vec3f* accel, s16 scale, s16 scaleStep,
                                s32 colorIndex);
+void NvMmEnemy_KnockbackYawFrom(Actor* actor, Actor* ac, ColliderInfo* elem);
 void NvMmEnemy_KnockbackYaw(Actor* actor, ColliderCylinder* cyl);
 void NvMmEnemy_SetDropFlag(Actor* actor, ColliderInfo* elem);
 s32 NvMmMask_Worn(void);
