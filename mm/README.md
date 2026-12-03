@@ -1023,6 +1023,21 @@ Tested headless: into the field's grotto near the west gate (start 0) and back o
 the generic grotto under (1012, 3642) (start 4), its chest opened from the front: a red rupee (150 to
 170). Not yet (`BACKLOG.md`): the grottos' own actors, the hidden holes (bombing one not tried).
 
+### The field grass (2026-12-03, `soh/src/code/z_nv_mm_grass.c`, MM's Obj_Grass_Unit, Obj_Grass, Obj_Grass_Carry)
+
+MM's tall-grass patches ported closely. Obj_Grass_Unit (in the scene) lays out a patch from MM's
+patterns (its params: the pattern, the drop table) on the floor below each blade (MM's raycast; OoT's
+BgCheck_EntityRaycastFloor4) and hands them to the room's one Obj_Grass
+manager (blades under water marked, as MM), which it spawns along with its two Obj_Grass_Carry (the blades Link holds). The manager does
+MM's work: colliders on the 20 blades nearest Link (OoT's grass damage flags, so the sword, the spin,
+bombs, arrows and the boomerang cut them), the blades swaying near him, cut blades' drops and flying bits (OoT's EffectSsKakera, as MM).
+**The drawing**: MM's grass display lists are in its overlay (ovl_Obj_Grass), so they are rewritten in
+C from the same texture (gameplay_field_keep's 32x32 grass) and vertices; drawn opaque near, with
+MM's fade further off. **Pulling one up**: A by an uncut blade hands it to a carried blade (OoT's
+offer to carry), thrown with A, broken on landing with its drop (a splash in water).
+Tested headless: the patch south of the west gate draws; cutting one dropped a rupee; one pulled up
+(A shows "Throw") and thrown.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

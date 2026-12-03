@@ -130,6 +130,9 @@ NV_MM_SCENERY(Baba)
 NV_MM_SCENERY(Suttari)
 NV_MM_SCENERY(Ana)
 NV_MM_SCENERY(Torch)
+NV_MM_SCENERY(GrassUnit)
+NV_MM_SCENERY(Grass)
+NV_MM_SCENERY(GrassCarry)
 NV_MM_SCENERY(Kujiya)
 NV_MM_SCENERY(Recepgirl)
 NV_MM_SCENERY(Mm2)
@@ -360,6 +363,17 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x0CE,
       { "Mm_En_Torch", "MM: a grotto's chest", ACTORCAT_ITEMACTION, 0, &gNvMmTorchSize, NvMmTorch_Init,
         NvMmTorch_Destroy, NvMmTorch_Update, NULL } },
+    { 0x10D,
+      { "Mm_Obj_Grass_Unit", "MM: a patch of field grass", ACTORCAT_BG, 0, &gNvMmGrassUnitSize, NvMmGrassUnit_Init,
+        NvMmGrassUnit_Destroy, NvMmGrassUnit_Update, NULL } },
+    { 0x10B,
+      { "Mm_Obj_Grass", "MM: the field grass", ACTORCAT_PROP,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmGrassSize, NvMmGrass_Init,
+        NvMmGrass_Destroy, NvMmGrass_Update, NvMmGrass_Draw } },
+    { 0x10C,
+      { "Mm_Obj_Grass_Carry", "MM: field grass carried", ACTORCAT_PROP,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED | ACTOR_FLAG_THROW_ONLY,
+        &gNvMmGrassCarrySize, NvMmGrassCarry_Init, NvMmGrassCarry_Destroy, NvMmGrassCarry_Update, NULL } },
     { 0x265,
       { "Mm_En_Hit_Tag", "MM: hidden rupees", ACTORCAT_ITEMACTION, ACTOR_FLAG_UPDATE_CULLING_DISABLED, &gNvMmHitTagSize,
         NvMmHitTag_Init, NvMmHitTag_Destroy, NvMmHitTag_Update, NULL } },

@@ -11,8 +11,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
     En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
-  - **Grass and scenery:** Obj_Grass_Unit (18 grass patches, so the field's tall grass is missing),
-    Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), En_Ishi (13 rocks and boulders),
+  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), En_Ishi (13 rocks and boulders),
     Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
@@ -26,7 +25,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **The grottos' own actors** (KAKUSIANA's rooms; the holes and the generic chest are in): Obj_Comb
   (beehives), Obj_Mure (bugs), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
   (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas), En_Insect,
-  En_Fish, Obj_Grass_Unit, Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
+  En_Fish, Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
   heart-piece scrub), En_Cow (the cows), En_Ishi, En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
   En_Peehat, En_Water_Effect.
 - **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.
