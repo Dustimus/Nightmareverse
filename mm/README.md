@@ -1157,6 +1157,15 @@ the rest). MM's single-sphere collider is a one-sphere joint-sphere one, placed 
 would be. Tested headless at 10:00 on day 1: the one east of the field spotted Link, ran at him, blew up
 on him, left a heart, and came back 10 seconds later, four times over.
 
+**The Bad Bats** (2026-12-03, `soh/src/code/z_nv_mm_bat.c`, MM's En_Bat; the field's 2 entries, each
+making 2, at night): ported closely. MM's model (object_bat: a body and nine wing frames shown in turn,
+no skeleton), flying about its spot and diving at Link once he's within 300 units (three at a time at
+most; not with the Stone Mask or on Epona), peeling off after a bite, a wall or the ground. Any hit
+kills it (it spins down and puffs out where it lands); nuts and Zora's barrier stun it. Like MM it is
+culled while out of view: the field tree's pair hang about 450 units over the ground, so with OoT's
+lower camera they only come down once Link looks their way or stands back from the tree. Tested headless
+on day 1 at 22:00 (culling turned off for the test): both dove at Link, bit him, and died to one slash.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

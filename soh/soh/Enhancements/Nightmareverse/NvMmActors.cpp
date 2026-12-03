@@ -140,6 +140,7 @@ NV_MM_SCENERY(Bb)
 NV_MM_SCENERY(Dekubaba)
 NV_MM_SCENERY(Dodongo)
 NV_MM_SCENERY(Rat)
+NV_MM_SCENERY(Bat)
 NV_MM_SCENERY(GrassCarry)
 NV_MM_SCENERY(Kujiya)
 NV_MM_SCENERY(Recepgirl)
@@ -387,6 +388,10 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
       { "Mm_En_Rat", "MM: a Real Bombchu", ACTORCAT_ENEMY,
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_HOOKSHOT_PULLS_ACTOR, &gNvMmRatSize,
         NvMmRat_Init, NvMmRat_Destroy, NvMmRat_Update, NULL } },
+    { 0x15B,
+      { "Mm_En_Bat", "MM: a Bad Bat", ACTORCAT_ENEMY,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_IGNORE_QUAKE | ACTOR_FLAG_CAN_ATTACH_TO_ARROW,
+        &gNvMmBatSize, NvMmBat_Init, NvMmBat_Destroy, NvMmBat_Update, NULL } },
     { 0x1E6,
       { "Mm_En_Snowman", "MM: an Eeno (or its snowball)", ACTORCAT_ENEMY,
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE, &gNvMmSnowmanSize, NvMmSnowman_Init, NvMmSnowman_Destroy,

@@ -8,7 +8,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
-    En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
+    En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
   - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
@@ -68,6 +68,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **The Real Bombchus' leftovers** (README "MM's enemies"): MM's PLAYER_STATE3_100 (Deku Link hidden in a
   Deku flower: it loses him; no Deku Link yet); Tatl's hint; bouncing off the shield, nuts and the
   hookshot not tried yet.
+
+- **The Bad Bats' leftovers** (README "MM's enemies"): the graveyard's second-day group (room -1 and its
+  switch flag once all are dead: no graveyard yet); MM's light rays (En_Clear_Tag) on a light-arrow kill;
+  Tatl's hint; whether OoT's lower camera keeps the field tree's pair up there too long (MM's own
+  culling, kept as is); arrows, nuts and the barrier not tried yet.
 
 ## The sky and weather
 

@@ -92,6 +92,7 @@ PORTED = {
     0x033,  # En_Dekubaba: Deku Babas (z_nv_mm_dekubaba.c)
     0x00B,  # En_Dodongo: Dodongos (z_nv_mm_dodongo.c)
     0x16F,  # En_Rat: Real Bombchus (z_nv_mm_rat.c)
+    0x15B,  # En_Bat: Bad Bats (z_nv_mm_bat.c)
     0x0B0,  # En_Ishi: rocks and silver boulders (z_nv_mm_ishi.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }

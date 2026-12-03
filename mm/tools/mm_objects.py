@@ -225,6 +225,12 @@ OBJECTS = {
                                      "gDodongoFire3Tex": (0x96A0, "I4", 32, 32)}}),
     "object_rat": (876, {"deps": ["gameplay_keep"], "skel": {"gRealBombchuSkel": 0x1858},  # Real Bombchus (En_Rat)
                          "anim": {"gRealBombchuSpotAnim": 0x174, "gRealBombchuRunAnim": 0x26C}}),
+    "object_bat": (865, {"dl": {"gBadBatSetupDL": 0xA0, "gBadBatBodyDL": 0xC8,  # Bad Bats (En_Bat)
+                                "gBadBatWingsFrame0DL": 0x1B0, "gBadBatWingsFrame1DL": 0x2A0,
+                                "gBadBatWingsFrame2DL": 0x390, "gBadBatWingsFrame3DL": 0x480,
+                                "gBadBatWingsFrame4DL": 0x570, "gBadBatWingsFrame5DL": 0x660,
+                                "gBadBatWingsFrame6DL": 0x750, "gBadBatWingsFrame7DL": 0x840,
+                                "gBadBatWingsFrame8DL": 0x930}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),
