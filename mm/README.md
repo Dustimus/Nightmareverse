@@ -1056,6 +1056,33 @@ explosives and hammer); OoT has six bits of collectible flag where MM has seven 
 Tested headless: the field's rock by the western wall lifted ("Grab", "Throw") and thrown to pieces; a
 bomb by the cliff south of the west gate blew one of its rocks up.
 
+### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
+
+What every MM enemy port shares, MM's own code where OoT's differs:
+- **Damage, MM's way** (MM's CollisionCheck_ApplyDamage): MM multiplies the weapon's own damage by a
+  factor its damage table picks (none, x1, x2, x0.5, x0.25, x3, x4); OoT takes the table's number as the
+  damage. An MM enemy keeps MM's table (32 entries, MM's damage types, `NV_MM_DMG_ENTRY`), gives OoT's
+  collision an empty one (`gNvMmNoDamageTable`), and on a hit `NvMmEnemy_TakeDamage` works it out: OoT's
+  weapon read as MM's nearest damage type, its damage times MM's factor, minus the defense, MM's effect.
+  **OoT's weapons as MM's types**: the same where both have them (nuts, sticks, bombs, arrows, the
+  elemental arrows, the hookshot, the boomerang, the shield); the three swords' slashes and jump
+  slashes as MM's sword (each weapon's own damage still tells them apart, as MM's Kokiri, Razor and
+  Gilded swords do); spin attacks as MM's spin; the slingshot and OoT's unused arrows as MM's arrow;
+  the hammer as the Goron's pound; Din's Fire and the ice and light magic as the elemental arrows.
+- **The damage effects drawn on them** (MM's Actor_DrawDamageEffects: fire, blue fire, ice with its
+  steam, light orbs, electric sparks, with MM's sounds), MM's models from MM's gameplay_keep, and MM's
+  Actor_SpawnIceEffects and death smoke (func_800B3030).
+- **MM's sounds** by MM's ids (`NV_MM_SE_*`).
+
+**The Leevers** (2026-12-03, `soh/src/code/z_nv_mm_neoreeba.c`, MM's En_Neo_Reeba; the field's 44:
+small ones on one set of half-days, big ones, 3 hits, on the others, as MM's spawn data has them):
+ported closely. Under the sand until Link comes within 200 of its spot (and not wearing the Stone
+Mask), up with MM's dust, a dash at where he's heading, back home, down again when he's gone; bounced
+off his shield; frozen, burning, lit or shocked by MM's table, with MM's effects; MM's death (spinning,
+shrinking, the smoke) and drop (OoT's random drop table at MM's index 6, as the grass and rocks).
+Tested headless: one small Leever west of the field came up as Link came near, hit him, and died to
+one sword slash (MM's sword type, damage 1).
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

@@ -200,6 +200,7 @@ OBJECTS = {
         "gSignLowerSideLeftModelDL": 0x10B8, "gSignUpperSideRightModelDL": 0x11C0, "gSignLowerSideRightModelDL": 0x12C8,
         "gSignPostUpperModelDL": 0x13D0, "gSignPostLowerModelDL": 0x1488, "gSignPostStandModelDL": 0x1540,
         "gSignParticleDL": 0x1630}}),
+    "object_rb": (987, {"skel_normal": {"gLeeverSkel": 0x1EE8}, "anim": {"gLeeverSpinAnim": 0x1E4}}),  # Leevers (En_Neo_Reeba)
     "object_kusa": (785, {"dl": {  # cuttable grass and its stump (En_Kusa)
         "gKusaSproutDL": 0x140, "gKusaStumpDL": 0x2E0}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
@@ -212,6 +213,11 @@ OBJECTS = {
         "gKakeraLeafMiddleDL": 0x527F0, "gKakeraLeafTipDL": 0x528B0,  # grass bits flying (En_Kusa)
         "gSignRectangularDL": 0x5AED0,  # the whole square sign (En_Kanban)
         "gEffFlash1DL": 0x23210,  # the owl statue's opening light (Obj_Warpstone)
+        # the damage effects drawn on MM's enemies (MM's Actor_DrawDamageEffects: z_nv_mm_enemy.c)
+        "gEffIceFragment2MaterialDL": 0x50648, "gEffIceFragment2ModelDL": 0x506E0,
+        "gFrozenSteamMaterialDL": 0x51180, "gFrozenSteamModelDL": 0x51238, "gEffFire1DL": 0x7D590,
+        "gLightOrbMaterial1DL": 0x23348, "gLightOrbModelDL": 0x23428,
+        "gElectricSparkMaterialDL": 0x23480, "gElectricSparkModelDL": 0x234F0,
         "gDekuMaskDL": 0x56C0,  # the Deku Mask on Link's face, put on (the transformation scene)
         "gGoronMaskDL": 0x5A10,  # the Goron Mask, the same
         "gZoraMaskDL": 0x5360,  # the Zora Mask, the same
@@ -229,7 +235,10 @@ OBJECTS = {
         "gDoorRightDL": 0x20D00,
         "gSunSparkleMaterialDL": 0x7AB10, "gSunSparkleModelDL": 0x7AB58,  # a firework spark (En_Hanabi)
     }, "skel_normal": {"gDoorSkel": 0x22B28, "gPinkDekuFlowerSkel": 0x11518},
-        "tex": {"gSun1Tex": (0x79B10, "I4", 64, 31)},  # (its texture, set on segment 8)
+        "tex": {"gSun1Tex": (0x79B10, "I4", 64, 31),  # (its texture, set on segment 8)
+                # the electric sparks on MM's enemies (z_nv_mm_enemy.c, segment 8)
+                "gElectricSpark1Tex": (0x91DE0, "I4", 32, 32), "gElectricSpark2Tex": (0x91FE0, "I4", 32, 32),
+                "gElectricSpark3Tex": (0x921E0, "I4", 32, 32), "gElectricSpark4Tex": (0x923E0, "I4", 32, 32)},
         "skel": {"gGoldDekuFlowerSkel": 0x127E8},  # (the Deku flowers, animated: Obj_Etcetera)
         "anim": {"gDoorHumanOpenLeftAnim": 0x204B4, "gDoorHumanOpenRightAnim": 0x205A0,
                  "gDekuFlowerBounceAnim": 0xEB7C, "gDekuFlowerRustleAnim": 0x117A8},

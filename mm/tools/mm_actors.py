@@ -85,6 +85,7 @@ PORTED = {
     0x237,  # En_Suttari: Sakon, the first night (z_nv_mm_sakon.c)
     0x239,  # En_Kujiya: the Lottery Shop (z_nv_mm_kujiya.c)
     0x055,  # Door_Ana: the grotto holes (z_nv_mm_ana.c)
+    0x216,  # En_Neo_Reeba: Leevers (z_nv_mm_neoreeba.c)
     0x0B0,  # En_Ishi: rocks and silver boulders (z_nv_mm_ishi.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }

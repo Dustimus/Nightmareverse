@@ -7,7 +7,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 ## Termina Field (converted 2026-12-03, README "Termina Field")
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
-  - **Enemies:** En_Neo_Reeba (Leevers, 44), En_Slime (Chuchus, 13), En_Snowman (Eenos, 12),
+  - **Enemies:** En_Slime (Chuchus, 13), En_Snowman (Eenos, 12),
     En_Bb (Blue Bubbles, 7), En_Dekubaba (4), En_Dodongo (3), En_Rat (Real Bombchus, 3),
     En_Bat (Bad Bats, 2), En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
     lines depend on him too).
@@ -40,6 +40,10 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **The rocks' leftovers** (README "The field's rocks"): the bugs under a rock (MM's En_Insect, as for
   the grass), a cliff rock's cutscene (none in the field has one), object_ishi's rock (MM: the swamp
   spider house), a silver boulder not tried (Goron Link lifting it).
+
+- **The enemies' shared leftovers** (README "MM's enemies"): Tatl's hints on them (MM's hintId); the
+  elemental arrows, ice and electric damage not tried on a Leever yet (no fire/ice arrows in the test
+  save); OoT's toucher effects on Link (MM's enemies' hit effects read as OoT's).
 
 ## The sky and weather
 
