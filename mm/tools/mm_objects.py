@@ -236,6 +236,7 @@ OBJECTS = {
         "col": {"gPinkDekuFlowerCol": 0xE710, "gGoldDekuFlowerCol": 0x118D8}}),
     "gameplay_field_keep": (650, {"segment": 5, "dl": {  # MM's field keep (segment 5, as its dungeon keep): its doors (En_Door)
         "gKusaBushType1DL": 0x78A0, "gKusaBushType2DL": 0x7938,  # the bush, near and far (En_Kusa)
+        "gGrottoDL": 0xC40,  # a grotto's hole (Door_Ana)
         "gFieldWoodDoorLeftDL": 0x4050,
         "gFieldWoodDoorRightDL": 0x4228,
     }}),

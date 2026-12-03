@@ -128,6 +128,8 @@ NV_MM_SCENERY(Bomjimb)
 NV_MM_SCENERY(BomBowl)
 NV_MM_SCENERY(Baba)
 NV_MM_SCENERY(Suttari)
+NV_MM_SCENERY(Ana)
+NV_MM_SCENERY(Torch)
 NV_MM_SCENERY(Kujiya)
 NV_MM_SCENERY(Recepgirl)
 NV_MM_SCENERY(Mm2)
@@ -352,6 +354,12 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x223,
       { "Mm_Obj_Warpstone", "MM: an owl statue", ACTORCAT_ITEMACTION, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY,
         &gNvMmWarpstoneSize, NvMmWarpstone_Init, NvMmWarpstone_Destroy, NvMmWarpstone_Update, NvMmWarpstone_Draw } },
+    { 0x055,
+      { "Mm_Door_Ana", "MM: a grotto hole", ACTORCAT_ITEMACTION, ACTOR_FLAG_UPDATE_DURING_OCARINA, &gNvMmAnaSize,
+        NvMmAna_Init, NvMmAna_Destroy, NvMmAna_Update, NvMmAna_Draw } },
+    { 0x0CE,
+      { "Mm_En_Torch", "MM: a grotto's chest", ACTORCAT_ITEMACTION, 0, &gNvMmTorchSize, NvMmTorch_Init,
+        NvMmTorch_Destroy, NvMmTorch_Update, NULL } },
     { 0x265,
       { "Mm_En_Hit_Tag", "MM: hidden rupees", ACTORCAT_ITEMACTION, ACTOR_FLAG_UPDATE_CULLING_DISABLED, &gNvMmHitTagSize,
         NvMmHitTag_Init, NvMmHitTag_Destroy, NvMmHitTag_Update, NULL } },

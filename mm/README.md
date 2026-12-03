@@ -1004,9 +1004,24 @@ SCENE_MM_Z2_00KEIKOKU (0x124), arrive entrances from 0x1100. What comes with it 
 Tested headless: arriving at 10:00 on day 1 (the pan, then the field), day 2 at 10:00 (gray, dry),
 23:00 (night, stars); walking out of the west gate into West Clock Town, and out of West Clock
 Town's gate (past the guard) into the field.
-Not yet, all in `BACKLOG.md`: most of its actors (its enemies, its grass patches, the grottos'
-holes, Gossip Stones, Kamaro, the telescope's sights, ...), and its ways into the other regions,
+Not yet, all in `BACKLOG.md`: most of its actors (its enemies, its grass patches, Gossip Stones, Kamaro, the telescope's sights, ...), and its ways into the other regions,
 which still turn Link back with the note.
+
+### The grotto holes and their chests (2026-12-03, `soh/src/code/z_nv_mm_ana.c`, MM's Door_Ana and En_Torch)
+
+MM's Door_Ana ported closely: the hole (MM's own model, gameplay_field_keep's `gGrottoDL`, turned to
+the camera), open or hidden until bombed (MM's 0x100 type, OoT's Song of Storms leftover, never opens
+in MM either). Standing on it Link falls in (OoT's player does the fall, as for OoT's own holes): the
+respawn point is set as OoT's grotto return (MM's RESPAWN_MODE_UNK_3 is OoT's RESPAWN_MODE_RETURN), the
+hole's item flags in its data, and he arrives at MM's grotto start ((params >> 12) & 7) - 1, or rot.z
++ 1 (our KAKUSIANA arrive entrances). MM's grottos leave by exit 0xFFFF, now OoT's ENTR_RETURN_GROTTO
+(`mm_entrances.py`): Link comes back up beside the hole, as in both games.
+**The chest** in a generic grotto is MM's En_Torch: a small chest made from the hole's flags (contents
+MM's table by bits 5-7: blue, red, purple or silver rupee, 1 or 5 Bombchus, a bomb; chest flag the low
+five), OoT's En_Box with MM's get-item, its object put in the room by the converter.
+Tested headless: into the field's grotto near the west gate (start 0) and back out to the hole; into
+the generic grotto under (1012, 3642) (start 4), its chest opened from the front: a red rupee (150 to
+170). Not yet (`BACKLOG.md`): the grottos' own actors, the hidden holes (bombing one not tried).
 
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 

@@ -84,6 +84,7 @@ PORTED = {
     0x236,  # En_Baba: the Bomb Shop lady (z_nv_mm_sakon.c)
     0x237,  # En_Suttari: Sakon, the first night (z_nv_mm_sakon.c)
     0x239,  # En_Kujiya: the Lottery Shop (z_nv_mm_kujiya.c)
+    0x055,  # Door_Ana: the grotto holes (z_nv_mm_ana.c)
 }
 
 # MM's ids (the decomp's actor table)
@@ -120,6 +121,9 @@ MAP = {
     # MM's chests: OoT's En_Box (Link's chest opening is its), MM's types numbered as OoT's; the
     # get-item field stays MM's get-item (in Termina En_Box gives it as MM's: z_nv_mm_getitem.c)
     MM_EN_BOX: (ACTOR_EN_BOX, lambda q: q, (OBJECT_BOX,)),
+    # MM's En_Torch, a grotto's chest made from the hole's flags: ported (z_nv_mm_ana.c), and its
+    # chest's object in the room
+    0x0CE: (NV_MM_ACTOR_MARKER + 0x0CE, lambda q: q, (OBJECT_BOX,)),
 }
 
 

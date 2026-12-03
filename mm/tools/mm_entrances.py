@@ -18,6 +18,7 @@ from mm2torch import commands  # noqa: E402
 
 FIRST_SCENE = 0x10E  # after RE1's SCENE_RE1_71C
 FIRST_ENTRANCE = 0xF64  # after RE1's ENTR_RE1_71C_3_3
+ENTR_RETURN_GROTTO = 0x7FFF  # OoT's (z64scene.h)
 
 # MM's entrance numbers: (scene << 9) | (spawn << 4) | layer, the scene being MM's entrance-scene
 # index (the decomp's ENTR_SCENE_*), not its scene file. The ones we have:
@@ -82,6 +83,8 @@ class Layout:
 
     def mm_entrance(self, v):
         """Our entrance for one of MM's entrance numbers, or None if its place isn't built."""
+        if v == 0xFFFF:  # a grotto's way out: back to where Link fell in (OoT's ENTR_RETURN_GROTTO)
+            return ENTR_RETURN_GROTTO
         scene = MM_ENTRANCE_SCENES.get(v >> 9)
         spawn = (v >> 4) & 0x1F
         if scene is None or spawn >= self.spawns[scene]:

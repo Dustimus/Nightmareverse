@@ -16,7 +16,6 @@ delete it) once it's in. The details for each are in `README.md` under the secti
     Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
-  - **Ways down:** Door_Ana (11 grottos: KAKUSIANA is converted, the holes into it aren't).
   - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
     wall), Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
     (what the Observatory's telescope shows), En_Ruppecrow (the Guay circling town), En_A_Obj.
@@ -24,6 +23,13 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Cutscene and hint actors:** Dm_Stk (Skull Kid in a cutscene), Elf_Msg2 / Elf_Msg6 (Tatl's
     hints), Obj_Sound (3 sound emitters), En_Test4 (the three-day events actor; its rain and stars
     are already done another way, z_nv_mm_weather.c and z_nv_mm_sky.c).
+- **The grottos' own actors** (KAKUSIANA's rooms; the holes and the generic chest are in): Obj_Comb
+  (beehives), Obj_Mure (bugs), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
+  (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas), En_Insect,
+  En_Fish, Obj_Grass_Unit, Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
+  heart-piece scrub), En_Cow (the cows), En_Ishi, En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
+  En_Peehat, En_Water_Effect.
+- **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.
 - **Its exits to the regions** (the swamp, the mountains, the bay, Milk Road and the ranch, Ikana,
   the Observatory) go back to the field with "The rest of Termina isn't built yet" until each
   region is converted.
