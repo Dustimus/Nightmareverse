@@ -1144,6 +1144,19 @@ trail is OoT's EffectBlure2 with MM's settings. Tested headless at 10:00 on day 
 field came at Link and burned him, slashes on its head bounced off, two on its tail hurt it; its death
 (blowing up, a drop) tried with its health set to 1 for the run; eating a bomb not tried yet.
 
+**The Real Bombchus** (2026-12-03, `soh/src/code/z_nv_mm_rat.c`, MM's En_Rat; the field's 3, by day):
+ported closely. MM's model and animations (object_rat), its tail a bomb (MM's gameplay_keep bomb, its
+fuse sparking, flashing red faster as it's about to go); running about its spot, on walls and ceilings
+too (MM's own surface-following: line tests along its up and forward axes), until it faces Link within
+its range (params' low byte x20; the field's 0x23: 700), then rearing up and racing at him, blowing up
+(OoT's bomb) on touching him or an enemy, being hit, running off its surface or after 150 frames;
+bounced off his shield it flies back and blows up where it lands; nuts stun it, the hookshot pulls it in.
+The field's kind leaves a drop and tunnels back up at its spot 10 seconds later. Its drop is MM's table
+row 0x100, which OoT's table doesn't have: `NvMmEnemy_DropRandom` rolls MM's row itself (OoT's rows for
+the rest). MM's single-sphere collider is a one-sphere joint-sphere one, placed each frame where MM's
+would be. Tested headless at 10:00 on day 1: the one east of the field spotted Link, ran at him, blew up
+on him, left a heart, and came back 10 seconds later, four times over.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

@@ -37,6 +37,8 @@ void NvMmEnemy_SpawnDeathSmoke(PlayState* play, Vec3f* pos, Vec3f* velocity, Vec
 void NvMmEnemy_KnockbackYawFrom(Actor* actor, Actor* ac, ColliderInfo* elem);
 void NvMmEnemy_KnockbackYaw(Actor* actor, ColliderCylinder* cyl);
 void NvMmEnemy_SetDropFlag(Actor* actor, ColliderInfo* elem);
+/** MM's Item_DropCollectibleRandom with MM's table index (OoT's rows, MM's row 0x100 rolled here). */
+void NvMmEnemy_DropRandom(PlayState* play, Actor* actor, Vec3f* pos, s16 mmParams);
 s32 NvMmMask_Worn(void);
 
 #endif

@@ -223,6 +223,8 @@ OBJECTS = {
                              "tex": {"gDodongoFire0Tex": (0x90A0, "I4", 32, 32), "gDodongoFire1Tex": (0x92A0, "I4", 32, 32),
                                      "gDodongoFire2Tex": (0x94A0, "I4", 32, 32),
                                      "gDodongoFire3Tex": (0x96A0, "I4", 32, 32)}}),
+    "object_rat": (876, {"deps": ["gameplay_keep"], "skel": {"gRealBombchuSkel": 0x1858},  # Real Bombchus (En_Rat)
+                         "anim": {"gRealBombchuSpotAnim": 0x174, "gRealBombchuRunAnim": 0x26C}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),
@@ -261,6 +263,8 @@ OBJECTS = {
         "gDoorLeftDL": 0x20BB8,  # the plain wooden door (En_Door)
         "gDoorRightDL": 0x20D00,
         "gSunSparkleMaterialDL": 0x7AB10, "gSunSparkleModelDL": 0x7AB58,  # a firework spark (En_Hanabi)
+        "gBombCapDL": 0x15FA0, "gBombBodyDL": 0x15DB0,  # a bomb: a Real Bombchu's tail (En_Rat)
+        "gEffSparkDL": 0x37850,  # its fuse's spark (its texture on segment 8)
     }, "skel_normal": {"gDoorSkel": 0x22B28, "gPinkDekuFlowerSkel": 0x11518},
         "tex": {"gSun1Tex": (0x79B10, "I4", 64, 31),  # (its texture, set on segment 8)
                 # the electric sparks on MM's enemies (z_nv_mm_enemy.c, segment 8)

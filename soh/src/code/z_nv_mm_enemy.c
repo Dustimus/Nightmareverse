@@ -381,3 +381,26 @@ void NvMmEnemy_SetDropFlag(Actor* actor, ColliderInfo* elem) {
 
     actor->dropFlag = (mmType == 11) ? 1 : (mmType == 12) ? 2 : (mmType == 13) ? 0x20 : 0;
 }
+
+/*
+ * MM's Item_DropCollectibleRandom with MM's table index: OoT's table rows 0x00-0xE0 stand in for MM's
+ * (as the ports have used them); MM's row 0x100 (OoT has none: a green rupee, two hearts, a small magic
+ * jar, MM's "mask" drop (arrows for Link as himself), eleven nothings) rolled here.
+ */
+void NvMmEnemy_DropRandom(PlayState* play, Actor* actor, Vec3f* pos, s16 mmParams) {
+    static const s16 sRow16[16] = {
+        ITEM00_RUPEE_GREEN, ITEM00_HEART, ITEM00_HEART, ITEM00_MAGIC_SMALL, ITEM00_ARROWS_SMALL, -1, -1, -1,
+        -1,                 -1,           -1,           -1,                 -1,                  -1, -1, -1,
+    };
+    s16 item;
+
+    if (((mmParams & 0x1F0) <= 0xE0) || ((actor != NULL) && (actor->dropFlag != 0))) {
+        // (OoT's drop flags do the same as MM's)
+        Item_DropCollectibleRandom(play, actor, pos, (mmParams & 0x1F0) <= 0xE0 ? mmParams : 0x10);
+        return;
+    }
+    item = sRow16[(s32)(Rand_ZeroOne() * 16.0f) & 0xF];
+    if (item >= 0) {
+        Item_DropCollectible(play, pos, item);
+    }
+}
