@@ -49,6 +49,7 @@ uint16_t* NvMmMsg_LotteryGuess(void);
 void NvMmMsg_NewLottery(void);
 int32_t* NvMmBank_Rupees(void);
 uint8_t* NvMmBomGame_Caught(void);
+uint32_t* NvMmThiefbird_StolenItems(void);
 }
 
 static bool sTerminaLoaded; // this load had a "termina" section
@@ -63,6 +64,7 @@ static void NvMmSave_Save(const SaveContext& saveContext, int sectionID, bool fu
         SaveManager::Instance->SaveData("speedOffset", c.speedOffset);
         SaveManager::Instance->SaveData("inTermina", c.inTermina);
         SaveManager::Instance->SaveData("hyruleTime", c.hyruleTime);
+        SaveManager::Instance->SaveData("stolenItems", *NvMmThiefbird_StolenItems()); // (MM's: Takkuri's)
         SaveManager::Instance->SaveStruct("scenes", []() { // chests, switches, cleared rooms
             for (int32_t i = 0; i < NvMmScene_Count(); i++) {
                 SavedSceneFlags* f = NvMmScene_At(i);
@@ -123,6 +125,7 @@ static void NvMmSave_Load() {
     });
     NvMmClock_NewGame(); // (clears the scenes' flags; the clock is set just below)
     SaveManager::Instance->LoadStruct("cycle", []() {
+        SaveManager::Instance->LoadData("stolenItems", *NvMmThiefbird_StolenItems(), (uint32_t)0);
         SaveManager::Instance->LoadStruct("scenes", []() {
             for (int32_t i = 0; i < NvMmScene_Count(); i++) {
                 SavedSceneFlags* f = NvMmScene_At(i);

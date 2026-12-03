@@ -1166,6 +1166,23 @@ culled while out of view: the field tree's pair hang about 450 units over the gr
 lower camera they only come down once Link looks their way or stands back from the tree. Tested headless
 on day 1 at 22:00 (culling turned off for the test): both dove at Link, bit him, and died to one slash.
 
+**Takkuri** (2026-12-03, `soh/src/code/z_nv_mm_thiefbird.c`, MM's En_Thiefbird; the field's one, and
+params 1's spot as its escape point): ported closely. MM's model and animations (object_thiefbird),
+flying about its spot and swooping at Link within 300 units. A peck that lands knocks his rupees, 5 bombs
+and 10 arrows out around him (MM's own sums: about three quarters of his rupees, in at most 8 drops), and
+it then snatches them up; killed, it drops them all plus a 200-rupee (OoT's orange rupee for MM's huge
+one). Half the time, once he has a quiver, it takes a bottle (empty or a potion, from OoT's four) or his
+sword instead (MM's Tatl lines 0xF4/0xF5) and flies off with it; it can't be killed while carrying it, and
+each hit knocks out green rupees. **Decided here (to look at with the user):** the sword it takes is
+OoT's Kokiri Sword, taken the way OoT's Like Like takes a shield (no longer owned, B empty), or MM's Great
+Fairy's Sword; the stolen item is kept as MM's `stolenItems` in the save's "cycle", and the Song of Time
+gives it back as MM's end of cycle does, so nothing is lost for good, in keeping with "the Song of Time
+takes nothing of Link's". Until then Link is swordless in Hyrule too. While an item is out, the Takkuri
+doesn't come back (MM's own). Tested headless on day 1 at 10:00: it swooped, pecked Link and knocked out
+his rupees, bombs and arrows, then snatched them up, three times (150 rupees down to 12); with the
+steal roll forced it took a bottle (Tatl's line came up) and flew off; with its health set to 1 it died
+to one slash and dropped its rupee. The sword theft and the Song of Time's return are untested.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

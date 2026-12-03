@@ -215,7 +215,7 @@ static void NvMmBat_StepAnimation(NvMmBat* this, s32 frameStep) {
         this->animationFrame -= ARRAY_COUNT(sWingsDLs);
     }
     if ((prevFrame < BAD_BAT_FLAP_FRAME) && (this->animationFrame >= BAD_BAT_FLAP_FRAME)) {
-        Audio_PlayActorSound2(&this->actor, NA_SE_EN_FFLY_FLY);
+        Audio_PlayActorSound2(&this->actor, NV_MM_SE_EN_FFLY_FLY);
     }
 }
 
@@ -320,7 +320,7 @@ static void NvMmBat_DiveAttack(NvMmBat* this, PlayState* play) {
         (this->actor.yDistToWater > -40.0f)) {
         if (this->collider.base.atFlags & AT_HIT) {
             this->collider.base.atFlags &= ~AT_HIT;
-            Audio_PlayActorSound2(&this->actor, NA_SE_EN_FFLY_ATTACK);
+            Audio_PlayActorSound2(&this->actor, NV_MM_SE_EN_FFLY_ATTACK);
             NvMmBat_Log(this, "bites Link");
         }
         this->collider.base.atFlags &= ~AT_ON;
@@ -342,7 +342,7 @@ static void NvMmBat_SetupDie(NvMmBat* this, PlayState* play) {
     this->actor.speedXZ *= Math_CosS(this->actor.world.rot.x);
     this->actor.bgCheckFlags &= ~BGCHECKFLAG_GROUND;
     this->actor.velocity.y = 0.0f;
-    Audio_PlayActorSound2(&this->actor, NA_SE_EN_FFLY_DEAD);
+    Audio_PlayActorSound2(&this->actor, NV_MM_SE_EN_FFLY_DEAD);
 
     if (this->actor.colChkInfo.damageEffect == BAD_BAT_DMGEFF_ICE) {
         this->drawDmgEffType = NV_MM_DMGEFF_FROZEN_NO_SFX;
@@ -389,7 +389,7 @@ static void NvMmBat_Die(NvMmBat* this, PlayState* play) {
             }
 
             NvMmEnemy_SpawnDeathSmoke(play, &this->actor.world.pos, &sZeroVec, &sZeroVec, 100, 0, 0);
-            SoundSource_PlaySfxAtFixedWorldPos(play, &this->actor.world.pos, 11, NA_SE_EN_EXTINCT);
+            SoundSource_PlaySfxAtFixedWorldPos(play, &this->actor.world.pos, 11, NV_MM_SE_EN_EXTINCT);
             NvMmBat_Log(this, "dead");
             Actor_Kill(&this->actor);
         }

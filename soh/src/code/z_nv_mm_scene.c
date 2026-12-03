@@ -42,12 +42,15 @@ void NvMmItem_NewCycle(void);
 void NvMmItem_NewGame(void);
 void NvMmMask_NewGame(void);
 void NvMmForm_NewGame(void);
+void NvMmThiefbird_NewCycle(void);
+void NvMmThiefbird_NewGame(void);
 
 void NvMmScene_SongOfTime(PlayState* play) {
     s32 i;
 
     NvMm_WeekEventsNewCycle();
     NvMmItem_NewCycle(); // (z_nv_mm_getitem.c: MM's items the cycle takes)
+    NvMmThiefbird_NewCycle(); // (z_nv_mm_thiefbird.c: what Takkuri stole comes back, as MM)
 
     for (i = 0; i < NV_MM_SCENES; i++) {
         NvMmScene_ClearCycle(&sMmFlags[i]);
@@ -67,6 +70,7 @@ void NvMmScene_NewGame(void) {
     NvMmItem_NewGame();
     NvMmMask_NewGame(); // (no MM mask worn)
     NvMmForm_NewGame(); // (human)
+    NvMmThiefbird_NewGame(); // (nothing stolen)
     memset(sMmFlags, 0, sizeof(sMmFlags));
 }
 

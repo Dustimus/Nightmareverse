@@ -231,6 +231,13 @@ OBJECTS = {
                                 "gBadBatWingsFrame4DL": 0x570, "gBadBatWingsFrame5DL": 0x660,
                                 "gBadBatWingsFrame6DL": 0x750, "gBadBatWingsFrame7DL": 0x840,
                                 "gBadBatWingsFrame8DL": 0x930}}),
+    "object_thiefbird": (697, {"skel": {"gTakkuriSkel": 0x61A0},  # Takkuri (En_Thiefbird)
+                               "anim": {"gTakkuriDeathAnim": 0x88, "gTakkuriFlyWithItemAnim": 0x278,
+                                        "gTakkuriFlyAnim": 0x604, "gTakkuriAttackAnim": 0x63C4},
+                               "dl": {"gTakkuriFeatherMaterialDL": 0x3060, "gTakkuriFeatherModelDL": 0x30D8,
+                                      "gTakkuriStolenBottleDL": 0x33B0, "gTakkuriStolenGreatFairysSwordDL": 0x3D58,
+                                      "gTakkuriStolenKokiriSwordDL": 0x4348, "gTakkuriStolenRazorSwordDL": 0x4B88,
+                                      "gTakkuriStolenGildedSwordDL": 0x55E0}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),

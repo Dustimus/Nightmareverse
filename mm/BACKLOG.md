@@ -8,8 +8,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
-    En_Thiefbird (Takkuri, 2: steals items; the gate guards' stolen-sword
-    lines depend on him too).
+    (none left in the field: all ported).
   - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
@@ -73,6 +72,13 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   switch flag once all are dead: no graveyard yet); MM's light rays (En_Clear_Tag) on a light-arrow kill;
   Tatl's hint; whether OoT's lower camera keeps the field tree's pair up there too long (MM's own
   culling, kept as is); arrows, nuts and the barrier not tried yet.
+
+- **Takkuri's leftovers** (README "MM's enemies"): the Curiosity Shop selling back what it stole (MM's
+  stolenItems is saved, ready for it); the gate guards' lines about a stolen sword; Razor and Gilded
+  Swords (none yet: it only knows OoT's Kokiri Sword and MM's Great Fairy's Sword; a Master Sword or
+  Giant's Knife on B is left alone); MM's large light rays on light arrows; Tatl's hint; the sword theft
+  and the Song of Time giving things back not tried yet; whether a swordless Link in Hyrule needs
+  anything (the user's call: see README).
 
 ## The sky and weather
 
