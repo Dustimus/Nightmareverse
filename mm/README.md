@@ -1118,6 +1118,18 @@ sphere collider is OoT's joint-sphere collider with one sphere (OoT has no singl
 headless at 21:00 on day 1: the one south-west of the field attacked and bit Link, dropped on a slash,
 died on the second and came back; its death (15 frames) checked in the log, not caught on a screenshot.
 
+**The Deku Babas** (2026-12-03, `soh/src/code/z_nv_mm_dekubaba.c`, MM's En_Dekubaba; the field's 4, at
+any time): ported closely. MM's object_dekubaba is OoT's (MM's asset file says so), brought over from
+MM's ROM all the same. Hidden in its leaves until Link comes within 200 (and 30 up or down), up on its
+stem, swaying, lunging at him (half a heart) and biting the ground; hit while lunging or swaying it bends
+back down and comes again; hit while pulled back after a lunge it stands up stiff, and a slash then cuts
+its head off (a Deku Stick to pick up for 10 seconds); otherwise killed it shrinks away and leaves a
+Deku Nut (three from a big one, params 1), or a drop from OoT's random table at MM's index 3 when a fire,
+ice or light hit killed it. Nuts and the Zora's barrier stun it, ice freezes it (MM's damage table).
+MM's brown dust (func_800B1210) is OoT's func_800286CC, the same. Tested headless at 10:00 on day 1: the
+one north-west of the field came up, lunged and bit Link, took two slashes and shrank away; the head
+cut-off (it needs the stun after a lunge) not tried yet.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the
