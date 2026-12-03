@@ -26,6 +26,8 @@ s32 NvItems_BoxSwap(s32 a, s32 b);
 s32 NvItems_Slot(s32 i, s32* qty);
 s32 NvItems_Equipped(void);
 const char* NvItems_Name(s32 id);
+s32 NvFont14_Ready(void);                                                                 // z_nv_ending.c
+Gfx* NvFont14_Print(Gfx* gfx, s32 x, s32 y, const char* str, s32 max, u8 r, u8 g, u8 b); // z_nv_ending.c
 s32 NvStatus_PicsReady(void);
 void NvStatus_DrawFace(Gfx** gfxP, s32 x, s32 y);
 void NvStatus_DrawItem(Gfx** gfxP, s32 id, s32 qty, s32 x, s32 y);
@@ -462,34 +464,60 @@ void NvBoxUi_Draw(PlayState* play) {
     // the names: the box's three places (the one before, the preview's, the one after), and the
     // chosen item of Jill's along the bottom
     // (the list's names, four while it slides, a pixel a step, clipped to the list's window)
+    // in RE1's 8x14 font where the mod has it (PrintText8x14 and the item-name print at RE1's own
+    // places: the list at 0x2A, a row each 15; the chosen item at item_name_left's 0x30, 0xBA), else
+    // GfxPrint's
     gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 42, 34, 168, 80);
-    GfxPrint_Init(&printer);
-    GfxPrint_Open(&printer, gfx);
-    for (k = 0; k < ((sNvBxSlide != 0) ? 4 : 3); k++) {
-        s32 at = (sNvBxBox + size - 1 + k) % size;
-        s32 id = NvItems_BoxSlot(at, NULL);
+    if (NvFont14_Ready()) {
+        for (k = 0; k < ((sNvBxSlide != 0) ? 4 : 3); k++) {
+            s32 at = (sNvBxBox + size - 1 + k) % size;
+            s32 id = NvItems_BoxSlot(at, NULL);
+            s32 y = 0x23 - sNvBxSlide + k * 15;
 
-        GfxPrint_SetPosPx(&printer, 0x2A, 0x23 - sNvBxSlide + k * 15 + 3);
-        GfxPrint_SetColor(&printer, (id != 0) ? 230 : 140, (id != 0) ? 230 : 140, (id != 0) ? 230 : 150, 255);
-        GfxPrint_Printf(&printer, "%.15s", (id != 0) ? NvItems_Name(id) : "Nothing");
-    }
-    gfx = GfxPrint_Close(&printer);
-    GfxPrint_Destroy(&printer);
-    gDPPipeSync(gfx++);
-    gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    GfxPrint_Init(&printer);
-    GfxPrint_Open(&printer, gfx);
-    {
-        s32 id = NvItems_Slot(sNvBxSlot, NULL);
-
-        if (id != 0) {
-            GfxPrint_SetPosPx(&printer, 16, 0xBA + 3);
-            GfxPrint_SetColor(&printer, 230, 230, 230, 255);
-            GfxPrint_Printf(&printer, "%s", NvItems_Name(id));
+            if (id != 0) {
+                gfx = NvFont14_Print(gfx, 0x2A, y, NvItems_Name(id), 15, 255, 255, 255);
+            } else { // (RE1's "_Nothing_", in its fourth palette: dimmer here)
+                gfx = NvFont14_Print(gfx, 0x2A, y, "_Nothing_", 15, 150, 150, 160);
+            }
         }
+        gDPPipeSync(gfx++);
+        gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        {
+            s32 id = NvItems_Slot(sNvBxSlot, NULL);
+
+            if (id != 0) {
+                gfx = NvFont14_Print(gfx, 0x30, 0xBA, NvItems_Name(id), 30, 255, 255, 255);
+            }
+        }
+    } else {
+        GfxPrint_Init(&printer);
+        GfxPrint_Open(&printer, gfx);
+        for (k = 0; k < ((sNvBxSlide != 0) ? 4 : 3); k++) {
+            s32 at = (sNvBxBox + size - 1 + k) % size;
+            s32 id = NvItems_BoxSlot(at, NULL);
+
+            GfxPrint_SetPosPx(&printer, 0x2A, 0x23 - sNvBxSlide + k * 15 + 3);
+            GfxPrint_SetColor(&printer, (id != 0) ? 230 : 140, (id != 0) ? 230 : 140, (id != 0) ? 230 : 150, 255);
+            GfxPrint_Printf(&printer, "%.15s", (id != 0) ? NvItems_Name(id) : "Nothing");
+        }
+        gfx = GfxPrint_Close(&printer);
+        GfxPrint_Destroy(&printer);
+        gDPPipeSync(gfx++);
+        gDPSetScissor(gfx++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        GfxPrint_Init(&printer);
+        GfxPrint_Open(&printer, gfx);
+        {
+            s32 id = NvItems_Slot(sNvBxSlot, NULL);
+
+            if (id != 0) {
+                GfxPrint_SetPosPx(&printer, 16, 0xBA + 3);
+                GfxPrint_SetColor(&printer, 230, 230, 230, 255);
+                GfxPrint_Printf(&printer, "%s", NvItems_Name(id));
+            }
+        }
+        gfx = GfxPrint_Close(&printer);
+        GfxPrint_Destroy(&printer);
     }
-    gfx = GfxPrint_Close(&printer);
-    GfxPrint_Destroy(&printer);
 
     if (NvBx_Sheets() && NvStatus_PicsReady()) {
         gDPPipeSync(gfx++);

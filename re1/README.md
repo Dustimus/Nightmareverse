@@ -22,7 +22,8 @@ endings follow from the same scripts' flags). In it:
 You get in from Hyrule by playing the mansion's song on the ocarina (below). Chris's game isn't
 playable: Link plays Jill.
 
-Open, in the sections below: the box's Hyrule side; the Japanese release's text; ceilings; a way in through the Lost Woods.
+Open, in the sections below: the box's Hyrule side; the Japanese release's text; a way in through the Lost Woods.
+(Ceilings aren't needed: the bomb layer keeps bombs and arrows in the rooms instead.)
 
 ## Reference: RE1's own code
 
@@ -153,9 +154,13 @@ screenshots it and flags spots with no floor or the wrong camera; it writes a co
 room (local only: the screenshots show RE1's backgrounds).
 
 First full run (2026-10-24): all 44 rooms load, every camera with floor was captured, Link
-found floor at every spot. One camera still comes up wrong: room 20A camera 3 owns only two
-cells of floor about Link's width (likely a camera-assignment leftover in the converter; to
-check against RE1's own camera zones).
+found floor at every spot. One camera came up wrong: room 20A camera 3 owned two cells of floor
+about Link's width. Settled (2026-12-03): 20A (the falling ceiling) has two sets of the same three
+views, cameras 0-2 and 3-5 (same positions, other backgrounds), each set's switch zones leading
+only within itself. RE1 never walks into 3-5: the room's scripts cut to them (the init chain
+locks the camera and sets camera 3 while the trap is on; the events cut to 5 and 2). The
+converter now gives 3-5 no floor (none can be walked to; warps land on 0-2's), so the check skips
+them, and the game follows the scripts as RE1 does.
 
 ## Dev boot
 
@@ -383,7 +388,11 @@ preview slot, the scroll strip and its marker, the shadows and masks). Controls 
 list with up/down (48 places, wrapping) and A to exchange (Jill's slots stay packed; a weapon put
 away is unequipped); B steps back, and B on Jill's side (or START) closes it and the lid shuts.
 One box, shared by every box in the mansion. Names are RE1's own (from its executable), drawn in
-OoT's small font for now (RE1's 8x14 font, which the results screen already uses, is a later step).
+RE1's 8x14 font (2026-12-03; fontus.tim, from the results screen's pictures: `NvFont14_Print` in
+z_nv_ending.c) at RE1's own places: the list at 0x2A, a row every 15, the chosen item of Jill's at
+item_name_left's 0x30, 0xBA; an empty place is RE1's "_Nothing_" (its underscores are the font's
+dashes), dimmer (RE1 draws it in a palette that isn't in fontus.tim). OoT's small font stands in
+with an older re1.o2r.
 The list slides as RE1's does (2026-11-20, menu_itembox_interaction's states 2 and 3,
 draw_itembox_menu): on (down, RE1's R1) the names rise a row over 15 steps and the preview's icon
 slides up with the next coming in under it, the place moving on as it ends; back (up, L1) the place

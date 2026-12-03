@@ -382,14 +382,13 @@ static Gfx* NvResult_Pic(Gfx* gfx, s32 pic, s32 v, s32 h, s32 x, s32 y, s32 shad
 }
 
 /** RE1's PrintText8x14: ASCII in fontus.tim's 8x14 cells (column ch % 18, row ch / 18). */
-static Gfx* NvResult_Text(Gfx* gfx, s32 x, s32 y, const char* str, s32 shade) {
+static Gfx* NvResult_TextRgb(Gfx* gfx, s32 x, s32 y, const char* str, u8 r, u8 g, u8 b) {
     const u16* font = (const u16*)sNvResPic[4];
 
-    shade = MIN(shade, 255);
-    if ((font == NULL) || (shade <= 0)) {
+    if (font == NULL) {
         return gfx;
     }
-    gDPSetPrimColor(gfx++, 0, 0, shade, shade, shade, 255);
+    gDPSetPrimColor(gfx++, 0, 0, r, g, b, 255);
     for (; *str != '\0'; str++, x += 8) {
         u8 ch = (u8)*str;
         s32 u = (ch % 18) * 8;
@@ -405,6 +404,47 @@ static Gfx* NvResult_Text(Gfx* gfx, s32 x, s32 y, const char* str, s32 shade) {
                             1 << 10, 1 << 10);
     }
     return gfx;
+}
+
+static Gfx* NvResult_Text(Gfx* gfx, s32 x, s32 y, const char* str, s32 shade) {
+    shade = MIN(shade, 255);
+    if (shade <= 0) {
+        return gfx;
+    }
+    return NvResult_TextRgb(gfx, x, y, str, shade, shade, shade);
+}
+
+/**
+ * RE1's 8x14 font for the other screens (the item box's names, as draw_itembox_menu prints them):
+ * at most `max` characters of `str` at (x, y), the font's grey times (r, g, b). Sets its own
+ * combiner; the caller's scissor clips it. Nothing without the font (an older re1.o2r).
+ */
+s32 NvFont14_Ready(void) {
+    static s32 sTried;
+
+    if ((sNvResPic[4] == NULL) && !sTried) {
+        sTried = true;
+        NvResult_Load();
+    }
+    return sNvResPic[4] != NULL;
+}
+
+Gfx* NvFont14_Print(Gfx* gfx, s32 x, s32 y, const char* str, s32 max, u8 r, u8 g, u8 b) {
+    char line[48];
+
+    if (!NvFont14_Ready()) {
+        return gfx;
+    }
+    snprintf(line, sizeof(line), "%.*s", (int)MIN(max, (s32)sizeof(line) - 1), str);
+    gDPPipeSync(gfx++);
+    gDPSetCycleType(gfx++, G_CYC_1CYCLE);
+    gDPSetTexturePersp(gfx++, G_TP_NONE);
+    gDPSetTextureFilter(gfx++, G_TF_POINT);
+    gDPSetTextureLUT(gfx++, G_TT_NONE);
+    gDPSetCombineLERP(gfx++, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0, PRIMITIVE, 0, TEXEL0, 0,
+                      PRIMITIVE, 0);
+    gDPSetRenderMode(gfx++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+    return NvResult_TextRgb(gfx, x, y, line, r, g, b);
 }
 
 /** The results over everything (z_play.c, with the movies). */
