@@ -24,6 +24,8 @@
 extern DamageTable gNvMmNoDamageTable;
 
 s32 NvMmEnemy_MmDamageType(u32 ootDmgFlags);
+/** MM's damage-type mask (a bumper's or MM's 0xDB0B3 sort) as OoT's dmgFlags: OoT's weapons read as MM's types. */
+u32 NvMmEnemy_OotDmgFlags(u32 mmDmgFlags);
 /** On an AC hit: colChkInfo.damage and .damageEffect as MM works them out, from MM's table. */
 s32 NvMmEnemy_TakeDamage(Actor* actor, ColliderInfo* elem, const u8* mmTable);
 void NvMmEnemy_DrawDamageEffects(PlayState* play, Actor* actor, Vec3f bodyPartsPos[], s16 bodyPartsCount,

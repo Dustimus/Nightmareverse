@@ -1130,6 +1130,20 @@ MM's brown dust (func_800B1210) is OoT's func_800286CC, the same. Tested headles
 one north-west of the field came up, lunged and bit Link, took two slashes and shrank away; the head
 cut-off (it needs the stun after a lunge) not tried yet.
 
+**The Dodongos** (2026-12-03, `soh/src/code/z_nv_mm_dodongo.c`, MM's En_Dodongo; the field's 3, on the
+second and third days): ported closely. MM's model and animations (object_dodongo); wandering near its
+spot, turning to Link within 400 and breathing fire at him when he's close in front (not on Epona, not
+with the Stone Mask), sweeping its tail at him when he's beside or behind; its head armored (a sword
+bounces off with sparks), hurt on its tail and body (three hits, twelve for a big one, params 1); a lit
+bomb at its mouth is eaten and takes 4 off its health; dead, it blows up (OoT's bomb) and leaves a drop
+from OoT's random table at MM's index 9 (a purple rupee from a big one). MM's colliders' bumper masks
+are MM's damage types, made OoT's dmgFlags in Init (`NvMmEnemy_OotDmgFlags`: each OoT weapon read as
+MM's type). Its breath is MM's EffectSsDFire, which needs object_dodongo loaded in the room; kept and
+drawn by the actor itself instead (the same flame, its four textures turning, billboarded). The tail's
+trail is OoT's EffectBlure2 with MM's settings. Tested headless at 10:00 on day 2: the one west of the
+field came at Link and burned him, slashes on its head bounced off, two on its tail hurt it; its death
+(blowing up, a drop) tried with its health set to 1 for the run; eating a bomb not tried yet.
+
 ### MM's weather (2026-12-01, `soh/src/code/z_nv_mm_weather.c`)
 
 MM's second day rains from 7:00 to 17:30 (MM's En_Test4: EnTest4_UpdateWeatherClear/Rainy), in the

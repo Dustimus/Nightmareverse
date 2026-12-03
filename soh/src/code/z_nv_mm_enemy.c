@@ -76,6 +76,18 @@ s32 NvMmEnemy_MmDamageType(u32 ootDmgFlags) {
     return 31;
 }
 
+u32 NvMmEnemy_OotDmgFlags(u32 mmDmgFlags) {
+    u32 ootFlags = 0;
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if ((mmDmgFlags >> NvMmEnemy_MmDamageType(1u << i)) & 1) {
+            ootFlags |= 1u << i;
+        }
+    }
+    return ootFlags;
+}
+
 s32 NvMmEnemy_TakeDamage(Actor* actor, ColliderInfo* elem, const u8* mmTable) {
     ColliderInfo* atElem = elem->acHitInfo;
     f32 damage, finalDamage = 0.0f;

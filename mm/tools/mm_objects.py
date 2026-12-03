@@ -214,6 +214,15 @@ OBJECTS = {
                               "dl": {"gDekuBabaBaseLeavesDL": 0x10F0, "gDekuBabaStemTopDL": 0x1330,
                                      "gDekuBabaStemMiddleDL": 0x1628, "gDekuBabaStemBaseDL": 0x1828,
                                      "gDekuBabaStickDropDL": 0x3070}}),
+    "object_dodongo": (687, {"skel_normal": {"object_dodongo_Skel_008318": 0x8318},  # Dodongos (En_Dodongo)
+                             "anim": {"object_dodongo_Anim_0013C4": 0x13C4, "object_dodongo_Anim_001A44": 0x1A44,
+                                      "object_dodongo_Anim_0028F0": 0x28F0, "object_dodongo_Anim_003088": 0x3088,
+                                      "object_dodongo_Anim_003B14": 0x3B14, "object_dodongo_Anim_0042C4": 0x42C4,
+                                      "object_dodongo_Anim_004C20": 0x4C20, "object_dodongo_Anim_008B1C": 0x8B1C},
+                             "dl": {"gDodongoFireDL": 0x98A0},  # its breath (texture on segment 8)
+                             "tex": {"gDodongoFire0Tex": (0x90A0, "I4", 32, 32), "gDodongoFire1Tex": (0x92A0, "I4", 32, 32),
+                                     "gDodongoFire2Tex": (0x94A0, "I4", 32, 32),
+                                     "gDodongoFire3Tex": (0x96A0, "I4", 32, 32)}}),
     "object_slime": (858, {"dl": {"gChuchuBodyDL": 0x4C0, "gChuchuEyesDL": 0x650, "gChuchuPuddleDL": 0xA10},  # Chuchus (En_Slime)
                            "tex": {"gChuchuEyeOpenTex": (0xF70, "RGBA16", 16, 8), "gChuchuEyeHalfTex": (0x1070, "RGBA16", 16, 8),
                                    "gChuchuEyeClosedTex": (0x1170, "RGBA16", 16, 8)}}),
