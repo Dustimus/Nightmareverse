@@ -397,8 +397,11 @@ The status screen's words too (2026-12-03): the item under the cursor, the actio
 just happened and the herbs' Yes / No, in RE1's font under the portrait (three rows of 19, as many
 as fit to the page's edge; a fourth comes closer), and the equipped mark. RE1's game text keeps
 its punctuation 36 cells on from its codes (`NvFont14_Cell`); "." is its period on the line (code
-121; the raised dot, 60, is far rarer, and the decoder reads both as "."). Not yet: the files
-list, which can run past ten names and stays in OoT's font until it scrolls.
+121; the raised dot, 60, is far rarer, and the decoder reads both as "."). The files list
+too: seven names at a time in the dark panel between the portrait and the grid, scrolling with
+the cursor (a bar beside it when there are more), RE1's own arrow (the font's cell 38, drawn for
+'>') at the chosen one, and its whole name under the portrait (the panel fits nine letters).
+Dev: `NV_FILES="a-b"` puts RE1's files a to b on the list.
 The list slides as RE1's does (2026-11-20, menu_itembox_interaction's states 2 and 3,
 draw_itembox_menu): on (down, RE1's R1) the names rise a row over 15 steps and the preview's icon
 slides up with the next coming in under it, the place moving on as it ends; back (up, L1) the place

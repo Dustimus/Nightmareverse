@@ -387,6 +387,17 @@ static void NvItems_DevGive(void) {
 
         NvFiles_Take(0x5F + atoi(getenv("NV_FILE")));
     }
+    if (getenv("NV_FILES") != NULL) { // NV_FILES="a-b": files a to b on the list, unread (the list's tests)
+        void NvFiles_DevAdd(s32 file);
+        int a;
+        int b;
+
+        if (sscanf(getenv("NV_FILES"), "%d-%d", &a, &b) == 2) {
+            for (; a <= b; a++) {
+                NvFiles_DevAdd(a);
+            }
+        }
+    }
     if (s == NULL) {
         return;
     }

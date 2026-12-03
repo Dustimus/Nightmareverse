@@ -77,6 +77,11 @@ static s32 NvFiles_Add(s32 file) {
     return true;
 }
 
+/** Dev (NV_FILES): RE1's file number on the list, as if found and read. */
+void NvFiles_DevAdd(s32 file) {
+    NvFiles_Add(file);
+}
+
 /** The k-th file's name in the list: our own plain label. */
 const char* NvFiles_Name(s32 k) {
     static char sName[16];

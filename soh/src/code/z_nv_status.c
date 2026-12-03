@@ -295,6 +295,11 @@ static s32 sNvStCursor;
 static s32 sNvStTab;
 static s32 sNvStMode;
 static s32 sNvStAction;      // the action box's cursor (an NvStAction)
+static s32 sNvStFileTop;     // the files list's first row shown (it scrolls, NV_ST_FILE_ROWS at a time)
+
+#define NV_ST_FILE_ROWS 7 // (the dark panel between the portrait and the grid: 14-pixel rows 15 apart)
+#define NV_ST_FILE_X 120
+#define NV_ST_FILE_Y 88
 static s32 sNvStFirst;       // Combine: the first item's slot
 static s32 sNvStThen;        // NV_ST_MESSAGE: an NvStThen
 static char sNvStLine[200];  // the message line (RE1's descriptions run to a few lines)
@@ -430,6 +435,7 @@ static void NvSt_TabAction(PlayState* play) {
             } else {
                 sNvStMode = NV_ST_FILES;
                 sNvStAction = 0;
+                sNvStFileTop = 0;
                 sNvStLine[0] = '\0';
                 NvSt_Sfx(NA_SE_SY_DECIDE);
             }
@@ -495,6 +501,12 @@ static void NvSt_Input(PlayState* play) {
             } else if ((dir == 4) && (sNvStAction < NvFiles_Count())) {
                 sNvStAction++;
                 NvSt_Sfx(NA_SE_SY_CURSOR);
+            }
+            // the list scrolls to keep the cursor in its window (the last row "Back")
+            if (sNvStAction < sNvStFileTop) {
+                sNvStFileTop = sNvStAction;
+            } else if (sNvStAction >= sNvStFileTop + NV_ST_FILE_ROWS) {
+                sNvStFileTop = sNvStAction - NV_ST_FILE_ROWS + 1;
             }
             if (!pressA) {
                 break;
@@ -839,8 +851,34 @@ static Gfx* NvSt_DrawText(Gfx* gfx) {
     if (sNvStMode == NV_ST_MAP) {
         return gfx; // (the map has the page)
     }
+    if (sNvStMode == NV_ST_FILES) { // the list's window, the cursor's row bright, and a bar when it scrolls
+        s32 total = NvFiles_Count() + 1; // (and Back)
+
+        for (i = sNvStFileTop; (i < total) && (i < sNvStFileTop + NV_ST_FILE_ROWS); i++) {
+            s32 y = NV_ST_FILE_Y + (i - sNvStFileTop) * 15;
+            s32 on = (i == sNvStAction);
+            const char* name = (i == total - 1) ? "Back" : NvFiles_Name(i);
+
+            if (on) {
+                gfx = NvFont14_Print(gfx, NV_ST_FILE_X - 8, y, ">", 1, 255, 210, 60);
+            }
+            gfx = NvFont14_Print(gfx, NV_ST_FILE_X, y, name, 9, on ? 255 : 150, on ? 255 : 150, on ? 255 : 160);
+        }
+        if (total > NV_ST_FILE_ROWS) {
+            s32 h = NV_ST_FILE_ROWS * 15;
+            s32 th = MAX(h * NV_ST_FILE_ROWS / total, 6);
+
+            NvSt_Rect(&gfx, 189, NV_ST_FILE_Y, 3, h, 60, 60, 75, 255);
+            NvSt_Rect(&gfx, 189, NV_ST_FILE_Y + (h - th) * sNvStFileTop / (total - NV_ST_FILE_ROWS), 3, th, 235, 235,
+                      245, 255);
+        }
+    }
     if (sNvStLine[0] != '\0') {
         n = NvSt_Wrap(sNvStLine, rows, NV_ST_TEXT_COLS, (sNvStMode == NV_ST_ASK) ? 3 : 4);
+    } else if ((sNvStMode == NV_ST_FILES) && (sNvStAction < NvFiles_Count())) { // its whole name
+        n = NvSt_Wrap(NvFiles_Name(sNvStAction), rows, NV_ST_TEXT_COLS, 3);
+    } else if (sNvStMode == NV_ST_FILES) {
+        n = 0;
     } else if (sNvStMode == NV_ST_ACTIONS) {
         snprintf(rows[n++], NV_ST_TEXT_COLS + 1, "%s", sNvStActions[sNvStAction]);
     } else if ((sNvStCursor < NV_ST_SLOTS) && (NvItems_Slot(sNvStCursor, NULL) != 0)) {
@@ -975,10 +1013,10 @@ void NvStatus_Draw(PlayState* play, GraphicsContext* gfxCtx, s32 interactive) {
         }
     }
     font = pics && NvFont14_Ready(); // RE1's 8x14 font where the mod has it (z_nv_ending.c), else GfxPrint's
-    if (sNvStMode == NV_ST_FILES) {
-        // the files read so far, and Back
-        for (i = 0; i <= NvFiles_Count(); i++) {
-            GfxPrint_SetPos(&printer, 15, 11 + i);
+    if ((sNvStMode == NV_ST_FILES) && !font) {
+        // the files read so far, and Back (the list's window; NvSt_DrawText's with the font)
+        for (i = sNvStFileTop; (i <= NvFiles_Count()) && (i < sNvStFileTop + NV_ST_FILE_ROWS); i++) {
+            GfxPrint_SetPos(&printer, 15, 11 + 2 * (i - sNvStFileTop));
             GfxPrint_SetColor(&printer, (i == sNvStAction) ? 255 : 150, (i == sNvStAction) ? 210 : 150,
                               (i == sNvStAction) ? 60 : 160, 255);
             GfxPrint_Printf(&printer, "%c%.20s", (i == sNvStAction) ? '>' : ' ',

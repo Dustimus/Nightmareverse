@@ -406,6 +406,8 @@ static u8 NvFont14_Cell(u8 ch) {
             return 58 + 36;
         case '-':
             return 59 + 36; // (RE1's "_Nothing_" is this cell by its ASCII)
+        case '>': // (RE1's own pointer, the font's arrow: game text has no '>')
+            return 38;
         case '.': // (121, the period on the line; 60 is RE1's raised dot, far rarer: the decoder
                   // reads both as '.')
             return 121 + 36;
