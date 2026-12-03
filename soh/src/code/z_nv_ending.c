@@ -381,7 +381,40 @@ static Gfx* NvResult_Pic(Gfx* gfx, s32 pic, s32 v, s32 h, s32 x, s32 y, s32 shad
     return gfx;
 }
 
-/** RE1's PrintText8x14: ASCII in fontus.tim's 8x14 cells (column ch % 18, row ch / 18). */
+/**
+ * The font cell of a character: ASCII's own (PrintText8x14: letters, digits, ':'), but RE1's game
+ * text keeps its punctuation elsewhere, 36 cells on from its code (FUN_00454fd0's +2 rows; the
+ * codes are soh_scene.py's MSG_GLYPHS), so the decoded names and descriptions find theirs there.
+ */
+static u8 NvFont14_Cell(u8 ch) {
+    switch (ch) {
+        case ',':
+            return 24 + 36;
+        case '"':
+            return 25 + 36;
+        case '!':
+            return 26 + 36;
+        case '?':
+            return 27 + 36;
+        case '(':
+            return 55 + 36;
+        case '/':
+            return 56 + 36;
+        case ')':
+            return 57 + 36;
+        case '\'':
+            return 58 + 36;
+        case '-':
+            return 59 + 36; // (RE1's "_Nothing_" is this cell by its ASCII)
+        case '.': // (121, the period on the line; 60 is RE1's raised dot, far rarer: the decoder
+                  // reads both as '.')
+            return 121 + 36;
+        default:
+            return ch;
+    }
+}
+
+/** RE1's PrintText8x14: fontus.tim's 8x14 cells (column cell % 18, row cell / 18). */
 static Gfx* NvResult_TextRgb(Gfx* gfx, s32 x, s32 y, const char* str, u8 r, u8 g, u8 b) {
     const u16* font = (const u16*)sNvResPic[4];
 
@@ -390,7 +423,7 @@ static Gfx* NvResult_TextRgb(Gfx* gfx, s32 x, s32 y, const char* str, u8 r, u8 g
     }
     gDPSetPrimColor(gfx++, 0, 0, r, g, b, 255);
     for (; *str != '\0'; str++, x += 8) {
-        u8 ch = (u8)*str;
+        u8 ch = NvFont14_Cell((u8)*str);
         s32 u = (ch % 18) * 8;
         s32 v = (ch / 18) * 14;
 

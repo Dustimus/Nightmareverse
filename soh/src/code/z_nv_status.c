@@ -771,9 +771,102 @@ s32 NvStatus_HoldsB(void) {
  * The page's content (z_kaleido_scope_PAL.c, in the map page's place). interactive: the page faces
  * the player and takes input; otherwise (turning past) nothing is drawn over it.
  */
+Gfx* NvFont14_Print(Gfx* gfx, s32 x, s32 y, const char* str, s32 max, u8 r, u8 g, u8 b); // z_nv_ending.c
+s32 NvFont14_Ready(void);
+
+#define NV_ST_TEXT_X 40
+#define NV_ST_TEXT_Y 153  // (under the portrait's square, three of the font's rows to the page's edge)
+#define NV_ST_TEXT_COLS 19
+
+/**
+ * The message line's text as rows of `cols`: RE1's colour (%r / %w) and box (^) codes left out,
+ * broken at the last space that fits; up to `max` rows. How many.
+ */
+static s32 NvSt_Wrap(const char* src, char rows[][NV_ST_TEXT_COLS + 1], s32 cols, s32 max) {
+    char plain[200];
+    s32 n = 0;
+    s32 row = 0;
+    s32 start = 0;
+
+    while ((*src != '\0') && (n < (s32)sizeof(plain) - 1)) {
+        if ((src[0] == '%') && (src[1] != '\0')) {
+            src += 2;
+            continue;
+        }
+        plain[n++] = (*src == '^') ? ' ' : *src;
+        src++;
+    }
+    plain[n] = '\0';
+    while ((plain[start] != '\0') && (row < max)) {
+        s32 len = (s32)strlen(plain + start);
+        s32 cut = MIN(len, cols);
+
+        if (len > cols) { // (break at the last space that fits)
+            s32 k;
+
+            for (k = cols; k > 0; k--) {
+                if (plain[start + k] == ' ') {
+                    cut = k;
+                    break;
+                }
+            }
+        }
+        snprintf(rows[row], NV_ST_TEXT_COLS + 1, "%.*s", (int)cut, plain + start);
+        start += cut;
+        while (plain[start] == ' ') {
+            start++;
+        }
+        row++;
+    }
+    return row;
+}
+
+/**
+ * The status screen's words in RE1's 8x14 font (the pictures' screen only): the equipped mark, and
+ * the message line under the portrait (the item under the cursor's name, the action chosen, or
+ * what just happened, with the herbs' Yes / No), white as RE1's messages.
+ */
+static Gfx* NvSt_DrawText(Gfx* gfx) {
+    char rows[5][NV_ST_TEXT_COLS + 1];
+    s32 n = 0;
+    s32 step;
+    s32 i;
+
+    if ((NvItems_Equipped() >= 0) && (sNvStMode != NV_ST_MAP)) {
+        gfx = NvFont14_Print(gfx, NV_ST_X(NvItems_Equipped()) + 31, NV_ST_Y(NvItems_Equipped()), "E", 1, 255, 210,
+                             60);
+    }
+    if (sNvStMode == NV_ST_MAP) {
+        return gfx; // (the map has the page)
+    }
+    if (sNvStLine[0] != '\0') {
+        n = NvSt_Wrap(sNvStLine, rows, NV_ST_TEXT_COLS, (sNvStMode == NV_ST_ASK) ? 3 : 4);
+    } else if (sNvStMode == NV_ST_ACTIONS) {
+        snprintf(rows[n++], NV_ST_TEXT_COLS + 1, "%s", sNvStActions[sNvStAction]);
+    } else if ((sNvStCursor < NV_ST_SLOTS) && (NvItems_Slot(sNvStCursor, NULL) != 0)) {
+        snprintf(rows[n++], NV_ST_TEXT_COLS + 1, "%s", NvItems_Name(NvItems_Slot(sNvStCursor, NULL)));
+    }
+    step = ((n + (sNvStMode == NV_ST_ASK)) > 3) ? 11 : 14; // (a fourth row: closer, still on the page)
+    for (i = 0; i < n; i++) {
+        gfx = NvFont14_Print(gfx, NV_ST_TEXT_X, NV_ST_TEXT_Y + i * step, rows[i], NV_ST_TEXT_COLS, 255, 255, 255);
+    }
+    if ((sNvStLine[0] != '\0') && (sNvStMode == NV_ST_ASK)) { // the herbs' question: Yes / No
+        s32 y = NV_ST_TEXT_Y + n * step;
+
+        gfx = NvFont14_Print(gfx, NV_ST_TEXT_X + 16, y, (sNvStAction == 0) ? ">Yes" : " Yes", 4,
+                             (sNvStAction == 0) ? 255 : 130, (sNvStAction == 0) ? 255 : 130,
+                             (sNvStAction == 0) ? 255 : 140);
+        gfx = NvFont14_Print(gfx, NV_ST_TEXT_X + 64, y, (sNvStAction == 1) ? ">No" : " No", 3,
+                             (sNvStAction == 1) ? 255 : 130, (sNvStAction == 1) ? 255 : 130,
+                             (sNvStAction == 1) ? 255 : 140);
+    }
+    return gfx;
+}
+
 void NvStatus_Draw(PlayState* play, GraphicsContext* gfxCtx, s32 interactive) {
     PauseContext* pauseCtx = &play->pauseCtx;
     GfxPrint printer;
+    s32 font;
     Gfx* gfx;
     s32 pics;
     s32 i;
@@ -881,11 +974,7 @@ void NvStatus_Draw(PlayState* play, GraphicsContext* gfxCtx, s32 interactive) {
             GfxPrint_Printf(&printer, "%.6s", (id == 0) ? "-" : NvItems_Name(id));
         }
     }
-    if (pics && (NvItems_Equipped() >= 0) && (sNvStMode != NV_ST_MAP)) {
-        GfxPrint_SetColor(&printer, 255, 210, 60, 255);
-        GfxPrint_SetPos(&printer, (NV_ST_X(NvItems_Equipped()) + 32) / 8, NV_ST_Y(NvItems_Equipped()) / 8);
-        GfxPrint_Printf(&printer, "E");
-    }
+    font = pics && NvFont14_Ready(); // RE1's 8x14 font where the mod has it (z_nv_ending.c), else GfxPrint's
     if (sNvStMode == NV_ST_FILES) {
         // the files read so far, and Back
         for (i = 0; i <= NvFiles_Count(); i++) {
@@ -896,70 +985,80 @@ void NvStatus_Draw(PlayState* play, GraphicsContext* gfxCtx, s32 interactive) {
                             (i == NvFiles_Count()) ? "Back" : NvFiles_Name(i));
         }
     }
-    // the message line: the item under the cursor's name, or what just happened
-    GfxPrint_SetPos(&printer, 5, 20);
-    if (sNvStMode == NV_ST_MAP) {
-        // (the map has the page)
-    } else if (sNvStLine[0] != '\0') {
-        // word-wrapped to 19 columns, up to four lines; RE1's colour (%r / %w) and box (^) codes
-        // are left out here
-        char plain[200];
-        const char* src = sNvStLine;
-        s32 n = 0;
-        s32 row = 0;
-        s32 start = 0;
-
-        while ((*src != '\0') && (n < (s32)sizeof(plain) - 1)) {
-            if ((src[0] == '%') && (src[1] != '\0')) {
-                src += 2;
-                continue;
-            }
-            plain[n++] = (*src == '^') ? ' ' : *src;
-            src++;
+    if (!font) {
+        if (pics && (NvItems_Equipped() >= 0) && (sNvStMode != NV_ST_MAP)) {
+            GfxPrint_SetColor(&printer, 255, 210, 60, 255);
+            GfxPrint_SetPos(&printer, (NV_ST_X(NvItems_Equipped()) + 32) / 8, NV_ST_Y(NvItems_Equipped()) / 8);
+            GfxPrint_Printf(&printer, "E");
         }
-        plain[n] = '\0';
-        GfxPrint_SetColor(&printer, 200, 160, 40, 255);
-        while ((plain[start] != '\0') && (row < 4)) {
-            s32 len = (s32)strlen(plain + start);
-            s32 cut = MIN(len, 19);
+        // the message line: the item under the cursor's name, or what just happened
+        GfxPrint_SetPos(&printer, 5, 20);
+        if (sNvStMode == NV_ST_MAP) {
+            // (the map has the page)
+        } else if (sNvStLine[0] != '\0') {
+            // word-wrapped to 19 columns, up to four lines; RE1's colour (%r / %w) and box (^) codes
+            // are left out here
+            char plain[200];
+            const char* src = sNvStLine;
+            s32 n = 0;
+            s32 row = 0;
+            s32 start = 0;
 
-            if (len > 19) { // (break at the last space that fits)
-                s32 k;
+            while ((*src != '\0') && (n < (s32)sizeof(plain) - 1)) {
+                if ((src[0] == '%') && (src[1] != '\0')) {
+                    src += 2;
+                    continue;
+                }
+                plain[n++] = (*src == '^') ? ' ' : *src;
+                src++;
+            }
+            plain[n] = '\0';
+            GfxPrint_SetColor(&printer, 200, 160, 40, 255);
+            while ((plain[start] != '\0') && (row < 4)) {
+                s32 len = (s32)strlen(plain + start);
+                s32 cut = MIN(len, 19);
 
-                for (k = 19; k > 0; k--) {
-                    if (plain[start + k] == ' ') {
-                        cut = k;
-                        break;
+                if (len > 19) { // (break at the last space that fits)
+                    s32 k;
+
+                    for (k = 19; k > 0; k--) {
+                        if (plain[start + k] == ' ') {
+                            cut = k;
+                            break;
+                        }
                     }
                 }
+                GfxPrint_SetPos(&printer, 5, 20 + row);
+                GfxPrint_Printf(&printer, "%.*s", (int)cut, plain + start);
+                start += cut;
+                while (plain[start] == ' ') {
+                    start++;
+                }
+                row++;
             }
-            GfxPrint_SetPos(&printer, 5, 20 + row);
-            GfxPrint_Printf(&printer, "%.*s", (int)cut, plain + start);
-            start += cut;
-            while (plain[start] == ' ') {
-                start++;
+            if (sNvStMode == NV_ST_ASK) { // the herbs' question: Yes / No
+                GfxPrint_SetPos(&printer, 7, 20 + MIN(row, 3) + 1);
+                GfxPrint_SetColor(&printer, (sNvStAction == 0) ? 255 : 150, (sNvStAction == 0) ? 210 : 150,
+                                  (sNvStAction == 0) ? 60 : 160, 255);
+                GfxPrint_Printf(&printer, "%cYes", (sNvStAction == 0) ? '>' : ' ');
+                GfxPrint_SetPos(&printer, 13, 20 + MIN(row, 3) + 1);
+                GfxPrint_SetColor(&printer, (sNvStAction == 1) ? 255 : 150, (sNvStAction == 1) ? 210 : 150,
+                                  (sNvStAction == 1) ? 60 : 160, 255);
+                GfxPrint_Printf(&printer, "%cNo", (sNvStAction == 1) ? '>' : ' ');
             }
-            row++;
+        } else if (sNvStMode == NV_ST_ACTIONS) {
+            GfxPrint_SetColor(&printer, 230, 230, 230, 255);
+            GfxPrint_Printf(&printer, "%s", sNvStActions[sNvStAction]);
+        } else if ((sNvStCursor < NV_ST_SLOTS) && (NvItems_Slot(sNvStCursor, NULL) != 0)) {
+            GfxPrint_SetColor(&printer, 230, 230, 230, 255);
+            GfxPrint_Printf(&printer, "%.19s", NvItems_Name(NvItems_Slot(sNvStCursor, NULL)));
         }
-        if (sNvStMode == NV_ST_ASK) { // the herbs' question: Yes / No
-            GfxPrint_SetPos(&printer, 7, 20 + MIN(row, 3) + 1);
-            GfxPrint_SetColor(&printer, (sNvStAction == 0) ? 255 : 150, (sNvStAction == 0) ? 210 : 150,
-                              (sNvStAction == 0) ? 60 : 160, 255);
-            GfxPrint_Printf(&printer, "%cYes", (sNvStAction == 0) ? '>' : ' ');
-            GfxPrint_SetPos(&printer, 13, 20 + MIN(row, 3) + 1);
-            GfxPrint_SetColor(&printer, (sNvStAction == 1) ? 255 : 150, (sNvStAction == 1) ? 210 : 150,
-                              (sNvStAction == 1) ? 60 : 160, 255);
-            GfxPrint_Printf(&printer, "%cNo", (sNvStAction == 1) ? '>' : ' ');
-        }
-    } else if (sNvStMode == NV_ST_ACTIONS) {
-        GfxPrint_SetColor(&printer, 230, 230, 230, 255);
-        GfxPrint_Printf(&printer, "%s", sNvStActions[sNvStAction]);
-    } else if ((sNvStCursor < NV_ST_SLOTS) && (NvItems_Slot(sNvStCursor, NULL) != 0)) {
-        GfxPrint_SetColor(&printer, 230, 230, 230, 255);
-        GfxPrint_Printf(&printer, "%.19s", NvItems_Name(NvItems_Slot(sNvStCursor, NULL)));
     }
     gfx = GfxPrint_Close(&printer);
     GfxPrint_Destroy(&printer);
+    if (font) {
+        gfx = NvSt_DrawText(gfx);
+    }
     POLY_OPA_DISP = gfx;
     CLOSE_DISPS(gfxCtx);
 }

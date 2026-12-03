@@ -393,6 +393,12 @@ z_nv_ending.c) at RE1's own places: the list at 0x2A, a row every 15, the chosen
 item_name_left's 0x30, 0xBA; an empty place is RE1's "_Nothing_" (its underscores are the font's
 dashes), dimmer (RE1 draws it in a palette that isn't in fontus.tim). OoT's small font stands in
 with an older re1.o2r.
+The status screen's words too (2026-12-03): the item under the cursor, the action chosen, what
+just happened and the herbs' Yes / No, in RE1's font under the portrait (three rows of 19, as many
+as fit to the page's edge; a fourth comes closer), and the equipped mark. RE1's game text keeps
+its punctuation 36 cells on from its codes (`NvFont14_Cell`); "." is its period on the line (code
+121; the raised dot, 60, is far rarer, and the decoder reads both as "."). Not yet: the files
+list, which can run past ten names and stays in OoT's font until it scrolls.
 The list slides as RE1's does (2026-11-20, menu_itembox_interaction's states 2 and 3,
 draw_itembox_menu): on (down, RE1's R1) the names rise a row over 15 steps and the preview's icon
 slides up with the next coming in under it, the place moving on as it ends; back (up, L1) the place
