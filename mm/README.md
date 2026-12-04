@@ -1114,6 +1114,13 @@ opaque where MM's are see-through. Up there it's outside the camera's view and d
 until Link aims up at it. Tested headless (its culling off for the test): two arrows dropped it into the
 ice and both blocks shattered.
 
+**Bg_Breakwall** (`soh/src/code/z_nv_mm_breakwall.c`): a many-purpose MM actor drawing one of 13 pieces of
+scenery by its params, each from its own object under its own condition. Ported closely with the types
+whose places are in: the field's snowy mountain backdrop (object_keikoku_obj, with its texture
+animation; the other mountain of that object too) and the Post Office's cap (gone once its switch flag
+is set) and curtain (with its collision; drawn out wide once the flag is set). The rest wait for their
+places (`mm/BACKLOG.md`). Tested headless: the Post Office's two load and draw.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

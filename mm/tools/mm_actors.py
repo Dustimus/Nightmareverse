@@ -101,6 +101,7 @@ PORTED = {
     0x07C,  # Bg_Umajump: the horse-jumping fences (z_nv_mm_umajump.c)
     0x08E,  # Obj_Ice_Poly: big blocks of meltable ice (z_nv_mm_icepoly.c)
     0x1C8,  # Obj_Bigicicle: the big icicles (z_nv_mm_bigicicle.c)
+    0x036,  # Bg_Breakwall: the mountain backdrops, the Post Office's cap and curtain (z_nv_mm_breakwall.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 

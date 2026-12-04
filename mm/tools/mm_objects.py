@@ -277,6 +277,12 @@ OBJECTS = {
         "object_bigicicle_DL_002530": 0x2530,
         "object_bigicicle_DL_002C20": 0x2C20,
     }, "matanim": {"object_bigicicle_Matanimheader_001678": 0x1678}}),
+    "object_keikoku_obj": (873, {"dl": {  # the snowy mountain backdrops (Bg_Breakwall types 2, 3)
+        "object_keikoku_obj_DL_0027D8": 0x27D8, "object_keikoku_obj_DL_0044A8": 0x44A8},
+        "matanim": {"object_keikoku_obj_Matanimheader_004290": 0x4290}}),
+    "object_posthouse_obj": (994, {"dl": {  # the Post Office's cap and curtain (Bg_Breakwall types 4, 5)
+        "object_posthouse_obj_DL_000A50": 0xA50, "object_posthouse_obj_DL_001870": 0x1870},
+        "col": {"object_posthouse_obj_Colheader_002948": 0x2948}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

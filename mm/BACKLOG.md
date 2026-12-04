@@ -9,8 +9,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
     (none left in the field: all ported).
-  - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
-    Bg_Breakwall (1).
+  - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4).
+  - **Bg_Breakwall (ported for the field's mountain and the Post Office's cap and curtain):** its other
+    types, whose objects and places aren't in yet (the ranch house's day-2 wall, Snowhead's, Great Bay's
+    sky and storm, the Deku Palace's, Ikana's, the pirates', the swamp's wooden step). The field's
+    mountain backdrop wasn't picked out in a screenshot (the field's camera on arrival made it hard).
   - **Ice blocks (Obj_Ice_Poly, ported):** melting with MM's hot spring water (Obj_Aqua, not ported);
     the Mountain Smithy's block. Link freezing on touching one is untested.
   - **Horse fences (Bg_Umajump, ported):** type 2's Romani Ranch cutscene of first seeing Epona (the
