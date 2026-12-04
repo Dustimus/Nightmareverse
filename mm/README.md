@@ -1099,6 +1099,13 @@ that leaves the floors out of a mesh carrying MM's flag (0x20). MM's fences that
 come keep their bgId after the mesh is deleted, so they're still drawn and never loaded again that
 visit; kept as MM, only the delete is done once (another mesh could have the slot by then).
 
+**Blocks of meltable ice** (`soh/src/code/z_nv_mm_icepoly.c`, MM's Obj_Ice_Poly; the field's 2, on the
+way north): ported closely. MM's params are its own (the scale in hundredths and a switch flag), not
+OoT's Obj_Ice_Poly's, so it's a port and not OoT's actor. Touching it freezes Link; a fire arrow melts it
+with its cutscene, and in Termina Field every block melts together; the switch flag keeps them gone.
+Drawn with OoT's gameplay_keep ice (the same model). Tested headless: a fire arrow shot at the nearer
+block melted both. (The dev walker's `nut:` now has `arrow:yaw,pitch,type` beside it for this.)
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

@@ -10,8 +10,10 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Enemies:**
     (none left in the field: all ported).
   - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
-    Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north),
+    Obj_Bigicicle (the snowy north),
     Bg_Breakwall (1).
+  - **Ice blocks (Obj_Ice_Poly, ported):** melting with MM's hot spring water (Obj_Aqua, not ported);
+    the Mountain Smithy's block. Link freezing on touching one is untested.
   - **Horse fences (Bg_Umajump, ported):** type 2's Romani Ranch cutscene of first seeing Epona (the
     ranch and its En_Horse aren't in); the ranch's and Milk Road's fence types are ported but untried.
   - **Trees (En_Wood02, ported):** the man up the field's special tree (MM's En_Ani, not ported); the item drops (none of the field's 3 trees has one) are untested.

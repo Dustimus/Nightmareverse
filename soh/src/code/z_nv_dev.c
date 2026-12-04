@@ -259,6 +259,14 @@ static void NvDev_ParsePath(void) {
             wp->kind = NV_WP_NUT;
             wp->x = x;
             wp->z = z;
+            wp->x1 = 10; // (ARROW_NUT)
+            sNvPathLen++;
+        } else if ((strncmp(s, "arrow:", 6) == 0) && (sscanf(s + 6, "%d,%d,%d", &x, &z, &vy) == 3)) {
+            // "arrow:yaw,pitch,type": as "nut:", an arrow of OoT's type (3 fire, 4 ice, 5 light)
+            wp->kind = NV_WP_NUT;
+            wp->x = x;
+            wp->z = z;
+            wp->x1 = vy;
             sNvPathLen++;
         } else if ((strncmp(s, "bomb:", 5) == 0) && (sscanf(s + 5, "%d,%d,%d", &x, &z, &vy) >= 2)) {
             // "bomb:yaw,speed,vy": a lit bomb from above Link's head, going the OoT yaw (degrees) at
@@ -747,10 +755,11 @@ void NvDev_Update(PlayState* play) {
         } else if (wp->kind == NV_WP_NUT) {
             Player* pl = GET_PLAYER(play);
 
+            pl->unk_A73 = 4; // (as Player's own shot: an arrow other than a nut flies only then)
             Actor_Spawn(&play->actorCtx, play, ACTOR_EN_ARROW, pl->actor.world.pos.x, pl->actor.world.pos.y + 60.0f,
                         pl->actor.world.pos.z, (s16)(-wp->z * 0x10000 / 360), (s16)(wp->x * 0x10000 / 360), 0,
-                        10); // (ARROW_NUT)
-            printf("NVSTEP nut: yaw %d pitch %d\n", wp->x, wp->z);
+                        wp->x1);
+            printf("NVSTEP arrow %d: yaw %d pitch %d\n", wp->x1, wp->x, wp->z);
             fflush(stdout);
             sNvPathIdx++;
         } else if (wp->kind == NV_WP_BOMB) {
