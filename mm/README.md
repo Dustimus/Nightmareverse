@@ -1066,6 +1066,16 @@ or for the brown one a Goron's punch or pound; the switch flag keeps it broken. 
 read as MM's damage types (OoT's explosives are MM's; the Megaton Hammer reads as Goron Link's pound).
 Tested headless: a bomb going off 94 units from the one in the field's west blew it up, shards flying.
 
+**Trees and bushes** (`soh/src/code/z_nv_mm_wood02.c`, MM's En_Wood02; the field's 3 conical trees, one
+of them MM's "special" tree): ported closely. It is OoT's own actor carried into MM (the same types,
+group spawners and falling leaves), drawn with MM's object_wood02. Rolling into a tree is OoT's player
+code, so z_player.c's bonk check gets a one-line hook (`NvMmWood02_IsTree`) beside OoT's own tree;
+the tree then wobbles, plays MM's swing sound, drops four leaves and, once, its item (MM's random-drop
+row or MM's item index, read as OoT's drops; MM's compass, 3 hearts, big fairy and mushroom cloud have no
+OoT drop and give nothing). A sword bounces off with MM's wood sound. The special tree's Tree Monkey
+(MM's En_Ani) isn't ported. Tested headless: Link rolled into the tree east of Clock Town, it shook and
+its leaves fell; the trees draw whole from a distance.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

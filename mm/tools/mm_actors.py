@@ -96,6 +96,7 @@ PORTED = {
     0x291,  # En_Thiefbird: Takkuri (z_nv_mm_thiefbird.c)
     0x0B0,  # En_Ishi: rocks and silver boulders (z_nv_mm_ishi.c)
     0x092,  # Obj_Bombiwa: bombable boulders (z_nv_mm_bombiwa.c)
+    0x041,  # En_Wood02: trees and bushes (z_nv_mm_wood02.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 

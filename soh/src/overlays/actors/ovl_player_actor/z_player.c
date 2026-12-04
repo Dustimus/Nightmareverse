@@ -2503,6 +2503,7 @@ s32 Player_GetItemOnButton(PlayState* play, s32 index) {
  */
 s32 NvWeapon_OwnsCLeft(PlayState* play); // Nightmareverse (z_nv_weapon.c)
 s32 NvMmIshi_IsBoulder(Actor* actor); // Nightmareverse (z_nv_mm_ishi.c)
+s32 NvMmWood02_IsTree(Actor* actor);   // Nightmareverse (z_nv_mm_wood02.c)
 
 void Player_ProcessItemButtons(Player* this, PlayState* play) {
     s32 maskItemAction;
@@ -9862,7 +9863,8 @@ void Player_Action_Roll(Player* this, PlayState* play) {
                      (sWorldYawToTouchedWall < 0x2000)) ||
                     ((this->cylinder.base.ocFlags1 & OC1_HIT) &&
                      (ocCollidedActor = this->cylinder.base.oc,
-                      ((ocCollidedActor->id == ACTOR_EN_WOOD02) &&
+                      (((ocCollidedActor->id == ACTOR_EN_WOOD02) ||
+                        NvMmWood02_IsTree(ocCollidedActor)) && // Nightmareverse: MM's trees (z_nv_mm_wood02.c)
                        (ABS((s16)(this->actor.world.rot.y - ocCollidedActor->yawTowardsPlayer)) > 0x6000))))) {
 
                     if (ocCollidedActor != NULL) {
