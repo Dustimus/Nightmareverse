@@ -265,6 +265,8 @@ OBJECTS = {
         "object_wood02_DL_008160": 0x8160,
         "object_wood02_DL_009340": 0x9340,
     }}),
+    "object_umajump": (759, {"dl": {"gHorseJumpFenceDL": 0x1220},  # the horse-jumping fence (Bg_Umajump)
+        "col": {"object_umajump_Colheader_001438": 0x1438, "object_umajump_Colheader_001558": 0x1558}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

@@ -98,6 +98,7 @@ PORTED = {
     0x092,  # Obj_Bombiwa: bombable boulders (z_nv_mm_bombiwa.c)
     0x041,  # En_Wood02: trees and bushes (z_nv_mm_wood02.c)
     0x0B3,  # Obj_Mure2: circles of rocks or bushes (z_nv_mm_mure2.c)
+    0x07C,  # Bg_Umajump: the horse-jumping fences (z_nv_mm_umajump.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 

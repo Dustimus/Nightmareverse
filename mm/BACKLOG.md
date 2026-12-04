@@ -10,8 +10,10 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Enemies:**
     (none left in the field: all ported).
   - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
-    Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
+    Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north),
     Bg_Breakwall (1).
+  - **Horse fences (Bg_Umajump, ported):** type 2's Romani Ranch cutscene of first seeing Epona (the
+    ranch and its En_Horse aren't in); the ranch's and Milk Road's fence types are ported but untried.
   - **Trees (En_Wood02, ported):** the man up the field's special tree (MM's En_Ani, not ported); the item drops (none of the field's 3 trees has one) are untested.
   - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
     wall), Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2

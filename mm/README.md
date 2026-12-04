@@ -1089,6 +1089,15 @@ eight rocks on the rock pillar in the snowy north-west): ported closely, making 
 or bushes (En_Kusa) as Link comes within 1600 units and taking them away past 1705, remembering those
 lifted or broken until the room goes. Tested headless: the ring of rocks stood on its pillar.
 
+**Horse-jumping fences** (`soh/src/code/z_nv_mm_umajump.c`, MM's Bg_Umajump): ported closely, all its
+types, for the ranch and Milk Road later (object_umajump's fence and its two collision meshes; the
+fences that stand or not by whether the ranch was defended against the aliens; the one that gives way to
+a signpost once Link has Epona's Song). The field's one is type 2, which outside Romani Ranch does
+nothing in MM either (in the ranch it starts the cutscene of first seeing Epona: not yet). MM can turn
+off a mesh's floor (DynaPoly_DisableFloorCollision) and OoT can't, so z_bgcheck.c gets a one-line hook
+that leaves the floors out of a mesh carrying MM's flag (0x20). MM's `DynaPoly_DeleteBgActor` leaves the
+actor's bgId as it was; here it's set back to none, so the fence isn't deleted again every frame.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:
