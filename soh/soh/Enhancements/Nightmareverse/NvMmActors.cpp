@@ -135,6 +135,7 @@ NV_MM_SCENERY(Grass)
 NV_MM_SCENERY(Ishi)
 NV_MM_SCENERY(Bombiwa)
 NV_MM_SCENERY(Wood02)
+NV_MM_SCENERY(Mure2)
 NV_MM_SCENERY(NeoReeba)
 NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(Snowman)
@@ -422,6 +423,9 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x041,
       { "Mm_En_Wood02", "MM: a tree or bush", ACTORCAT_PROP, 0, &gNvMmWood02Size, NvMmWood02_Init, NvMmWood02_Destroy,
         NvMmWood02_Update, NULL } },
+    { 0x0B3,
+      { "Mm_Obj_Mure2", "MM: a circle of rocks or bushes", ACTORCAT_PROP, 0, &gNvMmMure2Size, NvMmMure2_Init,
+        NvMmMure2_Destroy, NvMmMure2_Update, NULL } },
     { 0x10D,
       { "Mm_Obj_Grass_Unit", "MM: a patch of field grass", ACTORCAT_BG, 0, &gNvMmGrassUnitSize, NvMmGrassUnit_Init,
         NvMmGrassUnit_Destroy, NvMmGrassUnit_Update, NULL } },

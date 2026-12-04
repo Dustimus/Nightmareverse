@@ -1084,6 +1084,11 @@ rather than porting a copy. (OoT's bugs look for OoT's soft soil, which isn't in
 do, so they behave the same.) Tested headless: the Bombers' hideout's fish group spawned its fish as Link
 came near.
 
+**Rock and bush circles** (`soh/src/code/z_nv_mm_mure2.c`, MM's Obj_Mure2; the field's one, a ring of
+eight rocks on the rock pillar in the snowy north-west): ported closely, making MM's own rocks (En_Ishi)
+or bushes (En_Kusa) as Link comes within 1600 units and taking them away past 1705, remembering those
+lifted or broken until the room goes. Tested headless: the ring of rocks stood on its pillar.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:
