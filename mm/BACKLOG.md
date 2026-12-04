@@ -10,7 +10,6 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Enemies:**
     (none left in the field: all ported).
   - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
-    Obj_Bigicicle (the snowy north),
     Bg_Breakwall (1).
   - **Ice blocks (Obj_Ice_Poly, ported):** melting with MM's hot spring water (Obj_Aqua, not ported);
     the Mountain Smithy's block. Link freezing on touching one is untested.

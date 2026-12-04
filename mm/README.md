@@ -1106,6 +1106,14 @@ with its cutscene, and in Termina Field every block melts together; the switch f
 Drawn with OoT's gameplay_keep ice (the same model). Tested headless: a fire arrow shot at the nearer
 block melted both. (The dev walker's `nut:` now has `arrow:yaw,pitch,type` beside it for this.)
 
+**The big icicle** (`soh/src/code/z_nv_mm_bigicicle.c`, MM's Obj_Bigicicle; the field's one hangs over
+those two blocks): ported closely. Arrows crack it with its cutscene (object_bigicicle's three cracked
+stages and its shimmering inside); the second hit drops it, and landing inside an ice block sets its
+switch flag, which shatters the block (and so both). Its shards are OoT's EffectSsHahen, which draws them
+opaque where MM's are see-through. Up there it's outside the camera's view and doesn't update, as in MM,
+until Link aims up at it. Tested headless (its culling off for the test): two arrows dropped it into the
+ice and both blocks shattered.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

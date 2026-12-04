@@ -267,6 +267,16 @@ OBJECTS = {
     }}),
     "object_umajump": (759, {"dl": {"gHorseJumpFenceDL": 0x1220},  # the horse-jumping fence (Bg_Umajump)
         "col": {"object_umajump_Colheader_001438": 0x1438, "object_umajump_Colheader_001558": 0x1558}}),
+    "object_bigicicle": (917, {"dl": {  # the big icicle (Obj_Bigicicle): shard, cracks, inside, stages
+        "object_bigicicle_DL_0009B0": 0x9B0,
+        "object_bigicicle_DL_000B20": 0xB20,
+        "object_bigicicle_DL_000D60": 0xD60,
+        "object_bigicicle_DL_000F40": 0xF40,
+        "object_bigicicle_DL_0014F0": 0x14F0,
+        "object_bigicicle_DL_001D10": 0x1D10,
+        "object_bigicicle_DL_002530": 0x2530,
+        "object_bigicicle_DL_002C20": 0x2C20,
+    }, "matanim": {"object_bigicicle_Matanimheader_001678": 0x1678}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

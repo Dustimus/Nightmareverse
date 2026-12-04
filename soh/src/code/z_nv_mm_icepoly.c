@@ -257,6 +257,10 @@ static void NvMmIcePoly_StartMelt(NvMmIcePoly* this, PlayState* play) {
     if (NvMmCsMgr_IsNext(this->csId)) {
         NvMmCsMgr_StartWithPlayerCs(this->csId, &this->actor);
         if (this->unk_14A == 1) {
+            if (getenv("NV_LOG") != NULL) {
+                printf("NVMM ice block: shattered (its switch flag)\n");
+                fflush(stdout);
+            }
             NvMmIcePoly_Shatter(this, play);
             Actor_Kill(&this->actor);
             return;
@@ -343,4 +347,13 @@ void NvMmIcePoly_Draw(Actor* thisx, PlayState* play) {
     gSPDisplayList(POLY_XLU_DISP++, gEffIceFragment3DL);
 
     CLOSE_DISPS(play->state.gfxCtx);
+}
+
+/** MM's Obj_Bigicicle's check (z_nv_mm_bigicicle.c): whether a falling icicle is inside this block. */
+s32 NvMmIcePoly_Contains(Actor* thisx, Actor* other) {
+    NvMmIcePoly* this = (NvMmIcePoly*)thisx;
+    f32 dy = other->world.pos.y - this->actor.world.pos.y;
+
+    return (thisx->id == NvMmActor_Id(MM_OBJ_ICE_POLY)) && (dy < this->colliders1[0].dim.height) && (dy > 0.0f) &&
+           (Actor_WorldDistXZToActor(other, thisx) < this->colliders1[0].dim.radius);
 }
