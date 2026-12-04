@@ -77,8 +77,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   stolenItems is saved, ready for it); the gate guards' lines about a stolen sword; Razor and Gilded
   Swords (none yet: it only knows OoT's Kokiri Sword and MM's Great Fairy's Sword; a Master Sword or
   Giant's Knife on B is left alone); MM's large light rays on light arrows; Tatl's hint; the sword theft
-  and the Song of Time giving things back not tried yet; whether a swordless Link in Hyrule needs
-  anything (the user's call: see README).
+  and the Song of Time giving things back not tried yet.
 
 ## The sky and weather
 

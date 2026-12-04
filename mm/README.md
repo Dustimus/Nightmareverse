@@ -1173,11 +1173,11 @@ and 10 arrows out around him (MM's own sums: about three quarters of his rupees,
 it then snatches them up; killed, it drops them all plus a 200-rupee (OoT's orange rupee for MM's huge
 one). Half the time, once he has a quiver, it takes a bottle (empty or a potion, from OoT's four) or his
 sword instead (MM's Tatl lines 0xF4/0xF5) and flies off with it; it can't be killed while carrying it, and
-each hit knocks out green rupees. **Decided here (to look at with the user):** the sword it takes is
+each hit knocks out green rupees. **Decided with the user (2026-12-04):** the sword it takes is
 OoT's Kokiri Sword, taken the way OoT's Like Like takes a shield (no longer owned, B empty), or MM's Great
 Fairy's Sword; the stolen item is kept as MM's `stolenItems` in the save's "cycle", and the Song of Time
 gives it back as MM's end of cycle does, so nothing is lost for good, in keeping with "the Song of Time
-takes nothing of Link's". Until then Link is swordless in Hyrule too. While an item is out, the Takkuri
+takes nothing of Link's". Until then Link is swordless in Hyrule too, which the user is fine with: the Song of Time brings it back. While an item is out, the Takkuri
 doesn't come back (MM's own). Tested headless on day 1 at 10:00: it swooped, pecked Link and knocked out
 his rupees, bombs and arrows, then snatched them up, three times (150 rupees down to 12); with the
 steal roll forced it took a bottle (Tatl's line came up) and flew off; with its health set to 1 it died
