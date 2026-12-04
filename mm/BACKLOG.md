@@ -9,7 +9,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
     (none left in the field: all ported).
-  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
+  - **Scenery:** Obj_Mure2 (rock circles), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
   - **Trees (En_Wood02, ported):** the man up the field's special tree (MM's En_Ani, not ported); the item drops (none of the field's 3 trees has one) are untested.
@@ -21,9 +21,9 @@ delete it) once it's in. The details for each are in `README.md` under the secti
     hints), Obj_Sound (3 sound emitters), En_Test4 (the three-day events actor; its rain and stars
     are already done another way, z_nv_mm_weather.c and z_nv_mm_sky.c).
 - **The grottos' own actors** (KAKUSIANA's rooms; the holes and the generic chest are in): Obj_Comb
-  (beehives), Obj_Mure (bugs), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
-  (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas), En_Insect,
-  En_Fish, Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
+  (beehives), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
+  (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas),
+  Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
   heart-piece scrub), En_Cow (the cows), En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
   En_Peehat, En_Water_Effect.
 - **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.

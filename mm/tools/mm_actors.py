@@ -104,6 +104,8 @@ PORTED = {
 MM_EN_DOOR, MM_EN_ITEM00, MM_OBJ_SYOKUDAI, MM_OBJ_KIBAKO, MM_OBJ_TSUBO = 0x005, 0x00E, 0x039, 0x081, 0x082
 MM_EN_BOX = 0x006
 ACTOR_EN_BOX, OBJECT_BOX = 0x000A, 0x000E  # OoT's
+MM_OBJ_MURE, MM_EN_BUTTE, MM_EN_INSECT, MM_EN_FISH = 0x04F, 0x015, 0x016, 0x017
+ACTOR_OBJ_MURE, ACTOR_EN_BUTTE, ACTOR_EN_INSECT, ACTOR_EN_FISH = 0x0094, 0x001E, 0x0020, 0x0021  # OoT's
 
 # MM's collectible types (ITEM00_*) as OoT's: the same numbers up to 0x14, then MM's own
 ITEM00_OOT = {i: i for i in range(0x10)}
@@ -137,6 +139,12 @@ MAP = {
     # MM's En_Torch, a grotto's chest made from the hole's flags: ported (z_nv_mm_ana.c), and its
     # chest's object in the room
     0x0CE: (NV_MM_ACTOR_MARKER + 0x0CE, lambda q: q, (OBJECT_BOX,)),
+    # OoT's own actors MM kept as they were (the same params, the same gameplay_keep models): Obj_Mure,
+    # the bugs, fish and butterflies it makes (its types and children are OoT's), and those on their own
+    MM_OBJ_MURE: (ACTOR_OBJ_MURE, lambda q: q, ()),
+    MM_EN_BUTTE: (ACTOR_EN_BUTTE, lambda q: q, ()),
+    MM_EN_INSECT: (ACTOR_EN_INSECT, lambda q: q, ()),
+    MM_EN_FISH: (ACTOR_EN_FISH, lambda q: q, ()),
 }
 
 

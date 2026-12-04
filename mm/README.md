@@ -1076,6 +1076,14 @@ OoT drop and give nothing). A sword bounces off with MM's wood sound. The man up
 (MM's En_Ani) isn't ported. Tested headless: Link rolled into the tree east of Clock Town, it shook and
 its leaves fell; the trees draw whole from a distance.
 
+**Bugs, fish and butterflies** (MM's Obj_Mure and the En_Insect, En_Fish and En_Butte it makes, and those
+standing alone; 13 groups and 9 loners across the field, the grottos, the hideout and the canyon): these
+are OoT's own actors that MM kept unchanged (the same params layout, types, children and gameplay_keep
+models), so the converter writes OoT's in their place (`mm_actors.py` MAP), as for En_Item00 and En_Box,
+rather than porting a copy. (OoT's bugs look for OoT's soft soil, which isn't in Termina; MM's never
+do, so they behave the same.) Tested headless: the Bombers' hideout's fish group spawned its fish as Link
+came near.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:
