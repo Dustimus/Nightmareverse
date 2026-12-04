@@ -1095,8 +1095,9 @@ fences that stand or not by whether the ranch was defended against the aliens; t
 a signpost once Link has Epona's Song). The field's one is type 2, which outside Romani Ranch does
 nothing in MM either (in the ranch it starts the cutscene of first seeing Epona: not yet). MM can turn
 off a mesh's floor (DynaPoly_DisableFloorCollision) and OoT can't, so z_bgcheck.c gets a one-line hook
-that leaves the floors out of a mesh carrying MM's flag (0x20). MM's `DynaPoly_DeleteBgActor` leaves the
-actor's bgId as it was; here it's set back to none, so the fence isn't deleted again every frame.
+that leaves the floors out of a mesh carrying MM's flag (0x20). MM's fences that go when the aliens
+come keep their bgId after the mesh is deleted, so they're still drawn and never loaded again that
+visit; kept as MM, only the delete is done once (another mesh could have the slot by then).
 
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 

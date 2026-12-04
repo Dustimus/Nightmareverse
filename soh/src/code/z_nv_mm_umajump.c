@@ -47,6 +47,7 @@ typedef struct NvMmUmajump {
     };
     s32 hasSoundPlayed;
     Actor* horse;
+    s32 meshDeleted; // (MM deletes the mesh but keeps its bgId: drawn on, never loaded again; deleted once here)
 } NvMmUmajump;
 
 const size_t gNvMmUmajumpSize = sizeof(NvMmUmajump);
@@ -108,6 +109,7 @@ void NvMmUmajump_Init(Actor* thisx, PlayState* play) {
     this->actionFunc = NULL;
     this->horse = NULL;
     this->hasSoundPlayed = false;
+    this->meshDeleted = false;
     this->dyna.bgId = BGACTOR_NEG_ONE;
 
     DynaPolyActor_Init(&this->dyna, 0);
@@ -163,7 +165,9 @@ void NvMmUmajump_Init(Actor* thisx, PlayState* play) {
 void NvMmUmajump_Destroy(Actor* thisx, PlayState* play) {
     NvMmUmajump* this = (NvMmUmajump*)thisx;
 
-    DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
+    if (!this->meshDeleted) {
+        DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
+    }
 }
 
 void NvMmUmajump_Update(Actor* thisx, PlayState* play) {
@@ -187,8 +191,10 @@ static void NvMmUmajump_Update2(Actor* thisx, PlayState* play) {
             NvMmUmajump_LoadMesh(this, play, UMAJUMP("object_umajump_Colheader_001558"));
         } else if ((this->dyna.bgId != BGACTOR_NEG_ONE) &&
                    !NvMm_CheckWeekEvent(WEEKEVENTREG_DEFENDED_AGAINST_ALIENS)) {
-            DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
-            this->dyna.bgId = BGACTOR_NEG_ONE;
+            if (!this->meshDeleted) {
+                DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
+                this->meshDeleted = true;
+            }
         }
     } else if (thisx->params == BG_UMAJUMP_TYPE_6) {
         if ((this->dyna.bgId == BGACTOR_NEG_ONE) &&
@@ -196,8 +202,10 @@ static void NvMmUmajump_Update2(Actor* thisx, PlayState* play) {
             NvMmUmajump_LoadMesh(this, play, UMAJUMP("object_umajump_Colheader_001558"));
         } else if ((this->dyna.bgId != BGACTOR_NEG_ONE) && NvMm_CheckWeekEvent(WEEKEVENTREG_DEFENDED_AGAINST_ALIENS) &&
                    !NvMmUmajump_AliensNight()) {
-            DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
-            this->dyna.bgId = BGACTOR_NEG_ONE;
+            if (!this->meshDeleted) {
+                DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
+                this->meshDeleted = true;
+            }
         }
     }
 }
