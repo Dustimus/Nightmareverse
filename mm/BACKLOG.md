@@ -12,8 +12,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
-  - **Trees (En_Wood02, ported):** the special tree's Tree Monkey (MM's En_Ani, on Clock Town's
-    tree, not ported); the item drops (none of the field's 3 trees has one) are untested.
+  - **Trees (En_Wood02, ported):** the man up the field's special tree (MM's En_Ani, not ported); the item drops (none of the field's 3 trees has one) are untested.
   - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
     wall), Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
     (what the Observatory's telescope shows), En_Ruppecrow (the Guay circling town), En_A_Obj.

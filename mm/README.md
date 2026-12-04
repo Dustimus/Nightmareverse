@@ -1072,7 +1072,7 @@ group spawners and falling leaves), drawn with MM's object_wood02. Rolling into 
 code, so z_player.c's bonk check gets a one-line hook (`NvMmWood02_IsTree`) beside OoT's own tree;
 the tree then wobbles, plays MM's swing sound, drops four leaves and, once, its item (MM's random-drop
 row or MM's item index, read as OoT's drops; MM's compass, 3 hearts, big fairy and mushroom cloud have no
-OoT drop and give nothing). A sword bounces off with MM's wood sound. The special tree's Tree Monkey
+OoT drop and give nothing). A sword bounces off with MM's wood sound. The man up the special tree
 (MM's En_Ani) isn't ported. Tested headless: Link rolled into the tree east of Clock Town, it shook and
 its leaves fell; the trees draw whole from a distance.
 

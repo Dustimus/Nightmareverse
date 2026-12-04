@@ -5,8 +5,7 @@
  * shakes, drops its leaves and, once, its item: params' high byte a collectible flag, home rot z the drop
  * (negative: MM's random-drop row; positive: MM's item index). Bushes drop theirs when Link (or Epona)
  * runs through.
- * Not yet (mm/BACKLOG.md): the special tree's Tree Monkey (MM's En_Ani, the Clock Town tree's guy:
- * not ported).
+ * Not yet (mm/BACKLOG.md): the man up the special tree (MM's En_Ani: not ported).
  */
 #include "global.h"
 #include <stdio.h>
@@ -214,7 +213,7 @@ void NvMmWood02_Init(Actor* thisx, PlayState* play) {
         Collider_SetCylinder(play, &this->collider, &this->actor, &init);
     }
 
-    // MM: the special tree (by day, its flag not set) has the Tree Monkey up it (En_Ani: not ported)
+    // MM: the special tree (by day, its flag not set) has a man up it (En_Ani: not ported)
     this->actor.child = NULL;
     this->unk_151 = 0;
 
