@@ -1121,6 +1121,21 @@ animation; the other mountain of that object too) and the Post Office's cap (gon
 is set) and curtain (with its collision; drawn out wide once the flag is set). The rest wait for their
 places (`mm/BACKLOG.md`). Tested headless: the Post Office's two load and draw.
 
+**Soft soil and bean lifts** (Obj_Bean, `soh/src/code/z_nv_mm_bean.c`; Obj_Swprize,
+`soh/src/code/z_nv_mm_swprize.c`): ported closely. The soil settles onto the slope under it; planting a
+magic bean is OoT's bean exchange (OoT's player plays the planting and takes the bean, MM's 60 frames
+later the sprout comes up and wobbles). Watered, the sprout shrinks away and its hidden bean lift grows
+with its cutscene, pushing Link aside; standing on the lift rides it once round its path, then it waits
+for him to step off. A horse (OoT's Epona) near it sends it under in a burst of leaves until she's gone.
+Water is MM's spring water (Obj_Aqua, not ported) or the rain on day 2; Termina Field stays dry in MM, so
+**the field's sprouts can't be watered yet** (`BACKLOG.md`). The soil's prize (Obj_Swprize: a red rupee,
+a purple one, three blue ones or 30 arrows, thrown down the slope, with its cutscene) waits on the soil's
+switch flag, set by a handshake (MM's unk_1E4 from 1) that nothing in MM's code was found to start: kept
+as MM has it. The soil's text is MM's own (0xFD).
+Tested headless at the soil by the Observatory: a bean planted (4 left, the sprout up); watered (by a
+stand-in for the spring water, test only) the lift grew and carried Link round its 13 points and back;
+the prize's flag forced (test only), three blue rupees dropped.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

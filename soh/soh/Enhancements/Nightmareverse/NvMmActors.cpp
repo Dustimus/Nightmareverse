@@ -140,6 +140,8 @@ NV_MM_SCENERY(Umajump)
 NV_MM_SCENERY(IcePoly)
 NV_MM_SCENERY(Bigicicle)
 NV_MM_SCENERY(Breakwall)
+NV_MM_SCENERY(Bean)
+NV_MM_SCENERY(Swprize)
 NV_MM_SCENERY(NeoReeba)
 NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(Snowman)
@@ -443,6 +445,12 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
       { "Mm_Bg_Breakwall", "MM: a piece of scenery (mountains, the Post Office's)", ACTORCAT_ITEMACTION,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmBreakwallSize,
         NvMmBreakwall_Init, NvMmBreakwall_Destroy, NvMmBreakwall_Update, NULL } },
+    { 0x091,
+      { "Mm_Obj_Bean", "MM: soft soil or its bean lift", ACTORCAT_BG, 0, &gNvMmBeanSize, NvMmBean_Init,
+        NvMmBean_Destroy, NvMmBean_Update, NULL } },
+    { 0x2AE,
+      { "Mm_Obj_Swprize", "MM: soft soil's prize", ACTORCAT_PROP, ACTOR_FLAG_UPDATE_CULLING_DISABLED,
+        &gNvMmSwprizeSize, NvMmSwprize_Init, NvMmSwprize_Destroy, NvMmSwprize_Update, NULL } },
     { 0x10D,
       { "Mm_Obj_Grass_Unit", "MM: a patch of field grass", ACTORCAT_BG, 0, &gNvMmGrassUnitSize, NvMmGrassUnit_Init,
         NvMmGrassUnit_Destroy, NvMmGrassUnit_Update, NULL } },

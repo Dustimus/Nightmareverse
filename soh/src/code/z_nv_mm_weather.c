@@ -111,3 +111,8 @@ void NvMmWeather_Update(PlayState* play) {
     }
     sPrevStrike = gLightningStrike.state;
 }
+
+/** MM's func_800FE9B4: whether it's pouring here (a planted bean is watered by it: z_nv_mm_bean.c). */
+s32 NvMmWeather_IsRaining(PlayState* play) {
+    return (play->envCtx.unk_EE[0] == 60) && (play->envCtx.unk_EE[1] >= 32); // (MM: precipitation max 60, now 32+)
+}

@@ -283,6 +283,10 @@ OBJECTS = {
     "object_posthouse_obj": (994, {"dl": {  # the Post Office's cap and curtain (Bg_Breakwall types 4, 5)
         "object_posthouse_obj_DL_000A50": 0xA50, "object_posthouse_obj_DL_001870": 0x1870},
         "col": {"object_posthouse_obj_Colheader_002948": 0x2948}}),
+    "object_mamenoki": (776, {"dl": {  # soft soil and the bean lift (Obj_Bean): sprout, lift, soil, see-through soil
+        "object_mamenoki_DL_000090": 0x90, "object_mamenoki_DL_0002D0": 0x2D0,
+        "object_mamenoki_DL_000530": 0x530, "object_mamenoki_DL_002208": 0x2208},
+        "col": {"object_mamenoki_Colheader_0004BC": 0x4BC}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

@@ -9,7 +9,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
     (none left in the field: all ported).
-  - **Scenery:** Obj_Bean and Obj_Swprize (soft soil, 7 and 4).
+  - **Scenery:** (none left in the field: all ported).
+  - **Soft soil (Obj_Bean / Obj_Swprize, ported):** watering with MM's spring water (Obj_Aqua, poured
+    from a bottle: the item, the springs and the actor aren't in), the only water in the field, which
+    MM keeps dry; until then its sprouts can't grow into lifts. The prize handshake (the soil's unk_1E4,
+    from 1) that nothing in MM's code was found to start, so Obj_Swprize never pays out: find what does.
   - **Bg_Breakwall (ported for the field's mountain and the Post Office's cap and curtain):** its other
     types, whose objects and places aren't in yet (the ranch house's day-2 wall, Snowhead's, Great Bay's
     sky and storm, the Deku Palace's, Ikana's, the pirates', the swamp's wooden step). The field's
@@ -30,7 +34,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   (beehives), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
   (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas),
   Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
-  heart-piece scrub), En_Cow (the cows), En_Ms (the bean seller), Obj_Bean / Obj_Swprize,
+  heart-piece scrub), En_Cow (the cows), En_Ms (the bean seller),
   En_Peehat, En_Water_Effect.
 - **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.
 - **Its exits to the regions** (the swamp, the mountains, the bay, Milk Road and the ranch, Ikana,

@@ -102,6 +102,8 @@ PORTED = {
     0x08E,  # Obj_Ice_Poly: big blocks of meltable ice (z_nv_mm_icepoly.c)
     0x1C8,  # Obj_Bigicicle: the big icicles (z_nv_mm_bigicicle.c)
     0x036,  # Bg_Breakwall: the mountain backdrops, the Post Office's cap and curtain (z_nv_mm_breakwall.c)
+    0x091,  # Obj_Bean: soft soil and the bean lifts (z_nv_mm_bean.c)
+    0x2AE,  # Obj_Swprize: soft soil's prize (z_nv_mm_swprize.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 
