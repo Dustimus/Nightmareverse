@@ -9,7 +9,7 @@ delete it) once it's in. The details for each are in `README.md` under the secti
 - **Its actors not ported yet** (MM id, name, how many in the field):
   - **Enemies:**
     (none left in the field: all ported).
-  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), Obj_Bombiwa (2), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
+  - **Scenery:** Obj_Mure / Obj_Mure2 (bugs and butterflies, rock circles), En_Wood02 (3 trees), Obj_Bean and Obj_Swprize (soft soil, 7 and 4),
     Obj_Ice_Poly (2 ice blocks) and Obj_Bigicicle (the snowy north), Bg_Umajump (the horse fence),
     Bg_Breakwall (1).
   - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song

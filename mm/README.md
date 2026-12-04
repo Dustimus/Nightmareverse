@@ -1056,6 +1056,16 @@ explosives and hammer); OoT has six bits of collectible flag where MM has seven 
 Tested headless: the field's rock by the western wall lifted ("Grab", "Throw") and thrown to pieces; a
 bomb by the cliff south of the west gate blew one of its rocks up.
 
+### The field's scenery (2026-12-04)
+
+**Bombable boulders** (`soh/src/code/z_nv_mm_bombiwa.c`, MM's Obj_Bombiwa; the field's 2, both the
+brown kind that chime as they go): ported closely. MM's models (object_bombiwa: the brown boulder,
+fading out 2200-2300 units away, and the big grey one that breaks into four tumbling chunks), MM's
+rules for what breaks them: a bomb within 95 units (the grey one 115), MM's Powder Keg within 150 (175),
+or for the brown one a Goron's punch or pound; the switch flag keeps it broken. What hits it is OoT's,
+read as MM's damage types (OoT's explosives are MM's; the Megaton Hammer reads as Goron Link's pound).
+Tested headless: a bomb going off 94 units from the one in the field's west blew it up, shards flying.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

@@ -244,6 +244,11 @@ OBJECTS = {
     "object_rb": (987, {"skel_normal": {"gLeeverSkel": 0x1EE8}, "anim": {"gLeeverSpinAnim": 0x1E4}}),  # Leevers (En_Neo_Reeba)
     "object_kusa": (785, {"dl": {  # cuttable grass and its stump (En_Kusa)
         "gKusaSproutDL": 0x140, "gKusaStumpDL": 0x2E0}}),
+    "object_bombiwa": (812, {"dl": {  # bombable boulders (Obj_Bombiwa): brown (near, far), big grey, chunks
+        "object_bombiwa_DL_0009E0": 0x9E0, "object_bombiwa_DL_000AF0": 0xAF0,
+        "object_bombiwa_DL_004560": 0x4560, "object_bombiwa_DL_004688": 0x4688,
+        "object_bombiwa_DL_005990": 0x5990,
+    }}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,
