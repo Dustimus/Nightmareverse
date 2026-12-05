@@ -1188,6 +1188,23 @@ Kamaro at 01:00 dancing, talked to, his music starting; the south box's cutscene
 this!"); a ranch box's hint by C-Up (with its Epona check bypassed, test only); the sound sources
 spawned (heard untested).
 
+
+**The grottos' own actors** (2026-12-05; Obj_Comb, `soh/src/code/z_nv_mm_comb.c`; En_Bee,
+`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`): ported closely. (The grottos' chests, Obj_Mure's bugs and
+fish, and En_Box/En_Torch were already in.)
+- **The beehives** (Obj_Comb): MM's model, hanging and swinging when hit. A sword (MM's "break" damage
+  types) breaks it where it hangs; a nut, a thrown thing (MM's "shake" types) shakes it, and twenty
+  frames on it falls, with its cutscene from the room entry's csId, and breaks where it lands (sinks
+  in water). Inside: a drop (MM's drop table, as the crates'), bees, or a Gold Skulltula (MM's En_Sw,
+  spawned once that is ported). Its damage masks are MM's damage types read from OoT's weapons.
+- **The bees** (En_Bee): fly loops near the hive; from a fallen hive they swarm Link and sting. Any
+  hit kills one. Made during a cutscene they wait it out.
+- **The cows** (En_Cow): MM's model and its tail (a second actor), chewing, mooing and watching Link.
+  Epona's Song in front of one gives milk (MM's get-item) into an empty bottle; MM's
+  gHorsePlayedEponasSong is OoT's DREG(53), set by OoT's message code as OoT's cows read it. The
+  Japanese voice word isn't kept.
+- Tested headless: the hive's cutscene, its fall and break, two bees out and at Link (test-only
+  forced shake); the cow's milk after Epona's Song, both texts and the bottle.
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

@@ -145,6 +145,9 @@ NV_MM_SCENERY(Swprize)
 NV_MM_SCENERY(InvisRuppe)
 NV_MM_SCENERY(Gs)
 NV_MM_SCENERY(Gakufu)
+NV_MM_SCENERY(Comb)
+NV_MM_SCENERY(Bee)
+NV_MM_SCENERY(Cow)
 NV_MM_SCENERY(Ruppecrow)
 NV_MM_SCENERY(AObj)
 NV_MM_SCENERY(Yb)
@@ -310,6 +313,15 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
       { "Mm_Obj_Entotu", "MM: a Clock Town chimney", ACTORCAT_PROP,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmEntotuSize, NvMmEntotu_Init,
         NvMmEntotu_Destroy, NvMmEntotu_Update, NvMmEntotu_Draw } },
+    { 0x0E4,
+      { "Mm_Obj_Comb", "MM: a beehive", ACTORCAT_PROP, 0, &gNvMmCombSize, NvMmComb_Init, NvMmComb_Destroy,
+        NvMmComb_Update, NvMmComb_Draw } },
+    { 0x204,
+      { "Mm_En_Bee", "MM: a Giant Bee", ACTORCAT_ENEMY, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE,
+        &gNvMmBeeSize, NvMmBee_Init, NvMmBee_Destroy, NvMmBee_Update, NvMmBee_Draw } },
+    { 0x0F3,
+      { "Mm_En_Cow", "MM: a cow", ACTORCAT_NPC, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY, &gNvMmCowSize,
+        NvMmCow_Init, NvMmCow_Destroy, NvMmCow_Update, NvMmCow_Draw } },
     { 0x081,
       { "Mm_Obj_Kibako", "MM: a small crate", ACTORCAT_PROP,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_CAN_PRESS_SWITCHES, &gNvMmKibakoSize, NvMmKibako_Init,

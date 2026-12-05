@@ -291,6 +291,10 @@ OBJECTS = {
         "gGossipStoneMaterialDL": 0x950, "gGossipStoneDL": 0x9D0, "gGossipStoneBottomModelDL": 0xA60}}),
     "object_crow": (833, {"skel": {"gGuaySkel": 0x10C0}, "anim": {"gGuayFlyAnim": 0xF0}}),  # the Guay (En_Ruppecrow)
     "object_yb": (1061, {"skel": {"gYbSkel": 0x5F48}, "anim": {"object_yb_Anim_000200": 0x200}}),  # Kamaro (En_Yb)
+    "object_comb": (929, {"dl": {"gBeehiveDL": 0xCB0, "gBeehiveFragmentDL": 0x1040}}),  # the beehive (Obj_Comb)
+    "object_bee": (969, {"skel_normal": {"gBeeSkel": 0x1398}, "anim": {"gBeeFlyingAnim": 0x5C}}),  # the bees (En_Bee)
+    "object_cow": (834, {"skel": {"gCowSkel": 0x4010, "gCowTailSkel": 0x4C30}, "anim": {  # the cows (En_Cow)
+        "gCowChewAnim": 0x1CC, "gCowMooAnim": 0x4264, "gCowTailIdleAnim": 0x4348, "gCowTailSwishAnim": 0x4E98}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,
