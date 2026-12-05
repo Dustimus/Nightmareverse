@@ -142,6 +142,9 @@ NV_MM_SCENERY(Bigicicle)
 NV_MM_SCENERY(Breakwall)
 NV_MM_SCENERY(Bean)
 NV_MM_SCENERY(Swprize)
+NV_MM_SCENERY(InvisRuppe)
+NV_MM_SCENERY(Gs)
+NV_MM_SCENERY(Gakufu)
 NV_MM_SCENERY(NeoReeba)
 NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(Snowman)
@@ -451,6 +454,18 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x2AE,
       { "Mm_Obj_Swprize", "MM: soft soil's prize", ACTORCAT_PROP, ACTOR_FLAG_UPDATE_CULLING_DISABLED,
         &gNvMmSwprizeSize, NvMmSwprize_Init, NvMmSwprize_Destroy, NvMmSwprize_Update, NULL } },
+    { 0x2AF,
+      { "Mm_En_Invisible_Ruppe", "MM: an invisible rupee", ACTORCAT_NPC, 0, &gNvMmInvisRuppeSize,
+        NvMmInvisRuppe_Init, NvMmInvisRuppe_Destroy, NvMmInvisRuppe_Update, NULL } },
+    { 0x0EF,
+      { "Mm_En_Gs", "MM: a Gossip Stone", ACTORCAT_PROP,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY | ACTOR_FLAG_UPDATE_CULLING_DISABLED |
+            ACTOR_FLAG_UPDATE_DURING_OCARINA,
+        &gNvMmGsSize, NvMmGs_Init, NvMmGs_Destroy, NvMmGs_Update, NvMmGs_Draw } },
+    { 0x1D6,
+      { "Mm_En_Gakufu", "MM: the song wall's notes", ACTORCAT_ITEMACTION,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_UPDATE_DURING_OCARINA, &gNvMmGakufuSize, NvMmGakufu_Init,
+        NvMmGakufu_Destroy, NvMmGakufu_Update, NvMmGakufu_Draw } },
     { 0x10D,
       { "Mm_Obj_Grass_Unit", "MM: a patch of field grass", ACTORCAT_BG, 0, &gNvMmGrassUnitSize, NvMmGrassUnit_Init,
         NvMmGrassUnit_Destroy, NvMmGrassUnit_Update, NULL } },

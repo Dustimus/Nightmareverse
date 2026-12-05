@@ -1136,6 +1136,27 @@ Tested headless at the soil by the Observatory: a bean planted (4 left, the spro
 stand-in for the spring water, test only) the lift grew and carried Link round its 13 points and back;
 the prize's flag forced (test only), three blue rupees dropped.
 
+**The field's hidden things** (2026-12-05; En_Invisible_Ruppe, `soh/src/code/z_nv_mm_invisruppe.c`;
+En_Gs, `z_nv_mm_gs.c`; En_Gakufu, `z_nv_mm_gakufu.c`): ported closely.
+- **Invisible rupees**: walked into, a green, blue or red rupee is collected at once with the rupee chime
+  and its switch flag set, so it stays taken.
+- **Gossip Stones**: MM's talk (only from in front, its line, and with the Mask of Truth, MM's or OoT's,
+  its hint by kind: the field's are kind 3, 0x20B0 on), its hit reactions by MM's damage table (shudder,
+  twist, crushed, a bomb's countdown and launch, spin), its blaze and fairies. **Played for, OoT's way**:
+  as OoT's own stones, Epona's Song sends a fairy and the Song of Storms a big one, once per switch flag;
+  MM's songs for this (Healing, Sonata, New Wave, Lullaby) aren't on the ocarina yet. The grotto stones'
+  colour puzzle is in (its prize, silver rupees then a Piece of Heart), its colours kept only while
+  loaded.
+- **The song wall**: eight notes drawn up each time it loads, MM's way (by turns eight random notes or one
+  of OoT's songs, never holding a song Link could play: OoT's he knows, and the Inverted Song of Time),
+  drawn on the staff with OoT's note icons and MM's colours. Played within 600 units (the shared song
+  listener, `z_nv_mm_songs.c`), the ocarina is put away (OoT's free play goes on, so the wall stays
+  awake during the ocarina, where MM's sleeps), its cutscene plays and three rupees drop on the ledge by
+  the hour (MM's table). The Milk Bar's (type 1) shows its notes while its timer runs.
+Tested headless: an invisible rupee found by walking in; a stone talked to, hit (a shudder), and given a
+fairy for Epona's Song; the wall's notes seen on the staff and, played (with test-only fixed notes), its
+cutscene and three blue rupees at 10:00.
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

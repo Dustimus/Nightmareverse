@@ -287,6 +287,8 @@ OBJECTS = {
         "object_mamenoki_DL_000090": 0x90, "object_mamenoki_DL_0002D0": 0x2D0,
         "object_mamenoki_DL_000530": 0x530, "object_mamenoki_DL_002208": 0x2208},
         "col": {"object_mamenoki_Colheader_0004BC": 0x4BC}}),
+    "object_gs": (830, {"deps": ["gameplay_keep"], "dl": {  # the Gossip Stone (En_Gs)
+        "gGossipStoneMaterialDL": 0x950, "gGossipStoneDL": 0x9D0, "gGossipStoneBottomModelDL": 0xA60}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

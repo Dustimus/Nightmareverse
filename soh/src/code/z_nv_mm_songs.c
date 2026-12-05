@@ -38,8 +38,11 @@ static const NvSongDef sInvertedDef = {
     NvMmSongs_InTermina,         NvMmSongs_Inverted,  NULL,                              NULL,
 };
 
+const NvSongDef* NvMmGakufu_Song(void);
+
 void NvSongs_RegisterMm(void) {
     NvSongs_Register(&sInvertedDef);
+    NvSongs_Register(NvMmGakufu_Song()); // the song wall's notes (z_nv_mm_gakufu.c)
 }
 
 /** Every frame in Termina (z_nv_mm.c): a played Inverted Song of Time puts the ocarina away and

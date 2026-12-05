@@ -104,6 +104,9 @@ PORTED = {
     0x036,  # Bg_Breakwall: the mountain backdrops, the Post Office's cap and curtain (z_nv_mm_breakwall.c)
     0x091,  # Obj_Bean: soft soil and the bean lifts (z_nv_mm_bean.c)
     0x2AE,  # Obj_Swprize: soft soil's prize (z_nv_mm_swprize.c)
+    0x2AF,  # En_Invisible_Ruppe: the field's invisible rupees (z_nv_mm_invisruppe.c)
+    0x0EF,  # En_Gs: Gossip Stones (z_nv_mm_gs.c)
+    0x1D6,  # En_Gakufu: the song wall's notes (z_nv_mm_gakufu.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 

@@ -23,8 +23,12 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Horse fences (Bg_Umajump, ported):** type 2's Romani Ranch cutscene of first seeing Epona (the
     ranch and its En_Horse aren't in); the ranch's and Milk Road's fence types are ported but untried.
   - **Trees (En_Wood02, ported):** the man up the field's special tree (MM's En_Ani, not ported); the item drops (none of the field's 3 trees has one) are untested.
-  - **Things to find:** En_Invisible_Ruppe (11), En_Gs (6 Gossip Stones), En_Gakufu (the song
-    wall), Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
+  - **Invisible rupees, Gossip Stones, the song wall (ported):** the stones' fairies and the grotto
+    puzzle for MM's songs (Healing, Sonata of Awakening, New Wave Bossa Nova, Goron Lullaby: not on the
+    ocarina yet, so only Epona's and Storms work); MM's motion blur and the N64's spoken word when a
+    stone's played for; the grotto stones' colours kept only while loaded (MM keeps them across the
+    grotto, in the actor's statics: check); the Mask of Truth hint (needs the mask: untested here).
+  - **Things to find:** Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
     (what the Observatory's telescope shows), En_Ruppecrow (the Guay circling town), En_A_Obj.
   - **People:** En_Yb (Kamaro, who dances at night; his music comes with him).
   - **Cutscene and hint actors:** Dm_Stk (Skull Kid in a cutscene), Elf_Msg2 / Elf_Msg6 (Tatl's
