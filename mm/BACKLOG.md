@@ -120,3 +120,19 @@ the forms (Deku, Goron, Zora, the Fierce Deity) and Deku Link's moves.
 
 From the decisions list: the Razor and Gilded Swords (task left from 2026-11-24), the gear page's
 title, the Great Fairy's Sword's own damage, the Double Helix's damage, MM's boss rooms.
+
+## MM's bottle contents (asked for 2026-12-05, not yet)
+
+The user, 2026-12-05: add the spring water and MM's other bottle contents, "and it would be kind of
+fun to have that also work on the Ocarina ones".
+- **Spring water and hot spring water** (MM's ITEM_SPRING_WATER / ITEM_HOT_SPRING_WATER): filled at MM's
+  springs (En_Test5 in the grottos and elsewhere), poured from the bottle as MM's Obj_Aqua. That waters
+  MM's soft soil (Obj_Bean, ported: the field's sprouts can't grow until then) and the hot water melts
+  ice (Obj_Ice_Poly, ported); hot water cools off after a while, as in MM.
+- **MM's other bottle contents:** the Deku Princess, Zora eggs, the mushroom, Chateau Romani, milk
+  and half milk, gold dust, the seahorse, the hylian loach, big poes, the moon's tear isn't one (an
+  item), Red/Blue/Green potions are OoT's too, fairies, bugs, fish, poes as OoT's where they match.
+  Each with what it's for in MM.
+- **On OoT's soft soil too** (the user's idea): pouring spring water on OoT's planted beans (OoT's
+  Obj_Bean) waters them as well, a bean plant growing without waiting for the next age. Decide how
+  that sits with OoT's seven-years wait (it would let young Link ride the leaf).
