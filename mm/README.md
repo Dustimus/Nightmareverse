@@ -1190,8 +1190,8 @@ spawned (heard untested).
 
 
 **The grottos' own actors** (2026-12-05; Obj_Comb, `soh/src/code/z_nv_mm_comb.c`; En_Bee,
-`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`; En_Sw, `z_nv_mm_sw.c`; En_St, `z_nv_mm_st.c`):
-ported closely. (The grottos' chests, Obj_Mure's bugs and
+`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`; En_Sw, `z_nv_mm_sw.c`; En_St, `z_nv_mm_st.c`; En_Karebaba,
+`z_nv_mm_karebaba.c`): ported closely. (The grottos' chests, Obj_Mure's bugs and
 fish, and En_Box/En_Torch were already in.)
 - **The beehives** (Obj_Comb): MM's model, hanging and swinging when hit. A sword (MM's "break" damage
   types) breaks it where it hangs; a nut, a thrown thing (MM's "shake" types) shakes it, and twenty
@@ -1240,6 +1240,11 @@ fish, and En_Box/En_Torch were already in.)
   burns and leaves a drop (MM's table). Params as MM's: a switch flag, and an invisible one for the Lens.
   Tested headless in grotto room 1: down to Link, the sword clanking on its front, two hits from behind,
   dead and gone.
+- **The Wilted Deku Babas and Mini Babas** (En_Karebaba, `z_nv_mm_karebaba.c`): MM's model (the Deku
+  Baba's object), up from their leaves when Link comes near; a Wilted one stands on its stem and spins its
+  head about, and falls to a Deku Stick when hit; a Mini Baba shrinks away to Deku Nuts. They grow back.
+  Their cylinders stay at the stem's base as MM's (the spin widens the attack's). A hit MM's collision
+  would ignore (its table's nothing) is ignored. Tested headless in grotto room 4: up, and cut down.
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

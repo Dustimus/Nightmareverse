@@ -152,6 +152,7 @@ NV_MM_SCENERY(Ms)
 NV_MM_SCENERY(Kibako2)
 NV_MM_SCENERY(Sw)
 NV_MM_SCENERY(St)
+NV_MM_SCENERY(Karebaba)
 NV_MM_SCENERY(Ruppecrow)
 NV_MM_SCENERY(AObj)
 NV_MM_SCENERY(Yb)
@@ -341,6 +342,10 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED |
             ACTOR_FLAG_DRAW_CULLING_DISABLED | ACTOR_FLAG_CAN_ATTACH_TO_ARROW | ACTOR_FLAG_SFX_FOR_PLAYER_BODY_HIT,
         &gNvMmStSize, NvMmSt_Init, NvMmSt_Destroy, NvMmSt_Update, NvMmSt_Draw } },
+    { 0x066,
+      { "Mm_En_Karebaba", "MM: a Wilted Deku Baba or Mini Baba", ACTORCAT_ENEMY,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE, &gNvMmKarebabaSize, NvMmKarebaba_Init,
+        NvMmKarebaba_Destroy, NvMmKarebaba_Update, NvMmKarebaba_Draw } },
     { 0x081,
       { "Mm_Obj_Kibako", "MM: a small crate", ACTORCAT_PROP,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_CAN_PRESS_SWITCHES, &gNvMmKibakoSize, NvMmKibako_Init,
