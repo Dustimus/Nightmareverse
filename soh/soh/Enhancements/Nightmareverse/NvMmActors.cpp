@@ -151,6 +151,7 @@ NV_MM_SCENERY(Cow)
 NV_MM_SCENERY(Ms)
 NV_MM_SCENERY(Kibako2)
 NV_MM_SCENERY(Sw)
+NV_MM_SCENERY(St)
 NV_MM_SCENERY(Ruppecrow)
 NV_MM_SCENERY(AObj)
 NV_MM_SCENERY(Yb)
@@ -335,6 +336,11 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
       { "Mm_En_Sw", "MM: a Skullwalltula or Gold Skulltula", ACTORCAT_NPC,
         ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE, &gNvMmSwSize, NvMmSw_Init, NvMmSw_Destroy, NvMmSw_Update,
         NvMmSw_Draw } },
+    { 0x024,
+      { "Mm_En_St", "MM: a big Skulltula", ACTORCAT_ENEMY,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE | ACTOR_FLAG_UPDATE_CULLING_DISABLED |
+            ACTOR_FLAG_DRAW_CULLING_DISABLED | ACTOR_FLAG_CAN_ATTACH_TO_ARROW | ACTOR_FLAG_SFX_FOR_PLAYER_BODY_HIT,
+        &gNvMmStSize, NvMmSt_Init, NvMmSt_Destroy, NvMmSt_Update, NvMmSt_Draw } },
     { 0x081,
       { "Mm_Obj_Kibako", "MM: a small crate", ACTORCAT_PROP,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_CAN_PRESS_SWITCHES, &gNvMmKibakoSize, NvMmKibako_Init,

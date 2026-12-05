@@ -1190,7 +1190,7 @@ spawned (heard untested).
 
 
 **The grottos' own actors** (2026-12-05; Obj_Comb, `soh/src/code/z_nv_mm_comb.c`; En_Bee,
-`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`; En_Sw, `z_nv_mm_sw.c`):
+`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`; En_Sw, `z_nv_mm_sw.c`; En_St, `z_nv_mm_st.c`):
 ported closely. (The grottos' chests, Obj_Mure's bugs and
 fish, and En_Box/En_Torch were already in.)
 - **The beehives** (Obj_Comb): MM's model, hanging and swinging when hit. A sword (MM's "break" damage
@@ -1233,6 +1233,13 @@ fish, and En_Box/En_Torch were already in.)
   damage-effect draw (`z_nv_mm_enemy.c`) called `Matrix_GetCurrent` with no prototype, so the matrix
   pointer was cut to 32 bits and the fire effects crashed; declared now. Tested headless: the four in
   grotto room 8 on their walls; one cut down by the sword, falling to the floor and gone.
+- **The big Skulltulas** (En_St, `z_nv_mm_st.c`): hanging and swaying; Link under it brings it down,
+  and it climbs back when he rises or leaves. Close, it turns and spins (the spin attack's ring from MM's
+  gameplay_keep about it) and knocks him back. Its front is armoured (MM's metal cylinder, only towards
+  Link); its back takes the sword, bombs and arrows hit anywhere; two hits. Dead, it rolls over, bounces,
+  burns and leaves a drop (MM's table). Params as MM's: a switch flag, and an invisible one for the Lens.
+  Tested headless in grotto room 1: down to Link, the sword clanking on its front, two hits from behind,
+  dead and gone.
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

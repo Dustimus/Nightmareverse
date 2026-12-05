@@ -298,7 +298,7 @@ OBJECTS = {
     "object_ms": (782, {"skel": {"gBeanSalesmanSkel": 0x3DC0}, "anim": {"gBeanSalesmanEatingAnim": 0x5EC}}),  # the bean seller (En_Ms)
     "object_kibako2": (818, {"dl": {"gLargeCrateDL": 0x960, "gLargeCrateFragment1DL": 0x1040},  # the large crate (Obj_Kibako2)
         "col": {"gLargeCrateCol": 0xB70}}),
-    "object_st": (696, {"skel_normal": {"object_st_Skel_005298": 0x5298}, "anim": {  # Skullwalltulas (En_Sw)
+    "object_st": (696, {"skel_normal": {"object_st_Skel_005298": 0x5298}, "anim": {  # Skulltulas (En_Sw, En_St)
         "object_st_Anim_000304": 0x304, "object_st_Anim_0055A8": 0x55A8, "object_st_Anim_005B98": 0x5B98},
         "dl": {"object_st_DL_004788": 0x4788, "object_st_DL_0046F0": 0x46F0, "object_st_DL_004658": 0x4658,
                "object_st_DL_0045C0": 0x45C0, "object_st_DL_004820": 0x4820, "object_st_DL_0048B8": 0x48B8,
@@ -320,6 +320,7 @@ OBJECTS = {
         "gFrozenSteamMaterialDL": 0x51180, "gFrozenSteamModelDL": 0x51238, "gEffFire1DL": 0x7D590,
         "gLightOrbMaterial1DL": 0x23348, "gLightOrbModelDL": 0x23428,
         "gElectricSparkMaterialDL": 0x23480, "gElectricSparkModelDL": 0x234F0,
+        "gSpinAttackDiskDL": 0x25850, "gSpinAttackCylinderDL": 0x25970,  # the big Skulltula's spin (En_St)
         "gDekuMaskDL": 0x56C0,  # the Deku Mask on Link's face, put on (the transformation scene)
         "gGoronMaskDL": 0x5A10,  # the Goron Mask, the same
         "gZoraMaskDL": 0x5360,  # the Zora Mask, the same
