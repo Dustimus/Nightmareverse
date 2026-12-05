@@ -129,10 +129,9 @@ fun to have that also work on the Ocarina ones".
   springs (En_Test5 in the grottos and elsewhere), poured from the bottle as MM's Obj_Aqua. That waters
   MM's soft soil (Obj_Bean, ported: the field's sprouts can't grow until then) and the hot water melts
   ice (Obj_Ice_Poly, ported); hot water cools off after a while, as in MM.
-- **MM's other bottle contents:** the Deku Princess, Zora eggs, the mushroom, Chateau Romani, milk
-  and half milk, gold dust, the seahorse, the hylian loach, big poes, the moon's tear isn't one (an
-  item), Red/Blue/Green potions are OoT's too, fairies, bugs, fish, poes as OoT's where they match.
-  Each with what it's for in MM.
+- **MM's other bottle contents:** the Deku Princess, Zora eggs, the magic mushroom, Chateau Romani,
+  milk and half milk, gold dust, the seahorse, the Hylian loach, and MM's big poe. The ones OoT also
+  has (the potions, fairies, bugs, fish, poes) stay OoT's where they match. Each does what it does in MM.
 - **On OoT's soft soil too** (the user's idea): pouring spring water on OoT's planted beans (OoT's
   Obj_Bean) waters them as well, a bean plant growing without waiting for the next age. Decide how
   that sits with OoT's seven-years wait (it would let young Link ride the leaf).
