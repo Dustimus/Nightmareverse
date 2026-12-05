@@ -106,6 +106,7 @@ PORTED = {
     0x050,  # En_Sw: Skullwalltulas, Gold Skulltulas (z_nv_mm_sw.c)
     0x024,  # En_St: the big hanging Skulltulas (z_nv_mm_st.c)
     0x066,  # En_Karebaba: Wilted Deku Babas, Mini Babas (z_nv_mm_karebaba.c)
+    0x164,  # En_Mkk: Boes (z_nv_mm_mkk.c)
     0x07C,  # Bg_Umajump: the horse-jumping fences (z_nv_mm_umajump.c)
     0x08E,  # Obj_Ice_Poly: big blocks of meltable ice (z_nv_mm_icepoly.c)
     0x1C8,  # Obj_Bigicicle: the big icicles (z_nv_mm_bigicicle.c)

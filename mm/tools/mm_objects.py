@@ -304,6 +304,10 @@ OBJECTS = {
                "object_st_DL_0045C0": 0x45C0, "object_st_DL_004820": 0x4820, "object_st_DL_0048B8": 0x48B8,
                "object_st_DL_004950": 0x4950, "object_st_DL_0049E8": 0x49E8, "object_st_DL_003FB0": 0x3FB0,
                "object_st_DL_0043D8": 0x43D8}}),
+    "object_mkk": (872, {"dl": {  # Boes (En_Mkk)
+        "gBlackBoeBodyMaterialDL": 0x30, "gBlackBoeBodyModelDL": 0xB0, "gBlackBoeEndDL": 0xC8, "gBlackBoeEyesDL": 0x140,
+        "gWhiteBoeBodyMaterialDL": 0x1F0, "gWhiteBoeBodyModelDL": 0x278, "gWhiteBoeEndDL": 0x290,
+        "gWhiteBoeEyesDL": 0x310}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,
