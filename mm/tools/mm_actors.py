@@ -107,6 +107,12 @@ PORTED = {
     0x2AF,  # En_Invisible_Ruppe: the field's invisible rupees (z_nv_mm_invisruppe.c)
     0x0EF,  # En_Gs: Gossip Stones (z_nv_mm_gs.c)
     0x1D6,  # En_Gakufu: the song wall's notes (z_nv_mm_gakufu.c)
+    0x266,  # En_Ruppecrow: the Guay circling town (z_nv_mm_ruppecrow.c)
+    0x026,  # En_A_Obj: MM's keep signposts (z_nv_mm_aobj.c)
+    0x27A,  # En_Yb: Kamaro, the dancing ghost (z_nv_mm_yb.c)
+    0x0C6,  # Elf_Msg2: a spot to ask Tatl about (z_nv_mm_elfmsg.c)
+    0x232,  # Elf_Msg6: Tatl's hints walked into (z_nv_mm_elfmsg.c)
+    0x0F0,  # Obj_Sound: sound sources (z_nv_mm_objsound.c)
     0x10D,  # Obj_Grass_Unit: the field grass's patches (z_nv_mm_grass.c; Obj_Grass, Obj_Grass_Carry made by them)
 }
 

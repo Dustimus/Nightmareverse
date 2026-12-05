@@ -1157,6 +1157,37 @@ Tested headless: an invisible rupee found by walking in; a stone talked to, hit 
 fairy for Epona's Song; the wall's notes seen on the staff and, played (with test-only fixed notes), its
 cutscene and three blue rupees at 10:00.
 
+**The field's other actors** (2026-12-05; En_Ruppecrow, `soh/src/code/z_nv_mm_ruppecrow.c`; En_A_Obj,
+`z_nv_mm_aobj.c`; En_Yb, `z_nv_mm_yb.c`; Elf_Msg2 and Elf_Msg6, `z_nv_mm_elfmsg.c`; Obj_Sound,
+`z_nv_mm_objsound.c`): ported closely.
+- **The Guay circling town** (En_Ruppecrow): flies its 47-point path round Clock Town crying; MM's
+  Sonata, Goron Lullaby or New Wave Bossa Nova (by form) within 1000 units starts its cutscene and its 20
+  rupees dropped along the way (blue every fifth, and faster, with Link a Goron or on horseback), then it
+  flies off; shot down it falls, frozen, burnt or lit by MM's arrows. MM's songs aren't on the ocarina yet,
+  so for now it only circles. MM keeps pointers to its rupees after they're taken (freed memory): here
+  they're checked against the scene's actors first.
+- **MM's keep signposts** (En_A_Obj): the oblong and the arrow one with MM's models and texts (OoT's own
+  En_A_Obj has the same params but OoT's look and texts, so MM's is its own actor). The field's points to
+  Romani Ranch.
+- **Kamaro** (En_Yb): fades in at midnight and dances MM's player dance on his own skeleton, his music
+  round him out to 900 units (MM plays it on the main player; here the shared music-at-a-place, which
+  ducks the field's under it); talked to, MM's lines; the ocarina taken out near him chimes. The Song of
+  Healing's lesson, his mask and his leaving are ported but wait for MM's songs.
+- **Tatl's hints** (Elf_Msg2, Elf_Msg6): OoT's Navi stands in for Tatl. Her text ids go through Navi's
+  s16 `naviTextId` as `0x7000 | id`, turned back into MM's (0xB000 + id) by `NvMm_NaviTextId`, a one-line
+  hook in `z_player.c` where Navi takes her text. All of MM's are 0x2XX, which neither game forces, so
+  Navi calls out and C-Up hears them. Elf_Msg2 is a C-Up spot (the field's sits over the frozen path
+  north); Elf_Msg6 boxes by type: the next boss's reminder, a cutscene once, the clock tower's, the
+  Zora's, and the field's four about Romani Ranch (gone once Link knows Epona's Song). MM's Tatl flag
+  (`unk_264 |= 0x20`) is left to Navi's own return.
+- **Sound sources** (Obj_Sound): MM's environmental sounds looped where they stand (the field's two
+  fountains and the cows under the field) or heard from a fixed spot; a sequence round it through the
+  shared music-at-a-place (MM's per-channel fading isn't); the minigame fanfare type isn't in.
+Tested headless: the Guay circling (and, with a test-only song, its cutscene and drops); the sign read;
+Kamaro at 01:00 dancing, talked to, his music starting; the south box's cutscene ("Oh! I remember
+this!"); a ranch box's hint by C-Up (with its Epona check bypassed, test only); the sound sources
+spawned (heard untested).
+
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:

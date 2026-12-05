@@ -2503,6 +2503,7 @@ s32 Player_GetItemOnButton(PlayState* play, s32 index) {
  */
 s32 NvWeapon_OwnsCLeft(PlayState* play); // Nightmareverse (z_nv_weapon.c)
 s32 NvMmIshi_IsBoulder(Actor* actor); // Nightmareverse (z_nv_mm_ishi.c)
+u16 NvMm_NaviTextId(s32 id);           // Nightmareverse (z_nv_mm_elfmsg.c)
 s32 NvMmWood02_IsTree(Actor* actor);   // Nightmareverse (z_nv_mm_wood02.c)
 
 void Player_ProcessItemButtons(Player* this, PlayState* play) {
@@ -6230,7 +6231,7 @@ s32 Player_ActionHandler_Talk(Player* this, PlayState* play) {
                         this->talkActor = NULL;
 
                         if (forceTalkToNavi || !canTalkToLockOnWithCUp) {
-                            cUpTalkActor->textId = ABS(this->naviTextId);
+                            cUpTalkActor->textId = NvMm_NaviTextId(ABS(this->naviTextId)); // Nightmareverse: Tatl's MM hints (z_nv_mm_elfmsg.c)
                         } else {
                             if (cUpTalkActor->naviEnemyId != 0xFF) {
                                 cUpTalkActor->textId = cUpTalkActor->naviEnemyId + 0x600;

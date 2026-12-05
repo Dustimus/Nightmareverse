@@ -145,6 +145,12 @@ NV_MM_SCENERY(Swprize)
 NV_MM_SCENERY(InvisRuppe)
 NV_MM_SCENERY(Gs)
 NV_MM_SCENERY(Gakufu)
+NV_MM_SCENERY(Ruppecrow)
+NV_MM_SCENERY(AObj)
+NV_MM_SCENERY(Yb)
+NV_MM_SCENERY(ElfMsg2)
+NV_MM_SCENERY(ElfMsg6)
+NV_MM_SCENERY(ObjSound)
 NV_MM_SCENERY(NeoReeba)
 NV_MM_SCENERY(Slime)
 NV_MM_SCENERY(Snowman)
@@ -466,6 +472,28 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
       { "Mm_En_Gakufu", "MM: the song wall's notes", ACTORCAT_ITEMACTION,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_UPDATE_DURING_OCARINA, &gNvMmGakufuSize, NvMmGakufu_Init,
         NvMmGakufu_Destroy, NvMmGakufu_Update, NvMmGakufu_Draw } },
+    { 0x266,
+      { "Mm_En_Ruppecrow", "MM: the Guay circling town", ACTORCAT_ENEMY,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED | ACTOR_FLAG_CAN_ATTACH_TO_ARROW,
+        &gNvMmRuppecrowSize, NvMmRuppecrow_Init, NvMmRuppecrow_Destroy, NvMmRuppecrow_Update, NvMmRuppecrow_Draw } },
+    { 0x026,
+      { "Mm_En_A_Obj", "MM: a signpost (oblong or arrow)", ACTORCAT_PROP, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY,
+        &gNvMmAObjSize, NvMmAObj_Init, NvMmAObj_Destroy, NvMmAObj_Update, NvMmAObj_Draw } },
+    { 0x27A,
+      { "Mm_En_Yb", "MM: Kamaro, the dancing ghost", ACTORCAT_NPC,
+        ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY | ACTOR_FLAG_UPDATE_CULLING_DISABLED |
+            ACTOR_FLAG_UPDATE_DURING_OCARINA,
+        &gNvMmYbSize, NvMmYb_Init, NvMmYb_Destroy, NvMmYb_Update, NvMmYb_Draw } },
+    { 0x0C6,
+      { "Mm_Elf_Msg2", "MM: a spot to ask Tatl about", ACTORCAT_BG, ACTOR_FLAG_UPDATE_CULLING_DISABLED,
+        &gNvMmElfMsg2Size, NvMmElfMsg2_Init, NvMmElfMsg2_Destroy, NvMmElfMsg2_Update, NULL } },
+    { 0x232,
+      { "Mm_Elf_Msg6", "MM: Tatl's hint (walked into)", ACTORCAT_ITEMACTION, ACTOR_FLAG_UPDATE_CULLING_DISABLED,
+        &gNvMmElfMsg6Size, NvMmElfMsg6_Init, NvMmElfMsg6_Destroy, NvMmElfMsg6_Update, NULL } },
+    { 0x0F0,
+      { "Mm_Obj_Sound", "MM: a sound source (rivers, fountains, ...)", ACTORCAT_ITEMACTION,
+        ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED, &gNvMmObjSoundSize, NvMmObjSound_Init,
+        NvMmObjSound_Destroy, NvMmObjSound_Update, NULL } },
     { 0x10D,
       { "Mm_Obj_Grass_Unit", "MM: a patch of field grass", ACTORCAT_BG, 0, &gNvMmGrassUnitSize, NvMmGrassUnit_Init,
         NvMmGrassUnit_Destroy, NvMmGrassUnit_Update, NULL } },

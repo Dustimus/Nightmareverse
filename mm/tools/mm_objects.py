@@ -289,6 +289,8 @@ OBJECTS = {
         "col": {"object_mamenoki_Colheader_0004BC": 0x4BC}}),
     "object_gs": (830, {"deps": ["gameplay_keep"], "dl": {  # the Gossip Stone (En_Gs)
         "gGossipStoneMaterialDL": 0x950, "gGossipStoneDL": 0x9D0, "gGossipStoneBottomModelDL": 0xA60}}),
+    "object_crow": (833, {"skel": {"gGuaySkel": 0x10C0}, "anim": {"gGuayFlyAnim": 0xF0}}),  # the Guay (En_Ruppecrow)
+    "object_yb": (1061, {"skel": {"gYbSkel": 0x5F48}, "anim": {"object_yb_Anim_000200": 0x200}}),  # Kamaro (En_Yb)
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,
@@ -298,6 +300,7 @@ OBJECTS = {
         "gameplay_keep_DL_029D10": 0x29D10,  # the mushroom's purple glow (Obj_Kinoko)
         "gKakeraLeafMiddleDL": 0x527F0, "gKakeraLeafTipDL": 0x528B0,  # grass bits flying (En_Kusa)
         "gSignRectangularDL": 0x5AED0,  # the whole square sign (En_Kanban)
+        "gSignDirectionalDL": 0x5B430,  # the arrow signpost (En_A_Obj)
         "gEffFlash1DL": 0x23210,  # the owl statue's opening light (Obj_Warpstone)
         # the damage effects drawn on MM's enemies (MM's Actor_DrawDamageEffects: z_nv_mm_enemy.c)
         "gEffIceFragment2MaterialDL": 0x50648, "gEffIceFragment2ModelDL": 0x506E0,

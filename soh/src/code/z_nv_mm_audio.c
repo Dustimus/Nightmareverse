@@ -448,6 +448,10 @@ static void NvMmAudio_UpdateAtPos(void) {
     if (sAtPosPlaying != sAtPosSeq) {
         NvMmAudio_PlaySeq(SEQ_PLAYER_BGM_SUB, sAtPosSeq, 1, -1);
         sAtPosPlaying = sAtPosSeq;
+        if (getenv("NV_LOG") != NULL) {
+            printf("NVMM music: sequence 0x%X where an actor is\n", sAtPosSeq);
+            fflush(stdout);
+        }
     }
     rel = (dist < minDist) ? 0.0f : ((dist - minDist) / (sAtPosMaxDist - minDist)); // 0 near, 1 at the edge
     Audio_SetVolScale(SEQ_PLAYER_BGM_SUB, 0, (u8)((1.0f - rel) * 127.0f), 10);

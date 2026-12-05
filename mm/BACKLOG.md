@@ -29,10 +29,18 @@ delete it) once it's in. The details for each are in `README.md` under the secti
     stone's played for; the grotto stones' colours kept only while loaded (MM keeps them across the
     grotto, in the actor's statics: check); the Mask of Truth hint (needs the mask: untested here).
   - **Things to find:** Obj_Moon_Stone (the Moon's Tear), En_Scopecoin, En_Scopecrow, En_Scopenuts and En_Sth2
-    (what the Observatory's telescope shows), En_Ruppecrow (the Guay circling town), En_A_Obj.
-  - **People:** En_Yb (Kamaro, who dances at night; his music comes with him).
-  - **Cutscene and hint actors:** Dm_Stk (Skull Kid in a cutscene), Elf_Msg2 / Elf_Msg6 (Tatl's
-    hints), Obj_Sound (3 sound emitters), En_Test4 (the three-day events actor; its rain and stars
+    (what the Observatory's telescope shows), and Dm_Stk (the field's is the Skull Kid seen through
+    the telescope, on the clock tower; MM's 2100-line cutscene actor, for its other scenes too): with
+    the Observatory.
+  - **The Guay ring, Kamaro (ported):** both wait on MM's songs (the Sonata, Goron Lullaby, New Wave
+    Bossa Nova; the Song of Healing for Kamaro's lesson and mask). Kamaro's music is on the sub player
+    (MM: the main one). Kamaro waiting for midnight (from 18:00) is untested.
+  - **Tatl's hints (ported):** the south box's cutscene ends with MM's CS_CMD_DESTINATION into the
+    field's flashback layer (Skull Kid with the fairies, Dm_Stk), which the cutscene player doesn't do
+    yet; the C-Up spot over the frozen path north wasn't reached in a test.
+  - **Obj_Sound (ported):** its BGM type's per-channel fading (MM's Audio_SetObjSoundProperties) and
+    the Observatory's handling; the minigame fanfare type.
+  - **Left:** En_Test4 (the three-day events actor; its rain and stars
     are already done another way, z_nv_mm_weather.c and z_nv_mm_sky.c).
 - **The grottos' own actors** (KAKUSIANA's rooms; the holes and the generic chest are in): Obj_Comb
   (beehives), En_Test5 (spring water), En_Gs (Gossip Stones), En_Sw / En_St
