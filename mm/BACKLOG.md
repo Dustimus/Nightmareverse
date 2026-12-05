@@ -43,11 +43,11 @@ delete it) once it's in. The details for each are in `README.md` under the secti
   - **Left:** En_Test4 (the three-day events actor; its rain and stars
     are already done another way, z_nv_mm_weather.c and z_nv_mm_sky.c).
 - **The grottos' own actors** (KAKUSIANA's rooms; the holes and the generic chest are in; Obj_Comb,
-  En_Bee, En_Cow ported: the hive's Gold Skulltula waits on En_Sw; the Swamp Spider House's hive
+  En_Bee, En_Cow, En_Ms, Obj_Kibako2 ported: the hive's and the large crate's Gold Skulltulas wait on
+  En_Sw; other OoT player checks on get-item ids may collide with MM's (two fixed: 0x35, 0x7C); the Swamp Spider House's hive
   week event is set but untried; the big-fairy drop isn't kept): En_Test5 (spring water), En_Sw / En_St
   (Skulltulas), En_Karebaba / En_Dekubaba / Boss_05 (Deku Babas, the Bio Deku Babas),
-  Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), Obj_Kibako2, En_Scopenuts (the
-  heart-piece scrub), En_Ms (the bean seller),
+  Obj_Bombiwa, En_Dodongo, En_Mkk (Boes), En_Scopenuts (the heart-piece scrub),
   En_Peehat, En_Water_Effect.
 - **The hidden grotto holes** (bombed open, Door_Ana type 0x200): ported, not tried yet.
 - **Its exits to the regions** (the swamp, the mountains, the bay, Milk Road and the ranch, Ikana,

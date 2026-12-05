@@ -101,6 +101,8 @@ PORTED = {
     0x0E4,  # Obj_Comb: beehives (z_nv_mm_comb.c)
     0x204,  # En_Bee: the bees they let out (z_nv_mm_bee.c)
     0x0F3,  # En_Cow: the cows (z_nv_mm_cow.c)
+    0x0A5,  # En_Ms: the bean seller (z_nv_mm_ms.c)
+    0x0E5,  # Obj_Kibako2: large crates (z_nv_mm_kibako2.c)
     0x07C,  # Bg_Umajump: the horse-jumping fences (z_nv_mm_umajump.c)
     0x08E,  # Obj_Ice_Poly: big blocks of meltable ice (z_nv_mm_icepoly.c)
     0x1C8,  # Obj_Bigicicle: the big icicles (z_nv_mm_bigicicle.c)

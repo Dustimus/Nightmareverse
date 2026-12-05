@@ -295,6 +295,9 @@ OBJECTS = {
     "object_bee": (969, {"skel_normal": {"gBeeSkel": 0x1398}, "anim": {"gBeeFlyingAnim": 0x5C}}),  # the bees (En_Bee)
     "object_cow": (834, {"skel": {"gCowSkel": 0x4010, "gCowTailSkel": 0x4C30}, "anim": {  # the cows (En_Cow)
         "gCowChewAnim": 0x1CC, "gCowMooAnim": 0x4264, "gCowTailIdleAnim": 0x4348, "gCowTailSwishAnim": 0x4E98}}),
+    "object_ms": (782, {"skel": {"gBeanSalesmanSkel": 0x3DC0}, "anim": {"gBeanSalesmanEatingAnim": 0x5EC}}),  # the bean seller (En_Ms)
+    "object_kibako2": (818, {"dl": {"gLargeCrateDL": 0x960, "gLargeCrateFragment1DL": 0x1040},  # the large crate (Obj_Kibako2)
+        "col": {"gLargeCrateCol": 0xB70}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,

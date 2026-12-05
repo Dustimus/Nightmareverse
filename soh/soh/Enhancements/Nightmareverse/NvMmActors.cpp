@@ -148,6 +148,8 @@ NV_MM_SCENERY(Gakufu)
 NV_MM_SCENERY(Comb)
 NV_MM_SCENERY(Bee)
 NV_MM_SCENERY(Cow)
+NV_MM_SCENERY(Ms)
+NV_MM_SCENERY(Kibako2)
 NV_MM_SCENERY(Ruppecrow)
 NV_MM_SCENERY(AObj)
 NV_MM_SCENERY(Yb)
@@ -322,6 +324,12 @@ static const std::unordered_map<int, NvMmActorDef> sNvMmActors = {
     { 0x0F3,
       { "Mm_En_Cow", "MM: a cow", ACTORCAT_NPC, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY, &gNvMmCowSize,
         NvMmCow_Init, NvMmCow_Destroy, NvMmCow_Update, NvMmCow_Draw } },
+    { 0x0A5,
+      { "Mm_En_Ms", "MM: the bean seller", ACTORCAT_NPC, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_FRIENDLY, &gNvMmMsSize,
+        NvMmMs_Init, NvMmMs_Destroy, NvMmMs_Update, NvMmMs_Draw } },
+    { 0x0E5,
+      { "Mm_Obj_Kibako2", "MM: a large crate", ACTORCAT_BG, 0, &gNvMmKibako2Size, NvMmKibako2_Init,
+        NvMmKibako2_Destroy, NvMmKibako2_Update, NvMmKibako2_Draw } },
     { 0x081,
       { "Mm_Obj_Kibako", "MM: a small crate", ACTORCAT_PROP,
         ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_CAN_PRESS_SWITCHES, &gNvMmKibakoSize, NvMmKibako_Init,

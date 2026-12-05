@@ -2505,6 +2505,7 @@ s32 NvWeapon_OwnsCLeft(PlayState* play); // Nightmareverse (z_nv_weapon.c)
 s32 NvMmIshi_IsBoulder(Actor* actor); // Nightmareverse (z_nv_mm_ishi.c)
 u16 NvMm_NaviTextId(s32 id);           // Nightmareverse (z_nv_mm_elfmsg.c)
 s32 NvMmWood02_IsTree(Actor* actor);   // Nightmareverse (z_nv_mm_wood02.c)
+s32 NvMmGetItem_IsMm(GetItemEntry* e); // Nightmareverse (z_nv_mm_getitem.c)
 
 void Player_ProcessItemButtons(Player* this, PlayState* play) {
     s32 maskItemAction;
@@ -14188,7 +14189,7 @@ s32 func_8084DFF4(PlayState* play, Player* this) {
         play->msgCtx.msgMode = MSGMODE_TEXT_DONE;
     } else {
         if (Message_GetState(&play->msgCtx) == TEXT_STATE_CLOSING) {
-            if (this->getItemId == GI_GAUNTLETS_SILVER) {
+            if ((this->getItemId == GI_GAUNTLETS_SILVER) && !NvMmGetItem_IsMm(&this->getItemEntry)) { // Nightmareverse: MM's 0x35 is its beans
                 if (GameInteractor_Should(VB_PLAY_NABOORU_CAPTURED_CS, true)) {
                     play->nextEntranceIndex = ENTR_DESERT_COLOSSUS_EAST_EXIT;
                     play->transitionTrigger = TRANS_TRIGGER_START;
@@ -14382,7 +14383,7 @@ void Player_Action_8084E6D4(Player* this, PlayState* play) {
         } else {
             Player_FinishAnimMovement(this);
 
-            if ((this->getItemId == GI_ICE_TRAP && !IS_RANDO) ||
+            if ((this->getItemId == GI_ICE_TRAP && !IS_RANDO && !NvMmGetItem_IsMm(&this->getItemEntry)) || // Nightmareverse: MM's 0x7C is the Captain's Hat
                 (IS_RANDO && (this->getItemId == RG_ICE_TRAP || this->getItemEntry.getItemId == RG_ICE_TRAP))) {
                 this->stateFlags1 &= ~(PLAYER_STATE1_GETTING_ITEM | PLAYER_STATE1_CARRYING_ACTOR);
 

@@ -1190,7 +1190,8 @@ spawned (heard untested).
 
 
 **The grottos' own actors** (2026-12-05; Obj_Comb, `soh/src/code/z_nv_mm_comb.c`; En_Bee,
-`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`): ported closely. (The grottos' chests, Obj_Mure's bugs and
+`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`):
+ported closely. (The grottos' chests, Obj_Mure's bugs and
 fish, and En_Box/En_Torch were already in.)
 - **The beehives** (Obj_Comb): MM's model, hanging and swinging when hit. A sword (MM's "break" damage
   types) breaks it where it hangs; a nut, a thrown thing (MM's "shake" types) shakes it, and twenty
@@ -1203,8 +1204,23 @@ fish, and En_Box/En_Torch were already in.)
   Epona's Song in front of one gives milk (MM's get-item) into an empty bottle; MM's
   gHorsePlayedEponasSong is OoT's DREG(53), set by OoT's message code as OoT's cows read it. The
   Japanese voice word isn't kept.
+- **The bean seller** (En_Ms, `z_nv_mm_ms.c`): sells a magic bean (OoT's own bean, as the soft soil
+  takes) for 10 rupees, as MM: not with fewer rupees or 20 beans held. MM's text chain (0x932 on to
+  its choice, 0x933) is followed by hand (`NvMmText_Next`). Two adaptations: OoT's get-item range
+  check is `<` where MM's is `<=` (he offers the bean at Link's own distance), so a unit more; and
+  his after-sale line is set before the talk opens (MM opens text 0 and swaps it).
+- **The large crates** (Obj_Kibako2, `z_nv_mm_kibako2.c`): MM's model and collision; an explosion within
+  100 units (a Powder Keg's 160), or a Goron's punch or pound, breaks it. Inside: a drop or a Gold
+  Skulltula (once En_Sw is in).
+- **OoT's player and MM's get-item ids** (`z_player.c`, one-line hooks): OoT's player looks at the
+  get-item id for two of its own items after the text closes, and MM's ids collide: MM's 0x35 (magic
+  beans) is OoT's Silver Gauntlets, which sent Link to the Desert Colossus's Nabooru cutscene; MM's
+  0x7C (the Captain's Hat) is OoT's ice trap. Both checks now skip MM's get-items
+  (`NvMmGetItem_IsMm`).
 - Tested headless: the hive's cutscene, its fall and break, two bees out and at Link (test-only
-  forced shake); the cow's milk after Epona's Song, both texts and the bottle.
+  forced shake); the cow's milk after Epona's Song, both texts and the bottle; a bean bought (10
+  rupees, the get-item, his after-sale line, then his first line again); a large crate broken by a
+  bomb held beside it.
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:
