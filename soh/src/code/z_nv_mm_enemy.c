@@ -15,6 +15,7 @@
 #include "nv_mm_sfx.h"
 #include "nv_mm_enemy.h"
 
+MtxF* Matrix_GetCurrent(void); // (sys_matrix.c; no header has it: an implicit int truncates the pointer)
 #define KEEP(name) ("__OTR__mm/objects/gameplay_keep/" name)
 
 /** OoT's collision's: nothing, so the hit's worked out MM's way (NvMmEnemy_TakeDamage). */

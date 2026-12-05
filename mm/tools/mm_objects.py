@@ -298,6 +298,12 @@ OBJECTS = {
     "object_ms": (782, {"skel": {"gBeanSalesmanSkel": 0x3DC0}, "anim": {"gBeanSalesmanEatingAnim": 0x5EC}}),  # the bean seller (En_Ms)
     "object_kibako2": (818, {"dl": {"gLargeCrateDL": 0x960, "gLargeCrateFragment1DL": 0x1040},  # the large crate (Obj_Kibako2)
         "col": {"gLargeCrateCol": 0xB70}}),
+    "object_st": (696, {"skel_normal": {"object_st_Skel_005298": 0x5298}, "anim": {  # Skullwalltulas (En_Sw)
+        "object_st_Anim_000304": 0x304, "object_st_Anim_0055A8": 0x55A8, "object_st_Anim_005B98": 0x5B98},
+        "dl": {"object_st_DL_004788": 0x4788, "object_st_DL_0046F0": 0x46F0, "object_st_DL_004658": 0x4658,
+               "object_st_DL_0045C0": 0x45C0, "object_st_DL_004820": 0x4820, "object_st_DL_0048B8": 0x48B8,
+               "object_st_DL_004950": 0x4950, "object_st_DL_0049E8": 0x49E8, "object_st_DL_003FB0": 0x3FB0,
+               "object_st_DL_0043D8": 0x43D8}}),
     "object_kibako": (862, {"dl": {  # the small crate, outdoors (Obj_Kibako)
         "gSmallCrateDL": 0x1180,
         "gSmallCrateFragmentDL": 0x1A70,
@@ -543,7 +549,15 @@ OBJECTS.update(MASK_OBJECTS)
 
 # MM's get-item models, all of them (mm_getitems.py writes the list from the decomp)
 from mm_getitem_objects import GETITEM_OBJECTS  # noqa: E402
-OBJECTS.update(GETITEM_OBJECTS)
+for _name, (_idx, _parts) in GETITEM_OBJECTS.items():
+    if _name in OBJECTS:  # an actor's object that is also a get-item's (object_st: Skulltulas, their token): both
+        for _kind, _syms in _parts.items():
+            if isinstance(_syms, dict):
+                OBJECTS[_name][1].setdefault(_kind, {}).update(_syms)
+            elif _kind not in OBJECTS[_name][1]:
+                OBJECTS[_name][1][_kind] = _syms
+    else:
+        OBJECTS[_name] = (_idx, _parts)
 
 
 def _skeleton_limbs(data, off):

@@ -1190,7 +1190,7 @@ spawned (heard untested).
 
 
 **The grottos' own actors** (2026-12-05; Obj_Comb, `soh/src/code/z_nv_mm_comb.c`; En_Bee,
-`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`):
+`z_nv_mm_bee.c`; En_Cow, `z_nv_mm_cow.c`; En_Ms, `z_nv_mm_ms.c`; Obj_Kibako2, `z_nv_mm_kibako2.c`; En_Sw, `z_nv_mm_sw.c`):
 ported closely. (The grottos' chests, Obj_Mure's bugs and
 fish, and En_Box/En_Torch were already in.)
 - **The beehives** (Obj_Comb): MM's model, hanging and swinging when hit. A sword (MM's "break" damage
@@ -1221,6 +1221,18 @@ fish, and En_Box/En_Torch were already in.)
   forced shake); the cow's milk after Epona's Song, both texts and the bottle; a bean bought (10
   rupees, the get-item, his after-sale line, then his first line again); a large crate broken by a
   bomb held beside it.
+- **The Skullwalltulas and Gold Skulltulas** (En_Sw, `z_nv_mm_sw.c`): MM's model (object_st; the gold
+  ones its gold limbs), crawling over walls and ceilings in their own frame (the surface's normal, walked
+  by line tests) as MM. A Skullwalltula rolls about its spot, and laughs and dashes at Link when he
+  climbs within reach; hit, it falls, bounces and burns away. A gold one waits in its hive or crate
+  (out with its cutscene when that breaks), or rolls along its path; hit, it shrinks away. Damage MM's
+  way from MM's two tables. Left out (BACKLOG): the gold one's token (MM's En_Si), a Goron's pound
+  hitting it, the light arrow's rays, Tatl's hint; MM's day-dependent paths are read as the room's
+  path. `object_st` is both an actor's object and a get-item's (the token): `mm_objects.py` now merges
+  the two lists' entries instead of the get-item's replacing the actor's. Found on the way: MM's
+  damage-effect draw (`z_nv_mm_enemy.c`) called `Matrix_GetCurrent` with no prototype, so the matrix
+  pointer was cut to 32 bits and the fire effects crashed; declared now. Tested headless: the four in
+  grotto room 8 on their walls; one cut down by the sword, falling to the floor and gone.
 ### MM's enemies (2026-12-03, `soh/src/code/z_nv_mm_enemy.c`, `soh/include/nv_mm_enemy.h`)
 
 What every MM enemy port shares, MM's own code where OoT's differs:
