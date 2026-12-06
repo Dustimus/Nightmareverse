@@ -43,6 +43,7 @@ void NvEnemy_ScdProp(s32 slot, s32 subCmd, u16 param, u8 hit);
 void NvEnemy_ScdPos(s32 slot, s16 angle, s16 x, s16 y, s16 z);
 #include "z_nv_re1.h"
 #include "z_nv_songs.h"
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f // OoT units per RE1 unit (re1/tools/rdt2scene.py SCALE)
 s32 NvItems_InRoom(s32 n);

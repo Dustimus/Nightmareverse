@@ -200,7 +200,11 @@ arrival point, facing into the room. Between rooms, RE1's door scene plays over 
 A from where a player would stand must reach the target at its arrival point.
 
 Marking spots by hand: hold L and press D-pad down, and SoH appends the room, Link's position,
-facing and camera to `nv_spots.txt` in its folder.
+facing and camera to `nv_spots.txt` in its folder, numbered (`#n`), and the mod's last debug lines
+(about 64 KB of them, everything it prints: scripts, doors, enemies, songs) to `nv_spots_log.txt`
+under the same number, so a spot marked in play says what had just happened there, with or without
+a console (`z_nv_log.c`: the files that print include `z_nv_log.h`, which routes their printf
+through a ring as well as stdout).
 
 Known quirk, left alone on purpose: RE1's masks only cover what Jill can reach. Link's centre
 stops where hers does (the wall inset), but his body is wider, so pressed against furniture his

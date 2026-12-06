@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f
 

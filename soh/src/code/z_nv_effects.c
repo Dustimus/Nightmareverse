@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f
 #define NV_FX_OPAQUE(c) (((c) >> 8) & 1) // (an RGBA5551 texel, big-endian in memory: its alpha bit)

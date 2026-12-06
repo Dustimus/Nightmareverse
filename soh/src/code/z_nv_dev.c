@@ -30,7 +30,8 @@
  *   NV_GODMODE=1              Link's health kept full (a story walkthrough, not its fights)
  *
  * Always on: hold L and press D-pad down to note the spot Link stands on (scene, position,
- * facing, camera) in nv_spots.txt in the SoH folder, for marking places to change by hand.
+ * facing, camera) in nv_spots.txt in the SoH folder, numbered, and the mod's last debug lines
+ * under the same number in nv_spots_log.txt, for marking places to change by hand.
  *
  * Called from Play_Update (z_play.c) before the actors update.
  */
@@ -41,6 +42,7 @@ u32 NvScript_MsgFlags(void);
 #include <ctype.h>
 #include <string.h>
 #include <math.h>
+#include "z_nv_log.h"
 
 #define NV_MAX_WAYPOINTS 512
 
@@ -287,17 +289,42 @@ static void NvDev_ParsePath(void) {
     }
 }
 
+/**
+ * Hold L, D-pad down: the spot Link stands on, numbered, onto nv_spots.txt (scene, position,
+ * facing, camera), and the mod's last debug lines (z_nv_log.c) onto nv_spots_log.txt under the
+ * same number, so a mark made in play says what had just happened there.
+ */
 static void NvDev_MarkSpot(PlayState* play, Player* player) {
-    FILE* f = fopen("nv_spots.txt", "a");
     const char* file = (play->loadedScene != NULL) ? play->loadedScene->sceneFile.fileName : NULL;
+    char spot[160];
+    s32 n = 1;
+    FILE* f = fopen("nv_spots.txt", "r");
 
+    if (f != NULL) { // (the next number: one more than the lines already there)
+        s32 c;
+
+        while ((c = fgetc(f)) != EOF) {
+            n += (c == '\n');
+        }
+        fclose(f);
+    }
+    snprintf(spot, sizeof(spot), "#%d %s pos=%d,%d,%d yaw=%d cam=%d", (int)n, (file != NULL) ? file : "?",
+             (int)player->actor.world.pos.x, (int)player->actor.world.pos.y, (int)player->actor.world.pos.z,
+             (u16)player->actor.shape.rot.y, (int)GET_ACTIVE_CAM(play)->camDataIdx);
+    f = fopen("nv_spots.txt", "a");
     if (f == NULL) {
         return;
     }
-    fprintf(f, "%s pos=%d,%d,%d yaw=%d cam=%d\n", (file != NULL) ? file : "?", (int)player->actor.world.pos.x,
-            (int)player->actor.world.pos.y, (int)player->actor.world.pos.z, (u16)player->actor.shape.rot.y,
-            (int)GET_ACTIVE_CAM(play)->camDataIdx);
+    fprintf(f, "%s\n", spot);
     fclose(f);
+    f = fopen("nv_spots_log.txt", "a");
+    if (f != NULL) {
+        fprintf(f, "\n===== %s (frame %u): the debug lines before it =====\n", spot, (unsigned)play->gameplayFrames);
+        NvLog_Dump(f);
+        fclose(f);
+    }
+    printf("NVSPOT %s\n", spot);
+    fflush(stdout);
     Sfx_PlaySfxCentered(NA_SE_SY_DECIDE);
 }
 

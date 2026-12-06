@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 s32 NvSaveFile_Write(s32 fileNum, const void* data, u32 size);
 u32 NvSaveFile_Read(s32 fileNum, void* buf, u32 max);

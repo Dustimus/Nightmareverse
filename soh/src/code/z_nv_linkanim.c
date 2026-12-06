@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_LA_MAX_BONES 24
 #define NV_LA_MAX_ANIMS 64 // (a room's player set: up to 0x3D, indexed by the scripts' numbers)

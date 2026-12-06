@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_MOVIE_W 320
 #define NV_MOVIE_H 240

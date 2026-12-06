@@ -18,6 +18,7 @@
 #include <stdlib.h>
 
 #include "time.h"
+#include "../../../code/z_nv_log.h" // (Nightmareverse: printf kept for the spot marker)
 
 // Note: In other rom versions this function also updates unk_1D4, coverAlpha, addAlpha, visibleDuration to calculate
 // the fade-in/fade-out + the duration of the n64 logo animation

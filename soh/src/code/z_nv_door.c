@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 typedef struct NvDoor {
     f32 x0;

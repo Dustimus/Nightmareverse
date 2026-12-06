@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f // OoT units per RE1 unit (re1/tools/rdt2scene.py SCALE)
 #define NV_BLOCK_SCALE 0.1f  // the actor's scale: its box is kept in tenths of OoT units

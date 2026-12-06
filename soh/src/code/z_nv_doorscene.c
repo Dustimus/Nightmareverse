@@ -11,6 +11,7 @@
 #include <libultraship/bridge/resourcebridge.h>
 #include <stdio.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_DS_SLOTS 16
 #define NV_DS_THREADS 8

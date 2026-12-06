@@ -14,6 +14,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f
 #define NV_BW_CELL 100 // (re1_floor.py CELL, RE1 units)

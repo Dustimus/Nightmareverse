@@ -15,6 +15,7 @@
 
 #include "soh/ResourceManagerHelpers.h"
 #include <libultraship/bridge/resourcebridge.h>
+#include "../../../src/code/z_nv_log.h" // (printf kept for the spot marker)
 
 namespace {
 

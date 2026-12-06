@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_ST_SLOTS 8
 #define NV_ST_COLS 2

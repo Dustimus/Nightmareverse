@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 s32 NvFlags_Test(s32 bank, s32 bit);
 void NvFlags_Op(s32 bank, s32 bit, s32 mode);

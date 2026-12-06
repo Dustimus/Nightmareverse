@@ -17,6 +17,7 @@
 #include <libultraship/bridge/resourcebridge.h>
 #include <stdio.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 s32 NvBox_MenuOpen(void);
 void NvBox_Close(void);

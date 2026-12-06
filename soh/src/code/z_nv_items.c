@@ -16,6 +16,7 @@
 #include <string.h>
 #include "soh/ResourceManagerHelpers.h"
 #include <libultraship/bridge/resourcebridge.h>
+#include "z_nv_log.h"
 
 #define NV_SLOTS_MAX 8
 #define NV_BOX_SLOTS 48

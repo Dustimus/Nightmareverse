@@ -23,6 +23,7 @@
 #include <libultraship/bridge/resourcebridge.h>
 #include <stdio.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 #define NV_RE1_SCALE 0.0217f // OoT units per RE1 unit (re1/tools/rdt2scene.py SCALE)
 #define NV_CLIMB_FRAMES 30

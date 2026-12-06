@@ -17,6 +17,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "z_nv_log.h"
 
 void NvSound_Play(const char* name, s32 vol);
 void NvSound_MusicLoad(s32 ch, const char* name, s32 loop);
