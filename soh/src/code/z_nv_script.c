@@ -45,6 +45,12 @@ void NvEnemy_ScdPos(s32 slot, s16 angle, s16 x, s16 y, s16 z);
 #include "z_nv_songs.h"
 #include "z_nv_log.h"
 
+// z_nv_effects.c's (declared here as MSVC won't take a call before its type)
+void NvFx_ScdSpawn(const u8* p);
+void NvFx_ScdClearTyped(u8 type, u8 group);
+void NvFx_ScdClearAll(void);
+void NvFx_RoomLoad(const char* sceneFile);
+
 #define NV_RE1_SCALE 0.0217f // OoT units per RE1 unit (re1/tools/rdt2scene.py SCALE)
 s32 NvItems_InRoom(s32 n);
 void NvItems_SetTaken(s32 n);

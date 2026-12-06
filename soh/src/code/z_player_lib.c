@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <libultraship/bridge/consolevariablebridge.h>
 
+s32 NvWeapon_Holding(void); // Nightmareverse (z_nv_weapon.c): declared before its first use, for MSVC
+
 typedef struct {
     /* 0x00 */ u8 flag;
     /* 0x02 */ u16 textId;

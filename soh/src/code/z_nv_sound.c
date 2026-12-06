@@ -19,6 +19,9 @@
 #include <string.h>
 #include "z_nv_log.h"
 
+// (defined further down; declared here as MSVC won't take a call before its type)
+s32 NvSnd_Volume(s32 x, s32 y, s32 z);
+
 void NvSound_Play(const char* name, s32 vol);
 void NvSound_MusicLoad(s32 ch, const char* name, s32 loop);
 void NvSound_MusicPlay(s32 ch, s32 play);

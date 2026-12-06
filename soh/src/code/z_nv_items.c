@@ -18,6 +18,11 @@
 #include <libultraship/bridge/resourcebridge.h>
 #include "z_nv_log.h"
 
+// (defined further down; declared here as MSVC won't take a call before its type)
+void NvItems_Log(void);
+s32 NvItems_Find(s32 id);
+s32 NvItems_Remove(s32 id);
+
 #define NV_SLOTS_MAX 8
 #define NV_BOX_SLOTS 48
 #define NV_STACK_MAX 250 // RE1's cap on a merged stack (0xFA)
